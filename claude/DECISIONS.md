@@ -128,6 +128,28 @@ Firefox-only defect is unlikely and would be reported by players.
 **Consequence.** For what Playwright's WebKit cannot show — real Safari behaviour, adding to the
 home screen, iOS storage — a Mac is available over SSH (Safari, iOS Simulator).
 
+### D-009 · Tests live in `test/` beside `src/`, not next to the code
+*2026-11-12*
+
+**Context.** Step 001 sets up three test projects: unit, integration and end-to-end. JavaScript
+allows either layout — a test file is an ordinary module and imports any other by relative path.
+Modern front-end projects mostly put `x.test.ts` next to `x.ts`; Node libraries often keep a
+separate `test/` folder.
+
+**Decision.** Each workspace has `src/` with production code only, and `test/unit/` and
+`test/integration/` mirroring it. Vitest's `unit` and `integration` projects are selected by
+folder. End-to-end tests are their own workspace, `e2e/`.
+
+**Rejected — tests next to the code.** It keeps a module and its test together when renaming or
+moving them, and shows an untested module at a glance; but it doubles the files in every source
+folder. A clean `src/` that holds only what ships was preferred.
+
+**Rejected — a separate package per test layer**, as in .NET. Nothing in JavaScript requires it;
+the split by folder and Vitest project gives the same independent runs without extra packages.
+
+**Consequence.** Test files mirror `src/` paths, so a missing test is found by comparing the two
+trees, or by coverage (`DEV_APPROACH.md` §4).
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

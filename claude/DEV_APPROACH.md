@@ -260,8 +260,11 @@ becomes one.
 
 ### Mechanics
 
-- Layers 1–3 run under Vitest, next to the code they test; layer 4 has its own commands (the
-  simulator's gate, the end-to-end suite with Playwright).
+- Layers 1–3 run under Vitest, in two projects: **`unit`** (layer 1, in Node with no DOM) and
+  **`integration`** (layers 2 and 3, in jsdom). Their tests live in each workspace's `test/unit/`
+  and `test/integration/`, mirroring `src/`, which holds only what ships (D-009). Layer 4 has its
+  own commands: the simulator's gate, and the end-to-end suite — Playwright, in the `e2e`
+  workspace.
 - The fast layers run alone during development; layer 4 runs before a step closes.
 
 ---

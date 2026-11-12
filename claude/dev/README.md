@@ -15,4 +15,4 @@ capability (an audit, a spike) still takes the next number.
 
 | Step | Capability | Status | What it did |
 |---|---|---|---|
-| — | — | — | No steps yet |
+| [001-skeleton](001-skeleton/) | `APP-SHELL` (build and tests) | done | Empty app with build, local run, unit / integration / e2e test projects |

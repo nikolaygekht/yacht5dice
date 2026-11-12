@@ -77,12 +77,32 @@ stay in Russian.
 
 Canonical list — other documents point here rather than repeat it.
 
-TypeScript (`strict`), **Vite**, **Svelte 5** (plain Svelte, no SvelteKit), **vite-plugin-pwa**
-(manifest + Workbox service worker), npm workspaces (`engine`, `sim`, `app`), Node LTS for the
-simulator. Tests: **Vitest** (with v8 coverage), **@testing-library/svelte**, **fake-indexeddb**,
-**Playwright** (Chromium and WebKit — D-008), **StrykerJS** for mutation testing. **ESLint**.
+TypeScript 6.0 (`strict`; not 7 until `typescript-eslint` and `svelte-check` support it), **Vite**,
+**Svelte 5** (plain Svelte, no SvelteKit), **vite-plugin-pwa** (manifest + Workbox service worker),
+npm workspaces (`engine`, `app`, `e2e`; `sim` when the simulator starts), Node LTS (≥ 22). Tests:
+**Vitest** (with v8 coverage; projects `unit` in Node and `integration` in **jsdom**),
+**@testing-library/svelte**, **fake-indexeddb**, **Playwright** (Chromium and WebKit — D-008),
+**StrykerJS** for mutation testing. Checks: **svelte-check**, **ESLint** with **typescript-eslint**
+and **eslint-plugin-svelte**.
 
 `engine` has no runtime dependencies.
+
+Tests live in each workspace's `test/unit/` and `test/integration/`, mirroring `src/` (D-009).
+
+### Commands
+
+| Command | Does |
+|---|---|
+| `npm ci` then `npx playwright install chromium webkit` | set up a fresh clone |
+| `npm run dev` | dev server with hot reload |
+| `npm run build` / `npm run preview` | static site in `app/dist/` / serve it |
+| `npm run typecheck`, `npm run lint` | `tsc` + `svelte-check`; ESLint, warnings are errors |
+| `npm run test:unit`, `test:integration`, `test:e2e` | one test project each; `test:e2e` builds first |
+| `npm run coverage` | unit + integration with v8 coverage |
+| `npm run verify` | **all of the above in order — run before a step closes** |
+
+From Git Bash, pass URL paths to tools with `MSYS_NO_PATHCONV=1`, or Bash rewrites `/games/…` into a
+Windows path.
 
 ## Housekeeping
 
