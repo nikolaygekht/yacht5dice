@@ -1,0 +1,150 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "DeskGame.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 3 · Match: dice + scorecard",
+      "w": 1440,
+      "x": 3040,
+      "y": 1640
+    },
+    "DeskMenu.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 1 · Main menu",
+      "w": 1440,
+      "x": 0,
+      "y": 1640
+    },
+    "DeskSetup.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 2 · New game (mode, rules, opponent)",
+      "w": 1440,
+      "x": 1520,
+      "y": 1640
+    },
+    "Game.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 4 · Match: rolling",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1 · Main menu",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "NewGame.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 2 · Mode and rules",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Opponent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 3 · Choose opponent",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Portrait.dc.html": {
+      "h": 240,
+      "title": "Component: portrait",
+      "w": 240,
+      "x": 1480,
+      "y": 3140
+    },
+    "Portraits.dc.html": {
+      "h": 1240,
+      "title": "Opponent portraits",
+      "w": 1400,
+      "x": 0,
+      "y": 3140
+    },
+    "Scorecard.dc.html": {
+      "h": 1040,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 5 · Scorecard (scrolling)",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-11T19:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "screens",
+    "desk",
+    "rivals",
+    "assume"
+  ],
+  "notes": {
+    "assume": {
+      "fill": "orange",
+      "text": "Decisions and assumptions (log — decisions.md)\n\nADOPTED\n• D-001: the game's primary language is English. Box names are the canonical ones from the spec (Aces … Chance, Yacht, Red/Green/Blue Flush, Color Full House).\n• D-002: two layouts — phone (portrait, 390×844) and full screen (tablet/PC, 1440×900).\n• D-003: characters have their own English names (Timmy, Mrs. Pemberton, Lenny All-In, Iris, Old Frank, Margo, The Magister); Russian names are for the Russian localization.\n• D-004: the game's name is Yacht Dice Game.\n• D-005: the \"5 of a kind\" box is Yacht (bonuses — Yacht bonus, Color Yacht).\n• D-006: project documentation is in English.\n\nPROPOSED\n• Phone: dice and scorecard are separate screens. Full screen (from ~900 px): the scorecard is always next to the dice.\n• A die's color is doubled by a symbol: ● red, ▲ green, ■ blue.\n\nScreens are clickable (Play). Sample match: Battle, Color, turn 10 of 17, vs Lenny All-In.",
+      "w": 380,
+      "x": 2350,
+      "y": 0
+    },
+    "desk": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Full screen: tablet in landscape and PC",
+      "w": 240,
+      "x": 0,
+      "y": 1340
+    },
+    "rivals": {
+      "kind": "title1",
+      "maxW": 1720,
+      "text": "Opponents",
+      "w": 240,
+      "x": 0,
+      "y": 2840
+    },
+    "screens": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "Phone: the player's path",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Portrait.dc.html",
+    "NewGame.dc.html",
+    "Opponent.dc.html",
+    "Game.dc.html",
+    "Scorecard.dc.html",
+    "DeskGame.dc.html",
+    "DeskMenu.dc.html",
+    "DeskSetup.dc.html",
+    "Portraits.dc.html"
+  ],
+  "pages": [],
+  "title": "Yacht Dice Game — interface sketches"
+}

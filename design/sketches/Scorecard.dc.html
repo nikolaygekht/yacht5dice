@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scorecard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
+</style>
+</helmet>
+<div style="width: 390px; height: 1040px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 12px">
+
+  <div style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+    <a href="Game.dc.html" aria-label="Back to dice" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 2px solid #1F2A44; background: #FFFDF8">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; margin-left: 6px; flex-grow: 1">
+      <h1 style="margin: 0; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 20px">Scorecard</h1>
+      <span style="font-size: 12px; color: #5A6175">Turn 10 / 17 · roll 2 of 3</span>
+    </div>
+    <div style="display: flex; gap: 4px">
+      <sc-for list="{{dice}}" as="d" hint-placeholder-count="5">
+        <span role="img" aria-label="{{d.label}}" style="{{d.style}}">
+          <sc-for list="{{d.pips}}" as="p" hint-placeholder-count="9"><span style="{{p.style}}"></span></sc-for>
+        </span>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 16px; overflow: hidden">
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) 64px 64px; align-items: center; min-height: 40px; padding: 0 10px 0 12px; background: #1F2A44; color: #FFFDF8; font-size: 13px; font-weight: 700">
+      <span>Box</span>
+      <span style="text-align: center">You</span>
+      <span style="display: flex; align-items: center; justify-content: center; gap: 4px">
+        <dc-import name="Portrait" who="lekha" size="22" shape="circle" hint-size="22px,22px"></dc-import>Lenny
+      </span>
+    </div>
+
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="24">
+      <sc-if value="{{r.isHead}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px 4px; border-top: 1px solid #E2DACB; background: #F4EFE6">
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">{{r.name}}</span>
+          <span style="font-size: 11px; color: #5A6175">{{r.hint}}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{r.isBox}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{r.pick}}" disabled="{{r.locked}}" aria-pressed="{{r.sel}}" style="{{r.rowStyle}}">
+          <span style="display: flex; flex-direction: column; min-width: 0">
+            <span style="font-size: 14px; font-weight: 600; line-height: 1.2">{{r.name}}</span>
+            <span style="font-size: 11px; color: #5A6175; line-height: 1.2">{{r.hint}}</span>
+          </span>
+          <span style="{{r.mineStyle}}">{{r.mineText}}</span>
+          <span style="{{r.oppStyle}}">{{r.oppText}}</span>
+        </button>
+      </sc-if>
+      <sc-if value="{{r.isSum}}" hint-placeholder-val="{{ false }}">
+        <div style="{{r.rowStyle}}">
+          <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+            <span style="font-size: 14px; font-weight: 700">{{r.name}}</span>
+            <span style="font-size: 11px; line-height: 1.2; opacity: 0.85">{{r.hint}}</span>
+          </span>
+          <span style="text-align: center; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums">{{r.mineText}}</span>
+          <span style="text-align: center; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums">{{r.oppText}}</span>
+        </div>
+      </sc-if>
+    </sc-for>
+  </div>
+
+  <a href="Game.dc.html" style="margin-top: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; background: #1F2A44; color: #FFFDF8; border-radius: 18px; box-shadow: 4px 4px 0 #E0662B">
+    <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 16px">{{cta}}</span>
+    <span style="font-size: 12px; color: #C9D2E3">{{ctaSub}}</span>
+  </a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'fh' };
+  }
+  renderVals() {
+    const sel = (this.state && this.state.sel) || 'fh';
+    const COL = { r: '#C8392F', g: '#2E7D4F', b: '#2C5BB8' };
+    const NAMES = { r: 'red', g: 'green', b: 'blue' };
+    const PIPS = { 3: [2, 4, 6], 5: [0, 2, 4, 6, 8] };
+    const DICE = [{ v: 5, c: 'r' }, { v: 5, c: 'r' }, { v: 5, c: 'g' }, { v: 3, c: 'g' }, { v: 3, c: 'g' }];
+    const dice = DICE.map(d => ({
+      label: 'Die ' + d.v + ', ' + NAMES[d.c],
+      style: 'display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:26px;height:26px;padding:4px;box-sizing:border-box;border-radius:6px;border:1.5px solid #0F1626;background:' + COL[d.c] + ';',
+      pips: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => ({ style: PIPS[d.v].indexOf(k) >= 0 ? 'width:4px;height:4px;border-radius:50%;background:#FFFDF8;justify-self:center;align-self:center;' : 'width:4px;height:4px;' }))
+    }));
+
+    // mine: scored value or null; pot: what the current roll would score
+    const B = [
+      { head: 'Upper section', hint: '+35 bonus at 63+' },
+      { id: 'aces', name: '⚀ Aces', hint: 'total of 1s', mine: 3, opp: 0, up: true },
+      { id: 'twos', name: '⚁ Twos', hint: 'total of 2s', mine: 6, opp: null, up: true },
+      { id: 'threes', name: '⚂ Threes', hint: 'total of 3s', mine: null, pot: 6, opp: 9, up: true },
+      { id: 'fours', name: '⚃ Fours', hint: 'total of 4s', mine: 12, opp: null, up: true },
+      { id: 'fives', name: '⚄ Fives', hint: 'total of 5s', mine: null, pot: 15, opp: 15, up: true },
+      { id: 'sixes', name: '⚅ Sixes', hint: 'total of 6s', mine: 18, opp: 18, up: true },
+      { sum: 'upper' },
+      { head: 'Lower section', hint: '' },
+      { id: 'k3', name: 'Three of a Kind', hint: '3 alike · total of all dice', mine: 16, opp: null },
+      { id: 'k4', name: 'Four of a Kind', hint: '4 alike · total of all dice', mine: 0, opp: 25 },
+      { id: 'fh', name: 'Full House', hint: '3 + 2 · 25', mine: null, pot: 25, opp: 0 },
+      { id: 'ss', name: 'Small Straight', hint: '4 in a row · 30', mine: 30, opp: null },
+      { id: 'ls', name: 'Large Straight', hint: '5 in a row · 40', mine: null, pot: 0, opp: 40 },
+      { id: 'yz', name: 'Yacht', hint: '5 alike · 50', mine: null, pot: 0, opp: null },
+      { id: 'ch', name: 'Chance', hint: 'total of all dice', mine: 22, opp: 21 },
+      { head: 'Color', hint: 'Color rules only' },
+      { id: 'fr', name: '● Red Flush', hint: '5 red · 35', mine: null, pot: 0, opp: 0 },
+      { id: 'fg', name: '▲ Green Flush', hint: '5 green · 35', mine: null, pot: 0, opp: null },
+      { id: 'fb', name: '■ Blue Flush', hint: '5 blue · 35', mine: 35, opp: null },
+      { id: 'cfh', name: 'Color Full House', hint: '3 + 2 by color · 15', mine: null, pot: 15, opp: null },
+      { sum: 'lower' },
+      { sum: 'total' }
+    ];
+
+    const selBox = B.find(b => b.id === sel) || B.find(b => b.id === 'fh');
+    const selPot = selBox.pot || 0;
+    const upMine = 39, upOpp = 42, lowMine = 103, lowOpp = 86;
+    const upAfter = upMine + (selBox.up ? selPot : 0);
+    const cellBase = 'display:flex;align-items:center;justify-content:center;height:26px;margin:0 6px;border-radius:7px;font-variant-numeric:tabular-nums;font-size:14px;box-sizing:border-box;';
+    const rowBase = 'display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;align-items:center;width:100%;min-height:40px;padding:4px 4px 4px 12px;box-sizing:border-box;border:none;border-top:1px solid #E2DACB;text-align:left;font:inherit;color:#1F2A44;margin:0;';
+
+    const rows = B.map(b => {
+      if (b.head) return { isHead: true, isBox: false, isSum: false, name: b.head, hint: b.hint };
+      if (b.sum) {
+        let name, hint, mineText, oppText, style;
+        if (b.sum === 'upper') {
+          name = 'Upper total';
+          hint = upAfter >= 63 ? '+35 bonus earned' : (63 - upAfter) + ' more for the bonus' + (selBox.up && selPot ? ' (with selected box)' : '');
+          mineText = String(upAfter); oppText = String(upOpp);
+          style = rowBase + 'background:#EFE8DB;';
+        } else if (b.sum === 'lower') {
+          name = 'Lower total';
+          hint = 'incl. color boxes and Yacht bonuses';
+          mineText = String(lowMine + (selBox.up ? 0 : selPot)); oppText = String(lowOpp);
+          style = rowBase + 'background:#EFE8DB;';
+        } else {
+          name = 'Grand total';
+          hint = 'turn 10 of 17';
+          mineText = String(upMine + lowMine + selPot); oppText = String(upOpp + lowOpp);
+          style = rowBase + 'background:#1F2A44;color:#FFFDF8;min-height:48px;';
+        }
+        return { isHead: false, isBox: false, isSum: true, name, hint, mineText, oppText, rowStyle: style };
+      }
+      const filled = b.mine !== null && b.mine !== undefined;
+      const isSel = !filled && b.id === sel;
+      let mineStyle, mineText;
+      if (filled) { mineText = String(b.mine); mineStyle = cellBase + 'font-weight:700;'; }
+      else if (isSel) { mineText = String(b.pot); mineStyle = cellBase + 'background:#A8441A;color:#FFFFFF;font-weight:700;border:2px solid #A8441A;'; }
+      else if (b.pot > 0) { mineText = '+' + b.pot; mineStyle = cellBase + 'border:2px dashed #E0662B;color:#A8441A;font-weight:700;'; }
+      else { mineText = '0'; mineStyle = cellBase + 'border:2px dashed #CFC6B6;color:#5A6175;'; }
+      const oppFilled = b.opp !== null && b.opp !== undefined;
+      return {
+        isHead: false, isBox: true, isSum: false,
+        name: b.name, hint: b.hint, sel: isSel, locked: filled,
+        mineText, mineStyle,
+        oppText: oppFilled ? String(b.opp) : '·',
+        oppStyle: cellBase + (oppFilled ? 'color:#1F2A44;' : 'color:#B9AE9C;'),
+        rowStyle: rowBase + (isSel ? 'background:#FBE6D8;cursor:pointer;' : (filled ? 'background:transparent;cursor:default;' : 'background:transparent;cursor:pointer;')),
+        pick: () => { if (!filled) this.setState({ sel: b.id }); }
+      };
+    });
+
+    const selName = selBox.name.replace(/^[⚀-⚅] /, '');
+    return {
+      dice, rows,
+      cta: 'Score ' + selPot + ' in ' + selName,
+      ctaSub: 'grand total becomes ' + (upMine + lowMine + selPot) + (selPot === 0 ? ' · box is scratched' : '')
+    };
+  }
+}
+</script>
+</body>
+</html>

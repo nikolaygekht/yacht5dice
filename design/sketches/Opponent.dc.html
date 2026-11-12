@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose opponent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+
+  <div style="display: flex; align-items: center; gap: 8px; min-height: 48px">
+    <a href="NewGame.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 2px solid #1F2A44; background: #FFFDF8">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; margin-left: 6px">
+      <h1 style="margin: 0; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 22px">Opponent</h1>
+      <span style="font-size: 13px; color: #5A6175">Battle · Color rules</span>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 20px; box-shadow: 4px 4px 0 #1F2A44">
+    <div style="display: flex; gap: 14px; align-items: center">
+      <dc-import name="Portrait" who="{{cur.id}}" size="96" shape="square" hint-size="96px,96px"></dc-import>
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 19px; line-height: 1.15">{{cur.name}}</span>
+        <span style="font-size: 13px; line-height: 1.35; color: #5A6175">{{cur.role}}</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="width: 56px; font-size: 13px; color: #5A6175">Classic</span>
+        <span style="display: flex; gap: 3px; flex-grow: 1">
+          <sc-for list="{{cur.classicBars}}" as="b" hint-placeholder-count="7"><span style="{{b.style}}"></span></sc-for>
+        </span>
+        <span style="width: 18px; text-align: right; font-weight: 700; font-size: 14px">{{cur.classic}}</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="width: 56px; font-size: 13px; font-weight: 700">Color</span>
+        <span style="display: flex; gap: 3px; flex-grow: 1">
+          <sc-for list="{{cur.colorBars}}" as="b" hint-placeholder-count="7"><span style="{{b.style}}"></span></sc-for>
+        </span>
+        <span style="width: 18px; text-align: right; font-weight: 700; font-size: 14px">{{cur.color}}</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{cur.tags}}" as="t" hint-placeholder-count="3">
+        <span style="padding: 4px 10px; border-radius: 999px; background: #EFE8DB; font-size: 12px; font-weight: 600">{{t}}</span>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 14px; font-style: italic; line-height: 1.4">{{cur.quote}}</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{roster}}" as="o" hint-placeholder-count="7">
+      <button onClick="{{o.pick}}" aria-pressed="{{o.on}}" aria-label="{{o.name}}" style="{{o.btnStyle}}">
+        <dc-import name="Portrait" who="{{o.id}}" size="52" shape="circle" hint-size="52px,52px"></dc-import>
+        <span style="font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center">{{o.short}}</span>
+        <span style="font-size: 11px; color: #5A6175">lv. {{o.color}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <a href="Game.dc.html" style="margin-top: auto; display: flex; align-items: center; justify-content: center; min-height: 58px; background: #1F2A44; color: #FFFDF8; border-radius: 18px; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 17px; box-shadow: 4px 4px 0 #E0662B">Start battle →</a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'lekha' };
+  }
+  renderVals() {
+    const sel = (this.state && this.state.sel) || 'lekha';
+    const R = [
+      { id: 'tema', name: 'Timmy', short: 'Timmy', classic: 1, color: 1, role: 'Schoolkid rookie. Keeps whatever looks pretty, never heard of the bonus.', tags: ['rookie', 'loves colors'], quote: '“Ooh, all blue! That’s good, right?”' },
+      { id: 'zina', name: 'Mrs. Pemberton', short: 'Mrs. P.', classic: 3, color: 2, role: 'Accountant. Methodically chases the upper bonus, never takes risks.', tags: ['+35 bonus', 'no risk', 'colors are silly'], quote: '“Bonus first. The rest is nonsense.”' },
+      { id: 'lekha', name: 'Lenny All-In', short: 'Lenny', classic: 3, color: 4, role: 'Gambler. Chases Yachts, straights and flushes. Lots of zeros, huge swings.', tags: ['Yacht hunter', 'high risk', 'home: Color'], quote: '“A pair of sixes is a lucky sign. All in!”' },
+      { id: 'iris', name: 'Iris', short: 'Iris', classic: 3, color: 5, role: 'Artist. Color specialist, average at Classic.', tags: ['flushes', 'color full house', 'home: Color'], quote: '“Color beats numbers.”' },
+      { id: 'fedor', name: 'Old Frank', short: 'Frank', classic: 5, color: 3, role: 'Veteran. Strong at Classic, doesn’t “believe in” colors.', tags: ['Classic master', 'blind to flushes'], quote: '“In my day, dice were white.”' },
+      { id: 'margo', name: 'Margo', short: 'Margo', classic: 6, color: 6, role: 'Strategist. Behind — she gambles; ahead — she plays it safe.', tags: ['watches the score', 'adaptive risk'], quote: '“Down by thirty? Then we take risks.”' },
+      { id: 'magistr', name: 'The Magister', short: 'Magister', classic: 7, color: 7, role: 'The strongest. Full calculation in both modes, ice-cold.', tags: ['final boss', 'no weaknesses'], quote: '“Expected value: 23.4. Keeping the fours.”' }
+    ];
+    const bars = (n, strong) => [1,2,3,4,5,6,7].map(i => ({ style: 'flex:1;height:10px;border-radius:3px;border:1.5px solid #1F2A44;background:' + (i <= n ? (strong ? '#E0662B' : '#1F2A44') : 'transparent') + ';' }));
+    const roster = R.map(o => {
+      const on = o.id === sel;
+      return { ...o, on, pick: () => this.setState({ sel: o.id }),
+        btnStyle: 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;font:inherit;color:#1F2A44;cursor:pointer;' +
+          (on ? 'background:#FFFDF8;border:2.5px solid #E0662B;' : 'background:transparent;border:2px solid transparent;') };
+    });
+    const c = R.find(o => o.id === sel) || R[2];
+    return { roster, cur: { ...c, classicBars: bars(c.classic, false), colorBars: bars(c.color, true) } };
+  }
+}
+</script>
+</body>
+</html>

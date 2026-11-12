@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game — rolling</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 12px">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px">
+    <a href="Main.dc.html" aria-label="Menu" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 2px solid #1F2A44; background: #FFFDF8">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; align-items: center">
+      <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 16px">Turn 10 / 17</span>
+      <span style="font-size: 12px; color: #5A6175">Battle · Color</span>
+    </div>
+    <a href="Scorecard.dc.html" aria-label="Scorecard" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 2px solid #1F2A44; background: #FFFDF8">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+    </a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: #FFFDF8; border: 2.5px solid #1F2A44; border-radius: 14px; box-shadow: 3px 3px 0 #E0662B">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-weight: 700; font-size: 14px">You · to play</span>
+        <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums">142</span>
+      </div>
+      <div style="height: 6px; border-radius: 3px; background: #E2DACB; overflow: hidden"><div style="width: 62%; height: 100%; background: #1F2A44"></div></div>
+      <span style="font-size: 11px; color: #5A6175">upper 39 / 63 for bonus</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 2px solid #CFC6B6; border-radius: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px">
+          <dc-import name="Portrait" who="lekha" size="24" shape="circle" hint-size="24px,24px"></dc-import>Lenny
+        </span>
+        <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums">128</span>
+      </div>
+      <div style="height: 6px; border-radius: 3px; background: #E2DACB; overflow: hidden"><div style="width: 67%; height: 100%; background: #5A6175"></div></div>
+      <span style="font-size: 11px; color: #5A6175">upper 42 / 63 for bonus</span>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: flex-start; gap: 10px">
+    <dc-import name="Portrait" who="lekha" size="44" shape="circle" hint-size="44px,44px"></dc-import>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 4px 14px 14px 14px">
+      <span style="font-size: 14px; line-height: 1.35">A zero in Red Flush? No biggie — I’ll make it up with a Yacht!</span>
+      <span style="font-size: 11px; color: #5A6175">Lenny · last turn: 0 in ● Red Flush</span>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px 12px 14px; background: #22314F; border-radius: 22px; color: #F4EFE6">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600">
+        Roll {{rollsUsed}} of 3
+        <span style="display: flex; gap: 4px">
+          <sc-for list="{{rollDots}}" as="r" hint-placeholder-count="3"><span style="{{r.style}}"></span></sc-for>
+        </span>
+      </span>
+      <button onClick="{{reset}}" style="min-height: 32px; padding: 0 10px; border: 1.5px solid #8A97B3; border-radius: 8px; background: transparent; color: #F4EFE6; font: inherit; font-size: 12px; cursor: pointer">New turn (demo)</button>
+    </div>
+    <div style="flex-grow: 1; display: flex; justify-content: center; align-items: center; gap: 10px">
+      <sc-for list="{{dice}}" as="d" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+          <button onClick="{{d.toggle}}" aria-pressed="{{d.held}}" aria-label="{{d.label}}" style="{{d.style}}">
+            <sc-for list="{{d.pips}}" as="p" hint-placeholder-count="9"><span style="{{p.style}}"></span></sc-for>
+          </button>
+          <span style="font-size: 12px; color: #C9D2E3">{{d.sym}}</span>
+          <span style="{{d.tagStyle}}">hold</span>
+        </div>
+      </sc-for>
+    </div>
+    <span style="text-align: center; font-size: 12px; color: #C9D2E3">{{hint}}</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">You can score</span>
+    <div style="display: flex; gap: 8px">
+      <sc-for list="{{opts}}" as="o" hint-placeholder-count="3">
+        <a href="Scorecard.dc.html" style="flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 2px solid #1F2A44; border-radius: 12px; background: #FFFDF8; min-width: 0">
+          <span style="font-size: 12px; line-height: 1.2; color: #5A6175">{{o.name}}</span>
+          <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 17px; color: #A8441A">+{{o.pts}}</span>
+        </a>
+      </sc-for>
+      <sc-if value="{{noOpts}}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 13px; color: #5A6175; padding: 8px 0">Nothing fits — you’ll have to score a 0.</span>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px">
+    <a href="Scorecard.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 56px; border: 2px solid #1F2A44; border-radius: 16px; background: #FFFDF8; font-weight: 700; font-size: 15px">Score…</a>
+    <button onClick="{{roll}}" disabled="{{noRoll}}" style="{{rollStyle}}">{{rollLabel}}</button>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.initial();
+  }
+  initial() {
+    return {
+      dice: [{ v: 5, c: 'r' }, { v: 5, c: 'r' }, { v: 5, c: 'g' }, { v: 3, c: 'g' }, { v: 3, c: 'g' }],
+      held: [true, true, true, false, false],
+      rolls: 2
+    };
+  }
+  score(id, dice) {
+    const vc = [0, 0, 0, 0, 0, 0, 0];
+    const cc = { r: 0, g: 0, b: 0 };
+    let sum = 0;
+    dice.forEach(d => { vc[d.v]++; cc[d.c]++; sum += d.v; });
+    const counts = vc.slice(1).filter(x => x > 0).sort((a, b) => b - a);
+    const ccs = [cc.r, cc.g, cc.b].filter(x => x > 0).sort((a, b) => b - a);
+    let run = 0, best = 0;
+    for (let v = 1; v <= 6; v++) { run = vc[v] ? run + 1 : 0; best = Math.max(best, run); }
+    switch (id) {
+      case 'threes': return 3 * vc[3];
+      case 'fives': return 5 * vc[5];
+      case 'fh': return counts[0] === 3 && counts[1] === 2 ? 25 : 0;
+      case 'ls': return best === 5 ? 40 : 0;
+      case 'yz': return counts[0] === 5 ? 50 : 0;
+      case 'fr': return cc.r === 5 ? 35 : 0;
+      case 'fg': return cc.g === 5 ? 35 : 0;
+      case 'cfh': return ccs[0] === 3 && ccs[1] === 2 ? 15 : 0;
+    }
+    return 0;
+  }
+  renderVals() {
+    const s = this.state || this.initial();
+    const COL = { r: { bg: '#C8392F', sym: '●', name: 'red' }, g: { bg: '#2E7D4F', sym: '▲', name: 'green' }, b: { bg: '#2C5BB8', sym: '■', name: 'blue' } };
+    const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    const canHold = s.rolls >= 1 && s.rolls < 3;
+    const dice = s.dice.map((d, i) => {
+      const held = !!s.held[i];
+      const col = COL[d.c];
+      return {
+        held,
+        sym: col.sym,
+        label: 'Die ' + d.v + ', ' + col.name + (held ? ', held' : ''),
+        toggle: () => {
+          if (!canHold) return;
+          const h = s.held.slice(); h[i] = !h[i];
+          this.setState({ held: h });
+        },
+        pips: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => ({
+          style: PIPS[d.v].indexOf(k) >= 0
+            ? 'width:9px;height:9px;border-radius:50%;background:#FFFDF8;justify-self:center;align-self:center;'
+            : 'width:9px;height:9px;'
+        })),
+        style: 'appearance:none;margin:0;padding:8px;width:58px;height:58px;box-sizing:border-box;border-radius:13px;border:2px solid #0F1626;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);cursor:pointer;transition:transform .15s;background:' + col.bg + ';' +
+          (held ? 'transform:translateY(-14px);box-shadow:0 0 0 3px #22314F,0 0 0 6px #F2A65A;' : 'transform:none;box-shadow:3px 3px 0 #0F1626;'),
+        tagStyle: 'padding:2px 7px;border-radius:999px;background:#F2A65A;color:#1F2A44;font-size:11px;font-weight:700;visibility:' + (held ? 'visible' : 'hidden') + ';'
+      };
+    });
+    const BOXES = [
+      { id: 'threes', name: 'Threes' }, { id: 'fives', name: 'Fives' }, { id: 'fh', name: 'Full House' },
+      { id: 'ls', name: 'Large Straight' }, { id: 'yz', name: 'Yacht' }, { id: 'fr', name: '● Red Flush' },
+      { id: 'fg', name: '▲ Green Flush' }, { id: 'cfh', name: 'Color Full House' }
+    ];
+    const opts = BOXES.map(b => ({ name: b.name, pts: this.score(b.id, s.dice) })).filter(o => o.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 3);
+    const allHeld = s.held.every(Boolean);
+    const left = 3 - s.rolls;
+    const noRoll = left <= 0 || allHeld;
+    return {
+      dice, opts, noOpts: opts.length === 0,
+      rollsUsed: s.rolls,
+      rollDots: [0, 1, 2].map(i => ({ style: 'width:10px;height:10px;border-radius:50%;border:1.5px solid #F4EFE6;background:' + (i < s.rolls ? '#F4EFE6' : 'transparent') + ';' })),
+      hint: left <= 0 ? 'Out of rolls — pick a box to score' : (allHeld ? 'All dice held — time to score' : 'Tap a die to hold it'),
+      noRoll,
+      rollLabel: left <= 0 ? 'No rolls left' : 'Roll · ' + left + ' left',
+      rollStyle: 'min-height:56px;border-radius:16px;font-family:Unbounded,Inter,sans-serif;font-weight:700;font-size:16px;cursor:pointer;' +
+        (noRoll ? 'background:#E2DACB;color:#5A6175;border:2px solid #CFC6B6;box-shadow:none;' : 'background:#1F2A44;color:#FFFDF8;border:2px solid #1F2A44;box-shadow:4px 4px 0 #E0662B;'),
+      roll: () => {
+        if (noRoll) return;
+        const cs = ['r', 'g', 'b'];
+        const nd = s.dice.map((d, i) => s.held[i] ? d : { v: 1 + Math.floor(Math.random() * 6), c: cs[Math.floor(Math.random() * 3)] });
+        this.setState({ dice: nd, rolls: s.rolls + 1 });
+      },
+      reset: () => {
+        const cs = ['r', 'g', 'b'];
+        const nd = [0, 1, 2, 3, 4].map(() => ({ v: 1 + Math.floor(Math.random() * 6), c: cs[Math.floor(Math.random() * 3)] }));
+        this.setState({ dice: nd, held: [false, false, false, false, false], rolls: 1 });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

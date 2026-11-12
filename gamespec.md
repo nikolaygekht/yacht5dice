@@ -1,0 +1,865 @@
+# Yacht Dice Game — Game Specification
+
+Rules, scoring, game modes and the logic of computer opponents.
+
+---
+
+## 0. About this document
+
+### 0.1 Sources and what was taken from them
+
+| Source | What was taken |
+|--------|----------------|
+| `ea.md` | Scoring model (Classic, 17-box Color), canonical combination definitions. The reference game's opponent logic is **an example only**: what makes for interesting games and distinct opponents, and what not to repeat (§11). |
+| `yahtzee.md` | Probability reference, Yatzy, the original Color mode variant (Appendix B). |
+| `task.md` | Requirements for our own opponent logic. |
+| [Wikipedia: Yacht (dice game)](https://en.wikipedia.org/wiki/Yacht_(dice_game)) | History and related games (Appendix C). |
+
+### 0.2 Notation
+
+- `dice` — 5 dice; each die has `value ∈ 1..6` and (in Color mode) `color ∈ {red, green, blue}`.
+- `card[box]` — the value of a scorecard box; `empty` — the box is not filled.
+- **Box** — a row of the scorecard (Aces, Full House, …).
+- **[proposal]** — a value or rule not found in the sources; to be tuned in playtesting or
+  confirmed.
+- This is **opponent logic** (a bot), not "AI": a function of the game state and the match
+  seed.
+
+---
+
+## 1. Equipment and dice model
+
+- **5 six-sided dice**, faces 1–6.
+- In **Color mode** each die also has a **color**: red, green, blue (3 colors).
+- Value and color are rolled **independently and uniformly** — in effect an 18-sided die
+  (6 values × 3 colors), each "face" with probability 1/18.
+- A held die keeps **both its value and its color**.
+- Color indices for deterministic tie-breaks: `red = 0`, `green = 1`, `blue = 2`.
+- Each player has their own scorecard:
+
+| Mode    | Boxes | Turns per match |
+|---------|-------|-----------------|
+| Classic | 13    | 13              |
+| Color   | 17    | 17              |
+
+- Players: **1..4** **[proposal]**, each a human or a bot.
+
+---
+
+## 2. Rolling rules (turn structure)
+
+### 2.1 Sequence
+
+1. **Roll 1** — all 5 dice are rolled. Before the first roll the player can neither hold dice
+   nor score.
+2. **Roll 2 (optional)** — the player marks any subset of dice as held; the rest are
+   rerolled.
+3. **Roll 3 (optional)** — a subset to hold is chosen again. Holds from the previous roll
+   **can be released**.
+4. **Score** — the player **must** record the result in exactly one empty box. If the dice do
+   not meet the box's requirement, **0** is recorded.
+
+### 2.2 Clarifications
+
+- At most **3 rolls** per turn. The player may score after any roll.
+- If all 5 dice are held, the roll button is disabled **[proposal]**.
+- Each box is filled **exactly once** per match → a match lasts as many turns as there are
+  boxes on the card.
+- Players take turns in a fixed order. The match ends when everyone has filled every box.
+  The highest **Grand total** wins.
+- Tie: shared place **[proposal]**; alternative — tie-break on Upper total.
+
+### 2.3 Turn state model
+
+```
+TurnState {
+  dice[5]     : { value: 1..6, color?: 0..2 }
+  held[5]     : bool
+  rollsUsed   : 0..3
+}
+
+roll(state):
+  require state.rollsUsed < 3
+  require state.rollsUsed == 0 or any(not held)
+  for i in 0..4:
+    if state.rollsUsed == 0 or not state.held[i]:
+      dice[i] = nextDie()            # see §7.3 for Duplicate
+  state.rollsUsed += 1
+
+toggleHold(state, i):
+  require 1 <= state.rollsUsed < 3
+  held[i] = not held[i]
+```
+
+At the start of each turn `held = false`, `rollsUsed = 0`.
+
+---
+
+## 3. Canonical combination definitions
+
+Used both for scoring and for opponent logic.
+
+| Term | Definition |
+|------|------------|
+| value-count(v) | number of dice showing value `v` |
+| color-count(c) | number of dice of color `c` |
+| max value-count | maximum value-count over faces 1..6 |
+| max color-count | maximum color-count over the 3 colors |
+| most-frequent face | the **highest** face with the maximum value-count |
+| most-frequent color | the color with the maximum color-count (tie-break to the **lower** index) |
+| longest run | length of the longest sequence of consecutive faces among the dice ({1,2,3,5,6} → 3) |
+| sum | sum of the values of all 5 dice |
+
+| Combination | Condition |
+|-------------|-----------|
+| Three of a Kind | max value-count ≥ 3 |
+| Four of a Kind | max value-count ≥ 4 |
+| Full House | exactly 3 of one face + 2 of another (a Yacht is **not** a Full House except via Joker) |
+| Small Straight | longest run ≥ 4 |
+| Large Straight | longest run = 5 |
+| Yacht | max value-count = 5 |
+| Flush (c) | color-count(c) = 5 |
+| Color Full House | exactly 3 dice of one color + 2 of another (a flush does not qualify; values don't matter) |
+| Color Yacht | Yacht **and** all 5 dice the same color |
+
+Nesting: Large Straight ⊂ Small Straight; Yacht ⊂ Four of a Kind ⊂ Three of a Kind.
+
+---
+
+## 4. Classic mode — scorecard (13 boxes)
+
+### 4.1 Upper section
+
+| Box    | Score |
+|--------|-------|
+| Aces   | sum of dice showing 1 |
+| Twos   | sum of dice showing 2 |
+| Threes | sum of dice showing 3 |
+| Fours  | sum of dice showing 4 |
+| Fives  | sum of dice showing 5 |
+| Sixes  | sum of dice showing 6 |
+
+**Upper bonus:** upper section total **≥ 63** → **+35** (63 = three dice of each face).
+
+### 4.2 Lower section
+
+| Box | Requirement | Score |
+|-----|-------------|-------|
+| Three of a Kind | ≥ 3 of one face | sum of **all** dice |
+| Four of a Kind  | ≥ 4 of one face | sum of **all** dice |
+| Full House      | 3 + 2 | 25 |
+| Small Straight  | 4 in a row | 30 |
+| Large Straight  | 5 in a row | 40 |
+| Yacht           | 5 of one face | 50 |
+| Chance          | none | sum of all dice |
+
+The game has **no ranking of combinations**: each one is a separate box with its own rule.
+
+### 4.3 Yacht bonus
+
+A Yacht is rolled and the Yacht box is **already filled**:
+- it holds **50** → **+100** (no limit on the number), regardless of where the roll is
+  scored;
+- it holds **0** → no bonus.
+
+### 4.4 Joker rule
+
+A Yacht is rolled and the Yacht box is already filled (50 or 0) — the player must still fill
+a box, and the dice act as a "joker":
+
+1. The matching upper box (Fours for five fours) is empty → the player **must** score there.
+2. Otherwise — **any empty lower box**. As a joker: Full House 25, Small Straight 30,
+   Large Straight 40 (full value); Three/Four of a Kind, Chance — sum of dice; in Color
+   mode also Flush 35 (any color) and Color Full House 15.
+3. All lower boxes filled → **0** in any empty upper box.
+
+### 4.5 Totals
+
+```
+Upper total = sum of upper boxes + upper bonus (35 or 0)
+Lower total = sum of lower boxes + Yacht bonuses (100 each)
+Grand total = Upper total + Lower total
+```
+
+Maximum without Yacht bonuses: **375**.
+
+---
+
+## 5. Color mode — scorecard (17 boxes)
+
+All Classic boxes and rules stay **unchanged and ignore color**. Four boxes are added to the
+lower section:
+
+| Box | Requirement | Score |
+|-----|-------------|-------|
+| Flush (red)      | all 5 dice red | 35 |
+| Flush (green)    | all 5 dice green | 35 |
+| Flush (blue)     | all 5 dice blue | 35 |
+| Color Full House | 3 of one color + 2 of another | 15 |
+
+- Flush (c) requires a flush **of color c specifically** **[proposal]** — the source says any
+  flush fits any of the three boxes, which contradicts their names (see §13).
+- Color Full House: a flush (5 of one color) does **not** qualify.
+- Joker extends to the color boxes (§4.4, item 2).
+
+### 5.1 Color Yacht bonus
+
+A **Color Yacht** is a Yacht whose 5 dice are all the same color. It awards **+100** if:
+- the Yacht box **already holds 50**, **or**
+- this roll is scored into the Yacht box on this turn.
+
+If the Yacht box holds 0, there is no bonus. It stacks with the regular +100 (§4.3): a
+repeat Color Yacht with Yacht = 50 gives +200 on top of the box score.
+
+### 5.2 Totals
+
+```
+Upper total = sum of upper boxes + upper bonus (35 or 0)
+Lower total = sum of lower boxes (incl. 3 Flush + Color Full House)
+            + Yacht bonuses (100 each) + Color Yacht bonuses (100 each)
+Grand total = Upper total + Lower total
+```
+
+A match is 17 turns. Maximum without bonuses: **495** (375 + 3 × 35 + 15).
+
+---
+
+## 6. Turn scoring algorithm
+
+### 6.1 Legal boxes
+
+```
+legalBoxes(dice, card):
+  empty = { b : card[b] == empty }
+  if isYacht(dice) and card[Yacht] != empty:        # Joker
+    up = upperBoxFor(dice[0].value)
+    if up in empty:              return { up }
+    lowerEmpty = empty ∩ LOWER                       # in Color, LOWER includes the color boxes
+    if lowerEmpty != ∅:          return lowerEmpty
+    return empty                                     # only upper boxes left → 0
+  return empty
+```
+
+### 6.2 Score for a box
+
+```
+scoreFor(box, dice, card):
+  joker = isYacht(dice) and card[Yacht] != empty
+  switch box:
+    Aces..Sixes      : v * valueCount(v)
+    ThreeOfAKind     : maxValueCount >= 3 ? sum : 0
+    FourOfAKind      : maxValueCount >= 4 ? sum : 0
+    FullHouse        : (isFullHouse or joker) ? 25 : 0
+    SmallStraight    : (longestRun >= 4 or joker) ? 30 : 0
+    LargeStraight    : (longestRun == 5 or joker) ? 40 : 0
+    Yacht            : isYacht ? 50 : 0
+    Chance           : sum
+    Flush(c)         : (colorCount(c) == 5 or joker) ? 35 : 0
+    ColorFullHouse   : (isColorFullHouse or joker) ? 15 : 0
+```
+
+All point values (25/30/40/50/35/15/35/100/63) come from the **rules configuration** and are
+not hard-coded: they may still change.
+
+### 6.3 Committing a turn
+
+```
+commit(player, box, dice):
+  require box in legalBoxes(dice, player.card)
+  wasYachtBox = player.card[Yacht]                   # before scoring
+  player.card[box] = scoreFor(box, dice, player.card)
+
+  if isYacht(dice):
+    if wasYachtBox == 50:                      player.yachtBonus += 100
+    if mode == Color and isFlush(dice)
+       and (wasYachtBox == 50 or box == Yacht):
+                                               player.colorYachtBonus += 100
+  advanceToNextPlayer()
+```
+
+The upper bonus is computed on the fly when totals are calculated and is shown as soon as
+the upper section reaches 63.
+
+---
+
+## 7. Game modes
+
+Three modes; there is no campaign (journey). In each mode the player chooses the rules:
+**Classic** or **Color**.
+
+### 7.1 Free game
+
+- Line-up: 1–4 players, any mix of humans (hot-seat) and/or bots from the roster (§9)
+  **[proposal]**. Solo play (for a high score) is allowed.
+- Rolls are random, each player has their own.
+- Win by Grand total. A high-score table is kept per rules mode.
+
+### 7.2 Battle
+
+**The player against one bot**, highest score wins.
+
+- The player chooses an opponent from the roster (§9) and the rules (Classic / Color).
+- Rolls are ordinary and random, each player has their own.
+- Players alternate turns; the higher Grand total wins.
+
+### 7.3 Duplicate
+
+**The player against one bot, both get the same dice.** The winner is whoever made better
+use of the same rolls, not whoever got luckier.
+
+- The player chooses an opponent from the roster (§9) and the rules (Classic / Color).
+- Before the match a **scenario** of rolls is generated: for each turn `t`, three sets of 5
+  dice `S[t][1..3][0..4]` (value + color).
+- Roll `k` of turn `t`: die `i`, if not held, gets `S[t][k][i]`; a held die stays. As long
+  as the hold decisions match, the player and the bot see the same dice; once they diverge,
+  each gets what would have come up for them on the same rolls.
+- **Turn order:** the player plays turn `t` first, then the bot plays turn `t` on the same
+  scenario.
+- **The bot does not peek** (§8.1): it sees neither the scenario nor how the player played
+  the current turn (what was held, where it was scored). To the bot, the player's card is
+  in its state **before** turn `t`.
+- The higher Grand total wins.
+
+---
+
+## 8. Opponent logic
+
+### 8.1 Principles
+
+1. **Reproducibility.** A decision is a function of (rules, dice, roll number, all players'
+   cards, profile, match seed). The seed is chosen at random when the match starts: to the
+   player the bot is unpredictable, for development it is reproducible (replays, bugs,
+   tests).
+2. **Fairness.** The bot does not know future rolls (including the Duplicate scenario) and
+   cannot see the generator. In Duplicate it does not see how the player played the
+   current turn. Enforced in code: the opponent logic receives only an allowed projection of
+   the state (`BotView`), not the whole game state; a test checks that the bot's decisions
+   do not change with the player's actions in the current Duplicate turn.
+3. **Data, not code.** A new opponent = a new profile (§8.6). Character and strength come
+   only from parameters.
+4. **One evaluation, different perception.** The core has a single position evaluation
+   model (§8.3–8.4). The profile changes **what the bot sees** (horizon, colors) and **what
+   it wants** (box weights, risk, bonus).
+5. **Controlled randomness.** Randomness lies in **what** the bot chooses from, not in **how
+   badly** it errs (§8.8): choosing among near-equals, a mood per match, in-character
+   mistakes. A weak bot plays weakly, but not strangely; there are no gross errors "just
+   because".
+6. **Explainability.** Every decision comes with a reason (§8.9).
+
+### 8.2 What the bot decides
+
+Input: rules, `dice`, `rollsUsed`, its own card, opponents' cards, profile, seed.
+
+Output — one of:
+- **hold** a subset of dice (32 masks) and roll;
+- **score** in a box from `legalBoxes` (§6.1).
+
+Scoring "now" is the "hold all 5" mask followed by scoring, so both decisions are compared
+on the same scale.
+
+### 8.3 Value of scoring in a box
+
+For box `b` with dice `d`:
+
+```
+V(b, d) = w[b] × score(b, d)                       # points now, style weight
+        + bonusW × 35 × (P_bonus(after) − P_bonus(before))   # contribution to upper bonus
+        + extra(b, d)                               # Yacht / Color Yacht bonuses, if earned
+        − reserveW × Reserve[b][turnsLeft]          # what we lose by closing the box
+```
+
+- `score(b, d)` — per §6.2 (including Joker).
+- `P_bonus(state)` — the probability of reaching 63 in the upper section given the current
+  upper score and set of open upper boxes. Table `UpperTable[openUpperMask][upperTotal]`
+  (64 × 64 values), computed once offline by simulating a "strong" bot. This makes the bonus
+  a "box with a floating value", and the bot itself understands when three sixes are still
+  on plan and when the plan has already failed.
+- `extra` — +100/+100 for the Yacht / Color Yacht bonus, if this scoring earns them (§4.3,
+  §5.1). They are also counted indirectly: by scoring 50 in Yacht the bot opens up future
+  bonuses — this is part of `Reserve[Yacht]`.
+- `Reserve[b][turnsLeft]` — how much box `b` yields on average if left for later, with
+  `turnsLeft` turns remaining. The table is calibrated by simulation (§10.1); for fixed-value
+  boxes it is `value × P(make it in the remaining turns)`, for sum boxes — the average
+  actually scored. At `turnsLeft = 1` the reserve is 0.
+- A zero in a box: `V = bonus effect − reserveW × Reserve[b]` — the box with the lowest
+  weighted reserve is "burned" first. **The sacrifice order is not a fixed list; it follows
+  from the values** and changes with character: a Yacht hunter saves Yacht, while a rookie
+  with `reserveW = 0` sacrifices by tie-break (§8.6).
+
+### 8.4 Hold evaluation
+
+For mask `m` (which dice are held) with `r` rolls remaining:
+
+```
+E_0(d)      = max over b ∈ legalBoxes   V(b, d)              # no rolls left: best available
+E_1(d)      = max over m  Σ_outcomes P(o | d, m) × E_0(o)    # 1 roll left
+E_2(d)      = max over m  Σ_outcomes P(o | d, m) × E_1(o)    # 2 rolls left
+```
+
+The bot picks the mask with the highest `E_r`; the "hold everything" mask corresponds to
+`E_0(d)` — score now.
+
+**Outcome enumeration.** Classic: the outcomes of rerolling `k` dice are multisets of values
+(252 for k = 5); across all 32 masks ≈ 1.7k outcomes per level. `E_1` for all 252 possible
+multisets is cached within a turn, so `E_2` costs ≈ 0.4M evaluations of `V` — tens of
+milliseconds. Color: 18 "faces" → ≈ 69k outcomes per level for `E_1` (acceptable), but an
+exact `E_2` (26,334 multisets × 69k) is not.
+
+**Color, second level** — one of two, chosen by measurement:
+- factorization: value boxes depend only on values, color boxes only on colors; `E_1` is
+  computed separately over a value table (252) and a color table (21), and the result is the
+  `max` of the two branches (an upper-bound approximation, good enough to choose a mask);
+- or sampled enumeration of first-reroll outcomes with a fixed seed (§8.7).
+
+**Risk.** For each mask, not only the mean `μ` but also the spread `σ` of `E_{r−1}(o)` over
+outcomes is computed. Selection criterion: `μ + λ × σ`, where `λ` is the risk appetite from
+the profile (`λ > 0` — prefers "taking a chance for something big", `λ < 0` — the safe
+option).
+
+### 8.5 Perception horizon
+
+The profile sets how far the bot "sees":
+
+| `horizon` | With 2 rolls left it uses | With 1 roll | Behavior |
+|-----------|---------------------------|-------------|----------|
+| 2 | `E_2` | `E_1` | full evaluation |
+| 1 | `E_1` (as if this roll were the last) | `E_1` | underestimates long shots, rolls "one step ahead" |
+| 0 | naive hold (below) | naive hold | sees only the current dice |
+
+**Naive hold (`horizon = 0`).** A target box with the highest `V(b, d)` among empty boxes is
+chosen; the dice that **already contribute** to that box are held, the rest are rerolled. If
+all 5 contribute or `V(target) ≥ stopValue` — score now.
+
+| Target box | Contributing dice |
+|------------|-------------------|
+| Aces…Sixes | dice of the target face |
+| Three / Four of a Kind, Yacht | dice of the most-frequent face |
+| Full House | triple + pair; if only a triple — the triple; if only pairs — both pairs |
+| Small / Large Straight | one die for each face of the longest run |
+| Chance | dice ≥ 4 |
+| Flush (c) | dice of color c |
+| Color Full House | 3 + 2 by color; if only 3 — those; if only pairs — both |
+
+This is exactly how a rookie plays: "I've got three fours — I'll keep the fours."
+
+### 8.6 Opponent profile
+
+```yaml
+profile:
+  id: string
+  name: string                  # our own character
+  homeMode: classic | color     # "home" mode (for the card and Battle)
+  base:                         # parameters for both modes
+    horizon: 0 | 1 | 2
+    reserveW: 0..1              # how much it values boxes' future (0 — greedy)
+    bonusW: 0..1.5              # how much it values the upper bonus
+    risk: -0.5..+0.5            # λ in μ + λσ
+    boxW:                       # box weights, default 1.0
+      Yacht: 1.0
+      ...
+    colorAwareness: 0..1        # multiplier on the value and reserve of color boxes
+    impatience: 0..15           # bonus to "score now" (points); a lazy bot stops early
+    stopValue: number           # for horizon 0: score when V(target) ≥ stopValue
+    tableAwareness: 0..1        # accounting for standings (§8.7)
+    tieBreak: [box, ...]        # order on equal values (incl. where to put a 0)
+    # randomness (§8.8)
+    temperature: 0..5           # T, points: how "blurred" the choice among near-equals is
+    cutoffK: 3                  # cutoff: options worse than the best by more than k×T are not considered
+    endgameT: 0.3               # multiplier on T in the last 3 turns
+    mood:                       # per-match mood amplitudes
+      risk: 0..0.2
+      boxW: 0..0.15
+      bonusW: 0..0.3
+    quirks: [{ id, trigger, effect, p }]   # in-character mistakes
+  classic: { ...overrides... }
+  color:   { ...overrides... }
+```
+
+The level is set separately for each mode — this is how Classic and Color specialists come
+about: the same character with `horizon: 2` at home and `horizon: 1` away.
+
+A `colorAwareness` below 1 makes the three Flushes and Color Full House "invisible" by exactly
+that much: at 0 the bot doesn't pursue them and sacrifices them first; at 0.5 it takes them
+when they fall into its lap, but doesn't spend rerolls on them.
+
+### 8.7 Standings and reproducibility
+
+**Projection.** `Proj(p) = p's current score + Σ_open Reserve[b][turnsLeft] + 35 × P_bonus`.
+Deficit `D = max_opponents Proj − Proj(me)`.
+
+**Dynamic risk.** `λ_eff = λ + tableAwareness × clamp(D / 40, −1, 1) × 0.4`.
+The one behind takes risks, the leader plays safe. With `tableAwareness = 0` behavior does
+not depend on opponents.
+
+**Closing out.** In the last round, if scoring a box now guarantees a win (my total > every
+opponent's maximum possible), the bot scores it without rerolling. If a loss is guaranteed
+whatever happens — `λ_eff = +0.5` (playing for a miracle). Applies only when
+`tableAwareness > 0`.
+
+**Reproducibility.** Every random choice the bot makes (§8.8 layers, sampling in Color,
+tie-breaks) draws from `rng = hash(matchSeed, playerId, turn, rollsUsed, purpose)`.
+`matchSeed` is chosen at random when the match starts. Replaying a match with the same
+`matchSeed` and the same human decisions produces the same bot moves. The bot's generator is
+**separate** from the dice generator and the Duplicate scenario — the bot cannot learn
+anything about the rolls from its own numbers.
+
+### 8.8 Randomness
+
+Three layers. All draw from `rng` (§8.7).
+
+**Layer 1 — choosing among near-equals (all bots).**
+Each decision has options (hold masks or legal boxes) with a score `U` (`μ + λσ` for
+holding, `V` for scoring).
+
+```
+U_best = max U(a)
+cand   = { a : U_best − U(a) ≤ cutoffK × T }
+P(a)   ∝ exp((U(a) − U_best) / T)          # T = 0 → always the best
+```
+
+- Near-equal options (Three of a Kind for 23 or Chance for 22) are chosen differently from
+  match to match — like a human would.
+- With a big difference (a made Large Straight vs a reroll) a mistake is practically
+  impossible; no special safeguards for "obvious" moves are needed.
+- The bot errs in proportion to the cost of the error: small inaccuracies are frequent, gross
+  ones are excluded by the cutoff.
+- In the last 3 turns `T × endgameT`: losing stupidly at the end is the most annoying.
+
+**Layer 2 — mood per match (all bots).**
+At the start of a match the profile parameters are shifted by a random amount within the
+`mood` amplitudes: `risk ± mood.risk`, each `boxW[b] × (1 ± mood.boxW)`,
+`bonusW ± mood.bonusW`. Within a match the mood is constant: the bot plays consistently, but
+matches differ ("Lenny is feeling extra reckless today"). The amplitudes are small compared
+with the differences between characters — the accountant never turns into a gambler. Mood
+can be shown in the UI **[proposal]**.
+
+**Layer 3 — in-character mistakes (weak and mid-level bots).**
+A `quirk` is a slip typical of the character: `trigger` (a position condition), `effect`
+(what changes in the evaluation of **this** decision), `p` (probability). Before a decision,
+for each fired trigger the effect is applied with probability `p`. The player sees a
+personality in it, not a glitch. List — §9.2.
+
+**Layer 4 — reacting to the course of the match** (tilt after zeros, complacency when far
+ahead) — postponed until playtesting (§13).
+
+**Constraints for all layers:**
+- legal moves only, the Joker rule is respected;
+- "closing out" in the last round (§8.7) is done without randomness;
+- layer 1 never picks an option beyond the cutoff;
+- a quirk changes only the evaluation of one decision, never the rules or the profile.
+
+### 8.9 Explainability
+
+Every decision returns a structure:
+
+```
+Decision {
+  action: hold(mask) | score(box)
+  value: number                   # E_r of the chosen option
+  alternatives: [{action, value}] # top 3, descending
+  reason: {
+    targetBoxes: [box, ...]       # which boxes "pull" the chosen mask
+    bonusEffect: number           # upper bonus contribution
+    tableEffect: number           # λ adjustment from standings
+  }
+  randomness: {
+    regret: number                # U_best − U(chosen); 0 — the best was taken
+    quirk?: id                    # if an in-character mistake fired
+  }
+  mood: { risk, boxW, bonusW }    # this match's mood
+}
+```
+
+`quirk` and `mood` are ready-made material for the character's lines in the UI.
+
+Needed for debugging, tests and hints to the player ("a hint from Old Frank").
+
+### 8.10 Performance
+
+Budget: **≤ 100 ms** per decision on the target device **[proposal]**. Classic with
+`horizon 2` fits comfortably. For Color the second level is implemented by measurement
+(§8.4). The `UpperTable` and `Reserve` tables are precomputed data, not computed at runtime.
+
+---
+
+## 9. Roster: seven opponents
+
+Names are our own; they can be replaced without changes to the logic. The game's primary
+language is English (`decisions.md` D-001), every character has an English name; the Russian
+names are for the Russian localization (D-003). Level is a guideline from 1 (weak) to 7
+(strongest); actual strength is calibrated (§10).
+
+| # | id | Name (en) | Name (ru) |
+|---|----|-----------|-----------|
+| 1 | `tema` | Timmy | Тёма |
+| 2 | `zina` | Mrs. Pemberton | Зинаида Павловна |
+| 3 | `lekha` | Lenny All-In | Лёха Ва-банк |
+| 4 | `iris` | Iris | Ирис |
+| 5 | `fedor` | Old Frank | Фёдор Степаныч |
+| 6 | `margo` | Margo | Марго |
+| 7 | `magistr` | The Magister | Магистр |
+
+| # | Name | Character | Classic | Color | Home |
+|---|------|-----------|---------|-------|------|
+| 1 | **Timmy** | schoolkid rookie: keeps "whatever looks pretty", doesn't think ahead, loves colors in Color | 1 | 1 | color |
+| 2 | **Mrs. Pemberton** | accountant: upper section, the bonus, no risk at all; colors are "silly" | 3 | 2 | classic |
+| 3 | **Lenny All-In** | gambler: chases Yachts, straights and flushes; lots of zeros, high variance | 3 | 4 | color |
+| 4 | **Iris** | artist: Color specialist, average at Classic | 3 | 5 | color |
+| 5 | **Old Frank** | veteran: strong at Classic, doesn't "believe in" colors | 5 | 3 | classic |
+| 6 | **Margo** | strategist: watches the standings, takes risks when behind, plays it tight when ahead | 6 | 6 | classic |
+| 7 | **The Magister** | the strongest: full calculation in both modes, cold, keeps the standings in mind | 7 | 7 | — |
+
+### 9.1 Parameters (starting values, before calibration)
+
+| Parameter | Timmy | Mrs. P. | Lenny | Iris | Frank | Margo | Magister |
+|-----------|-------|---------|-------|------|-------|-------|----------|
+| horizon classic / color | 0 / 0 | 1 / 1 | 1 / 2 | 1 / 2 | 2 / 1 | 2 / 2 | 2 / 2 |
+| reserveW | 0 | 0.8 | 0.4 | 0.9 | 1.0 | 1.0 | 1.0 |
+| bonusW | 0 | 1.5 | 0.5 | 0.9 | 1.1 | 1.0 | 1.0 |
+| risk λ | 0 | −0.4 | +0.5 | +0.1 | −0.1 | 0 (dynamic) | 0 (dynamic) |
+| boxW: Yacht | 1 | 0.5 | 1.6 | 1 | 1 | 1 | 1 |
+| boxW: Large Straight | 1 | 0.8 | 1.3 | 1 | 1 | 1 | 1 |
+| boxW: Aces/Twos | 1 | 1.3 | 0.6 | 1 | 1 | 1 | 1 |
+| boxW: Chance | 1 | 1.2 | 0.7 | 1 | 1 | 1 | 1 |
+| boxW: Flush ×3 / CFH | 1 | 1 | 1.3 | 1.3 | 1 | 1 | 1 |
+| colorAwareness | 1 | 0.3 | 1 | 1 | 0.2 | 0.9 | 1 |
+| impatience | 10 | 3 | 0 | 0 | 0 | 0 | 0 |
+| stopValue (horizon 0) | 20 | — | — | — | — | — | — |
+| tableAwareness | 0 | 0 | 0 | 0.3 | 0.3 | 1 | 1 |
+| tieBreak (where the 0 goes) | upper bottom-up, then lower in order | Chance, Yacht, 4K, … | Aces, Twos, Threes, Chance, … | as Magister | as Magister | as Magister | by lowest Reserve |
+| temperature T | 4 | 2 | 3 | 1.5 | 1 | 0.8 | 0.5 |
+| mood: risk / boxW / bonusW | 0.1 / 0.15 / 0 | 0.1 / 0.1 / 0.2 | 0.2 / 0.15 / 0.1 | 0.1 / 0.1 / 0.2 | 0.1 / 0.1 / 0.2 | 0.1 / 0.1 / 0.2 | 0.05 / 0.05 / 0.1 |
+| quirks | yes | yes | yes | yes | yes (Color) | — | — |
+
+### 9.2 In-character mistakes (starting values)
+
+| Character | Quirk | Trigger | Effect | p |
+|-----------|-------|---------|--------|---|
+| Timmy | "colorful means good" | Color: ≥ 3 dice of one color, rolls left | holds dice of that color instead of his target | 0.3 |
+| Timmy | "Chance, just in case" | best `V` < 15, Chance empty | scores in Chance | 0.4 |
+| Mrs. Pemberton | "Yacht is frivolous" | 4 of a kind after roll 2, Yacht empty | doesn't roll again, scores in an upper box or Four of a Kind | 0.5 |
+| Lenny | "big or nothing" | made Small Straight, Large Straight empty, rolls left | rolls on for the Large Straight | 0.6 |
+| Lenny | "sixes are lucky" | a pair of sixes on roll 1 | holds the sixes, goes for a Yacht | 0.4 |
+| Iris | "color beats numbers" | Color: ≥ 3 of one color and three of one value | chooses the hold by color | 0.3 |
+| Old Frank | "didn't notice the flush" | Color: 4 of one color | evaluates color boxes with `colorAwareness = 0` | 0.5 |
+
+How they differ in play:
+
+- **Timmy** holds three fours, rolls once and scores "whatever came up"; he puts zeros in
+  Aces, the bonus doesn't exist for him. Sometimes he lands a flush by accident and is
+  delighted.
+- **Mrs. Pemberton** methodically goes for 63: three fives go in Fives, even with a straight
+  in sight. A Yacht for her is "if it comes on its own". A steady ~190, rarely below 160.
+- **Lenny All-In** with a pair of sixes on the first roll goes for a Yacht, chases a gapped
+  straight to the very end, loves a flush in Color. Huge spread: 280 one time, 140 the next.
+- **Iris** in Color thinks two rolls ahead and carefully collects the color boxes; in Classic
+  she sees one step ahead — good, but no more.
+- **Old Frank** is the best "classic" player short of the Magister; in Color he effectively
+  ignores the color boxes and sacrifices them first, which is why he loses to Iris in Color.
+- **Margo** plays like Frank, but with the standings in mind: behind, she raises the risk;
+  ahead, she takes sure things. In Color slightly weaker than the Magister.
+- **The Magister** is the model at its maximum: full horizon, exact reserve, standings. The
+  benchmark for calibrating everyone else.
+
+---
+
+## 10. Calibration, simulator, tests
+
+### 10.1 Tables
+
+- `Reserve[b][turnsLeft]` and `UpperTable[mask][total]` are computed **by simulating the
+  Magister** iteratively: starting values are rough estimates, 50,000 matches are run, the
+  tables are recomputed from the actual results, repeated until convergence (2–3 iterations).
+  Separately for Classic and Color. Stored as data. The tables are computed by the Magister
+  **without randomness** (`T = 0`, no mood).
+- Profile strength is calibrated **with all randomness layers enabled** — exactly how the
+  bots play against the player.
+- Combination probabilities (§12) are recomputed by the same simulator for a Flush of a given
+  color and for Color Full House.
+
+### 10.2 Simulator
+
+No UI: runs N thousand matches — solo, profile vs profile, round robin — for each mode.
+Per-profile report: mean score and σ, head-to-head win rate, upper bonus frequency, Yacht
+frequency, share of zeros, color box usage, decision time.
+
+### 10.3 Acceptance criteria
+
+- **Level monotonicity** in the home mode: each next level has a higher mean score and beats
+  the previous one in ≥ 60% of 1-on-1 matches (10,000+ matches). Exception — Lenny: his place
+  is set by the mean, and his variance must be noticeably higher than everyone else's.
+- **Classic targets (solo, mean)** **[proposal]**: Timmy 140–160, Mrs. Pemberton 185–200,
+  Lenny 180–200 (σ > 45), Iris 195–210, Frank 230–245, Margo 230–245, Magister 240–250
+  (theoretical solo optimum ≈ 254).
+- **Color targets** — from the Magister's first runs.
+- **Specialization:** Frank beats Iris in Classic, Iris beats Frank in Color (≥ 60%).
+- **Distinct styles:** Mrs. Pemberton gets the upper bonus more often than anyone but the
+  Magister; Lenny has the most Yachts and the most zeros.
+- **Reproducibility:** same state + seed → same decision (test on fixed positions).
+- **Variety:** in the same position with different seeds the bot chooses different moves
+  only among options within the `cutoffK × T` cutoff.
+- **No gross errors:** for profiles 5–7 the share of decisions with `regret > 10` points
+  without a fired quirk is 0; the Magister loses ≤ 3 points per match on average to
+  randomness **[proposal]**.
+- **Legality:** all moves from `legalBoxes`, including Joker, over 100,000 matches.
+- **Configurability:** changing point values in the rules config requires no logic changes
+  (test: Full House = 30 → profiles play, tables are recomputed).
+- **Performance:** p95 decision time ≤ the §8.10 budget.
+
+---
+
+## 11. What the reference game taught us
+
+The reference implementation (`ea.md`) produces interesting matches, but its opponent logic
+is only an example for us. What we took as an idea and what we did differently:
+
+| Reference | Ours |
+|-----------|------|
+| A per-box advisor with hand-made confidence tables | One value function based on probabilities and calibrated reserves (§8.3–8.4) |
+| Weakness = randomly picking a non-best candidate (weights 45/30/15/10 regardless of the cost of the error) | Weakness = narrow horizon, no reserve or bonus in the evaluation (§8.5–8.6); randomness = choosing among near-equals, mood, in-character mistakes (§8.8) |
+| Box sacrifice order as a list | Follows from values and the profile's tie-break |
+| One "smart" profile for all strong opponents | Seven profiles with different characters, level set per mode |
+| Upper / Lower modes for the strong bot | Not needed: `P_bonus` and `Reserve` produce the same behavior naturally |
+| Accounting for opponents when scoring a zero | Standings handled via dynamic risk and closing out (§8.7) |
+| Upper section bonus as a separate goal | Taken: `UpperTable` (§8.3) |
+| Pre-made rolls for training | Taken as the Duplicate mode (§7.3) |
+
+---
+
+## 12. Reference: combination difficulty
+
+The probability of making a combination in one turn (3 rolls), playing only for it with a
+simple greedy strategy. Monte Carlo, 200,000 turns; optimal play gives slightly more.
+
+| Combination | Probability | Score |
+|-------------|-------------|-------|
+| Three of a Kind | ~74% | sum |
+| Small Straight  | ~59% | 30 |
+| Full House      | ~35% | 25 |
+| Flush (any color) | ~30% | 35 |
+| Four of a Kind  | ~29% | sum |
+| Large Straight  | ~25% | 40 |
+| Yacht           | ~4.6% | 50 |
+| Color Yacht     | ~0.09% | +100 |
+
+A Flush of a **given** color and Color Full House were not measured — compute with the
+simulator (§10.1).
+
+---
+
+## 13. Open questions
+
+**Rules**
+1. Flush (c): strictly its own color (adopted) or any flush in any of the three boxes, as the
+   source literally says?
+2. Point values Flush 35, Color Full House 15, Color Yacht +100 — playtest.
+3. Tie — shared place or tie-break.
+
+**Modes**
+4. Number of players in Free game (adopted: 1–4).
+
+**Opponent logic**
+5. Randomness layer 4 (tilt, complacency) — decide after playtesting. Whether to show the
+   bot's mood and quirks in the UI.
+6. Color, second evaluation level: factorization or sampling — by measurement.
+7. Decision time budget and target platform.
+8. ~~Names and looks of the seven opponents.~~ Resolved: names — `decisions.md` D-003,
+   portraits — `design/ui.md` §3.
+9. ~~Rename the Yahtzee box to Yacht.~~ Resolved: `decisions.md` D-005.
+
+---
+
+## Appendix A. Yatzy (Scandinavian variant) — for reference
+
+Not one of our modes.
+
+- Same upper section, bonus **+50** at ≥ 63.
+- 15 boxes, **no** Joker, **no** Yacht bonus.
+
+| Box | Requirement | Score |
+|-----|-------------|-------|
+| One Pair        | 2 of one face | sum of those 2 |
+| Two Pairs       | 2 different pairs | sum of those 4 |
+| Three of a Kind | 3 of one face | sum of those 3 |
+| Four of a Kind  | 4 of one face | sum of those 4 |
+| Small Straight  | exactly 1-2-3-4-5 | 15 |
+| Large Straight  | exactly 2-3-4-5-6 | 20 |
+| Full House      | 3 + 2 | sum of all |
+| Chance          | none | sum of all |
+| Yatzy           | 5 of one face | 50 |
+
+## Appendix B. Earlier Color mode variant (`yahtzee.md`, 15 boxes)
+
+For reference, not in effect.
+
+- 13 Classic boxes + **Flush** (5 of one color, 35) + **Straight Flush** (Large Straight of
+  one color, 100).
+- Joker does **not** extend to Flush / Straight Flush.
+- Color Yacht bonus **+200** every time, even with Yacht = 0.
+- Maximum without bonuses: **510**. Straight Flush ~1.7% per turn.
+
+## Appendix C. History and names — for reference
+
+Our game belongs to the "five dice, up to three rolls per turn, a card of combinations"
+family. The name **Yacht Dice Game** (`decisions.md` D-004) comes from the earliest known
+game of the family, which has no owner.
+
+### C.1 Yacht
+
+- Known since at least **1938**: described in Clement Wood, Gloria Goddard,
+  *The Complete Book of Games* (Halcyon House, New York, 1938). Author unknown.
+  A contemporary of **Crag**, a similar three-dice game.
+- Public domain.
+- 12 turns, up to three rolls per turn, 12 boxes:
+
+| Box | Requirement | Score |
+|-----|-------------|-------|
+| Ones … Sixes    | none | sum of dice of that face |
+| Full House      | 3 of one face + 2 of another | sum of all 5 |
+| Four of a Kind  | ≥ 4 of one face | sum of those 4 |
+| Little Straight | exactly 1-2-3-4-5 | 30 (depends on rule variant) |
+| Big Straight    | exactly 2-3-4-5-6 | 30 (depends on rule variant) |
+| Choice          | none | sum of all 5 |
+| Yacht           | 5 of one face | 50 |
+
+Requirement not met — 0. Maximum — **297** (with straights at 30).
+
+Differences from our Classic (§4): no upper bonus, no Three of a Kind, no bonus for a repeat
+Yacht and no Joker rule; the straights are two boxes for specific sequences rather than
+"4 in a row" / "5 in a row"; Full House scores the sum of the dice instead of 25; Four of a
+Kind scores the sum of the four, not all five.
+
+### C.2 Yahtzee
+
+- A commercial version of Yacht: released in **1956** by the Edwin S. Lowe company.
+  According to legend, the game was invented by a Canadian couple who played it on their
+  yacht — hence "The Yacht Game".
+- In 1973 Milton Bradley bought E. S. Lowe; in 1984 Hasbro bought Milton Bradley.
+  "Yahtzee" is a Hasbro trademark.
+- What it added to Yacht: Three of a Kind, Full House for a fixed 25, Small Straight as any
+  4 in a row, the +35 upper bonus, a bonus for a repeat Yahtzee, the Joker rule. These rules
+  form the basis of our Classic.
+- In our game the "5 of a kind" box and its bonuses are named after the original game:
+  **Yacht**, Yacht bonus, Color Yacht (`decisions.md` D-005).
+
+### C.3 Related games
+
+| Name | Where it is played | Notes |
+|------|--------------------|-------|
+| Yacht | English-speaking countries | the original game (C.1), public domain |
+| Yahtzee | USA and many other countries | commercial version (C.2), Hasbro trademark |
+| Yatzy | Scandinavia | 15 boxes: pairs, two pairs, fixed straights; +50 bonus (Appendix A) |
+| Kniffel | Germany | commercial edition (Schmidt Spiele), rules close to Yahtzee |
+| Generala | Latin America, Spain | 5 of a kind on the first roll — instant win |
+| Poker Dice / Dice Poker | various countries | a broader family: poker hands on dice, usually with ranked hands and no scorecard |
+
+These are close relatives, but their rules don't always match.
+
+### C.4 Reliability
+
+Taken from the Wikipedia article (§0.1): the year 1938 and the book, Crag, the Yacht table
+and maximum, the differences between Yacht and Yahtzee, public domain status, the list of
+relatives (Generala, Poker Dice, Yatzy). Everything else — 1956, E. S. Lowe, the yacht
+legend, the chain of owners, Kniffel and Schmidt Spiele, the Generala rule — is general
+knowledge not verified against that article. Check against primary sources before using it
+in game texts or the store description.

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opponent portraits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
+</style>
+</helmet>
+<div style="width: 1400px; height: 1240px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; padding: 48px; display: flex; flex-direction: column; gap: 32px">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 style="margin: 0; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 40px">Opponents</h1>
+      <p style="margin: 0; font-size: 17px; color: #5A6175; max-width: 720px; line-height: 1.45">Seven personalities, from rookie to Magister. Levels 1–7 are set separately for Classic and Color, so everyone has a home mode.</p>
+    </div>
+    <div style="display: flex; gap: 18px; font-size: 13px; color: #5A6175">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 10px; border-radius: 3px; border: 1.5px solid #1F2A44; background: #1F2A44"></span>Classic</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 10px; border-radius: 3px; border: 1.5px solid #1F2A44; background: #E0662B"></span>Color</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+    <sc-for list="{{roster}}" as="o" hint-placeholder-count="7">
+      <div style="display: flex; flex-direction: column; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 22px; box-shadow: 5px 5px 0 #1F2A44; overflow: hidden">
+        <div style="{{o.bandStyle}}">
+          <dc-import name="Portrait" who="{{o.id}}" size="176" shape="square" hint-size="176px,176px"></dc-import>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+            <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 18px; line-height: 1.15">{{o.name}}</span>
+            <span style="font-size: 12px; color: #5A6175; white-space: nowrap">home: {{o.home}}</span>
+          </div>
+          <span style="font-size: 13px; line-height: 1.4; color: #5A6175; min-height: 54px">{{o.role}}</span>
+          <div style="display: flex; flex-direction: column; gap: 5px">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span style="width: 50px; font-size: 12px; color: #5A6175">Classic</span>
+              <span style="display: flex; gap: 3px; flex-grow: 1"><sc-for list="{{o.cBars}}" as="b" hint-placeholder-count="7"><span style="{{b.style}}"></span></sc-for></span>
+              <span style="width: 14px; text-align: right; font-weight: 700; font-size: 13px">{{o.classic}}</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px">
+              <span style="width: 50px; font-size: 12px; color: #5A6175">Color</span>
+              <span style="display: flex; gap: 3px; flex-grow: 1"><sc-for list="{{o.kBars}}" as="b" hint-placeholder-count="7"><span style="{{b.style}}"></span></sc-for></span>
+              <span style="width: 14px; text-align: right; font-weight: 700; font-size: 13px">{{o.color}}</span>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 14px; font-style: italic; line-height: 1.35">{{o.quote}}</p>
+          <div style="display: flex; flex-direction: column; gap: 2px; padding-top: 8px; border-top: 1px dashed #CFC6B6">
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5A6175">Weakness</span>
+            <span style="font-size: 13px; line-height: 1.35">{{o.weak}}</span>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 24px; border: 2px dashed #B9AE9C; border-radius: 22px; text-align: center">
+      <span style="width: 72px; height: 72px; border-radius: 18px; border: 2px dashed #B9AE9C; display: flex; align-items: center; justify-content: center; font-family: Unbounded, Inter, sans-serif; font-size: 32px; color: #5A6175">+</span>
+      <span style="font-weight: 700; font-size: 16px">New opponent</span>
+      <span style="font-size: 14px; line-height: 1.45; color: #5A6175; max-width: 240px">A new opponent is a new profile of parameters — no new code. It needs a portrait, a name, a catchphrase and a weakness.</span>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const BG = { tema: '#FFC94A', zina: '#B8D8C8', lekha: '#E8704A', iris: '#CDB9EA', fedor: '#B7C2CF', margo: '#F2B5A7', magistr: '#9FB3C8' };
+    const R = [
+      { id: 'tema', name: 'Timmy', home: 'Color', classic: 1, color: 1, role: 'Schoolkid rookie. Keeps whatever looks pretty; the bonus doesn’t exist for him.', quote: '“Ooh, all blue! That’s good, right?”', weak: 'Scores Chance “just in case”; holds dice of one color instead of his target.' },
+      { id: 'zina', name: 'Mrs. Pemberton', home: 'Classic', classic: 3, color: 2, role: 'Accountant. Methodically gets 63 in the upper section, no risks at all.', quote: '“Bonus first. The rest is nonsense.”', weak: 'With four of a kind, won’t roll again for the Yacht.' },
+      { id: 'lekha', name: 'Lenny All-In', home: 'Color', classic: 3, color: 4, role: 'Gambler. Chases Yachts, straights and flushes. Lots of zeros, huge swings.', quote: '“A pair of sixes is a lucky sign. All in!”', weak: 'Trades a made Small Straight for a shot at the Large one.' },
+      { id: 'iris', name: 'Iris', home: 'Color', classic: 3, color: 5, role: 'Artist. Plans colors two rolls ahead; average at Classic.', quote: '“Color beats numbers.”', weak: 'Sometimes holds by color even with three of a kind.' },
+      { id: 'fedor', name: 'Old Frank', home: 'Classic', classic: 5, color: 3, role: 'Veteran. Best Classic player below the Magister; doesn’t “believe in” colors.', quote: '“In my day, dice were white.”', weak: 'Misses an almost-complete flush.' },
+      { id: 'margo', name: 'Margo', home: 'Classic', classic: 6, color: 6, role: 'Strategist. Behind — she gambles; ahead — she takes the sure thing.', quote: '“Down by thirty? Then we take risks.”', weak: 'No signature mistakes — only randomness among near-equal moves.' },
+      { id: 'magistr', name: 'The Magister', home: 'both', classic: 7, color: 7, role: 'The strongest. Full calculation in both modes, ice-cold, always aware of the score.', quote: '“Expected value: 23.4. Keeping the fours.”', weak: 'None. The strength benchmark for everyone else.' }
+    ];
+    const bars = (n, fill) => [1, 2, 3, 4, 5, 6, 7].map(i => ({ style: 'flex:1;height:9px;border-radius:3px;border:1.5px solid #1F2A44;background:' + (i <= n ? fill : 'transparent') + ';' }));
+    return {
+      roster: R.map(o => ({
+        ...o,
+        cBars: bars(o.classic, '#1F2A44'),
+        kBars: bars(o.color, '#E0662B'),
+        bandStyle: 'display:flex;justify-content:center;padding:20px 0 0;border-bottom:2px solid #1F2A44;background:' + BG[o.id] + ';'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
