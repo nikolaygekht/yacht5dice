@@ -3,8 +3,8 @@
 *Snapshot: 2026-11-11.*
 
 A first pass at the interface: the player's path from the main menu to scoring, in two
-layouts, plus the looks of the seven opponents. Rules and bot logic — `../gamespec.md`;
-adopted and proposed decisions — `../decisions.md` (not duplicated here, only referenced).
+layouts, plus the looks of the seven opponents. Rules and bot logic — `GAME-DESIGN.md`;
+adopted and proposed decisions — `DECISIONS.md` (not duplicated here, only referenced).
 
 - Sketch canvas (clickable, Play mode): https://claude.ai/artifact/XpUC9grhHsiokXib9qWkbg
   — private, access is granted via Share.
@@ -22,7 +22,7 @@ adopted and proposed decisions — `../decisions.md` (not duplicated here, only 
 | Name: Yacht Dice Game | D-004 |
 | The "5 of a kind" box is Yacht | D-005 |
 
-Everything else in the sketches is proposals P-1…P-6 from `decisions.md`, awaiting
+Everything else in the sketches is proposals P-1…P-6 from `DECISIONS.md`, awaiting
 confirmation.
 
 ---
@@ -54,7 +54,7 @@ in the header and the "Score…" link under the dice.
 
 | File | Contents |
 |------|----------|
-| `Portraits.dc.html` | gallery: portrait, name, home mode, role, Classic/Color levels, line, weakness (from `gamespec.md` §9.2); an empty "New opponent" card — a new opponent = a new parameter profile, no new code |
+| `Portraits.dc.html` | gallery: portrait, name, home mode, role, Classic/Color levels, line, weakness (from `GAME-DESIGN.md` §9.2); an empty "New opponent" card — a new opponent = a new parameter profile, no new code |
 | `Portrait.dc.html` | reusable portrait component: `who`, `size`, `shape` (circle / square) |
 
 ---
@@ -110,6 +110,6 @@ The portraits are our own flat vector art; nothing in common with the reference 
 
 ## 6. Next steps
 
-1. Confirm or adjust P-1…P-6 (`decisions.md`).
+1. Confirm or adjust P-1…P-6 (`DECISIONS.md`).
 2. Decide which version gets the Russian localization.
 3. The missing screens from §5 — end of match and Duplicate first.

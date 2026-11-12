@@ -8,6 +8,8 @@ Rules, scoring, game modes and the logic of computer opponents.
 
 ### 0.1 Sources and what was taken from them
 
+The three local sources live in `archive/` at the repository root, which is kept out of git.
+
 | Source | What was taken |
 |--------|----------------|
 | `ea.md` | Scoring model (Classic, 17-box Color), canonical combination definitions. The reference game's opponent logic is **an example only**: what makes for interesting games and distinct opponents, and what not to repeat (§11). |
@@ -585,7 +587,7 @@ Budget: **≤ 100 ms** per decision on the target device **[proposal]**. Classic
 ## 9. Roster: seven opponents
 
 Names are our own; they can be replaced without changes to the logic. The game's primary
-language is English (`decisions.md` D-001), every character has an English name; the Russian
+language is English (`DECISIONS.md` D-001), every character has an English name; the Russian
 names are for the Russian localization (D-003). Level is a guideline from 1 (weak) to 7
 (strongest); actual strength is calibrated (§10).
 
@@ -763,9 +765,9 @@ simulator (§10.1).
    bot's mood and quirks in the UI.
 6. Color, second evaluation level: factorization or sampling — by measurement.
 7. Decision time budget and target platform.
-8. ~~Names and looks of the seven opponents.~~ Resolved: names — `decisions.md` D-003,
-   portraits — `design/ui.md` §3.
-9. ~~Rename the Yahtzee box to Yacht.~~ Resolved: `decisions.md` D-005.
+8. ~~Names and looks of the seven opponents.~~ Resolved: names — `DECISIONS.md` D-003,
+   portraits — `UI.md` §3.
+9. ~~Rename the Yahtzee box to Yacht.~~ Resolved: `DECISIONS.md` D-005.
 
 ---
 
@@ -801,7 +803,7 @@ For reference, not in effect.
 ## Appendix C. History and names — for reference
 
 Our game belongs to the "five dice, up to three rolls per turn, a card of combinations"
-family. The name **Yacht Dice Game** (`decisions.md` D-004) comes from the earliest known
+family. The name **Yacht Dice Game** (`DECISIONS.md` D-004) comes from the earliest known
 game of the family, which has no owner.
 
 ### C.1 Yacht
@@ -840,7 +842,7 @@ Kind scores the sum of the four, not all five.
   4 in a row, the +35 upper bonus, a bonus for a repeat Yahtzee, the Joker rule. These rules
   form the basis of our Classic.
 - In our game the "5 of a kind" box and its bonuses are named after the original game:
-  **Yacht**, Yacht bonus, Color Yacht (`decisions.md` D-005).
+  **Yacht**, Yacht bonus, Color Yacht (`DECISIONS.md` D-005).
 
 ### C.3 Related games
 

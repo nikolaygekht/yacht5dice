@@ -1,0 +1,18 @@
+# Development steps
+
+One folder per step, in order. The method is [`../DEV_APPROACH.md`](../DEV_APPROACH.md); this file is
+just the index.
+
+Start a step by copying the template:
+
+```bash
+cp -r claude/dev/_template claude/dev/001-step-name
+```
+
+**Every folder has its own number, and numbers are never reused.** An abandoned step keeps its folder
+and gets a `SUMMARY.md` explaining why — that is a record, not clutter. A folder that opens no
+capability (an audit, a spike) still takes the next number.
+
+| Step | Capability | Status | What it did |
+|---|---|---|---|
+| — | — | — | No steps yet |
