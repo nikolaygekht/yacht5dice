@@ -32,6 +32,14 @@ describe('Scorecard', () => {
     expect(c.colorYachtBonuses).toBe(0);
   });
 
+  it('counts the boxes written — zeros too, a refused write not', () => {
+    const c = card(classicRules, { chance: 22, aces: 0 });
+    expect(c.filled).toBe(2);
+    violation(() => c.write('chance', 30));
+    expect(c.filled).toBe(2);
+    expect(new Scorecard(colorRules).filled).toBe(0);
+  });
+
   it('is complete when every box is written', () => {
     const c = new Scorecard(classicRules);
     for (const box of classicRules.boxes) c.write(box, 0);

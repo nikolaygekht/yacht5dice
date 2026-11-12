@@ -62,8 +62,13 @@ export class Scorecard {
     return this.#colorYachtBonuses;
   }
 
+  /** How many boxes are written. */
+  get filled(): number {
+    return this.#scores.size;
+  }
+
   get isComplete(): boolean {
-    return this.#scores.size === this.rules.boxes.length;
+    return this.filled === this.rules.boxes.length;
   }
 
   get totals(): Totals {

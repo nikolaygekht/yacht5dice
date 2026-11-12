@@ -69,7 +69,8 @@ The three local sources live in `archive/` at the repository root, which is kept
   boxes on the card.
 - Players take turns in a fixed order. The match ends when everyone has filled every box.
   The highest **Grand total** wins.
-- Tie: shared place **[proposal]**; alternative — tie-break on Upper total.
+- Tie: equal Grand totals **share a place**, and the places after it are skipped — two tied
+  for first, then third (1, 1, 3). No tie-break.
 
 ### 2.3 Turn state model
 
@@ -302,7 +303,9 @@ Three modes; there is no campaign (journey). In each mode the player chooses the
 
 - The player chooses an opponent from the roster (§9) and the rules (Classic / Color).
 - Rolls are ordinary and random, each player has their own.
-- Players alternate turns; the higher Grand total wins.
+- Players alternate turns, **the player first**; the higher Grand total wins.
+- A match of one person against another (a *challenge*, not planned yet) would draw who moves
+  first at random from the match seed.
 
 ### 7.3 Duplicate
 
@@ -755,7 +758,7 @@ simulator (§10.1).
 1. Flush (c): strictly its own color (adopted) or any flush in any of the three boxes, as the
    source literally says?
 2. Point values Flush 35, Color Full House 15, Color Yacht +100 — playtest.
-3. Tie — shared place or tie-break.
+3. ~~Tie — shared place or tie-break.~~ Resolved: shared place, 1, 1, 3 (§2.2).
 
 **Modes**
 4. Number of players in Free game (adopted: 1–4).

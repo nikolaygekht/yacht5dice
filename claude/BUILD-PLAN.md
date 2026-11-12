@@ -118,7 +118,7 @@ what each step needs. **A capability is done when its gate passes**; when a step
 | ID | Capability | GAME-DESIGN | Priority | Status | Chief risk |
 |---|---|---|---|---|---|
 | `RULES` | Dice model, combinations, scoring, legal boxes, Joker, totals — Classic and Color | §1–6 | **P0** | done (002) | — |
-| `MATCH` | Turn and match flow; Free game, Battle, Duplicate | §2, §7 | **P1** | in progress — a turn's rolls and holds (002); players, modes, Duplicate next | — |
+| `MATCH` | Turn and match flow; Free game, Battle, Duplicate | §2, §7 | **P1** | done (002, 003) — engine only; screens are `APP-MATCH` | — |
 | `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | not started | R2 |
 | `SIM` | Simulator, `UpperTable` / `Reserve` tables, calibration of the seven profiles | §10 | **P1** | not started | R3 |
 | `APP-SHELL` | Svelte app, PWA manifest and service worker, install, offline | — | **P1** | in progress — build, local run and test projects (001); PWA next | — |

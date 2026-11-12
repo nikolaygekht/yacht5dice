@@ -51,3 +51,8 @@ export function scriptedSource(text: string): DiceSource & { readonly left: numb
     },
   };
 }
+
+/** A die the way `die()` reads it: `'5r'`. */
+export function text(d: DieValue): string {
+  return `${d.face}${'rgb'[d.color]}`;
+}

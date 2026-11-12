@@ -14,6 +14,14 @@
 //     splitmix32:  x = x + 0x9E3779B9;  z = x;  z = (z ^ (z >>> 16)) · 0x85EBCA6B;
 //                  z = (z ^ (z >>> 13)) · 0xC2B2AE35;  return z ^ (z >>> 16)
 //   then d = 1, and the first 15 outputs are discarded.
+//
+//   Keyed seeds (GAME-DESIGN §8.7) — a seed for one purpose of a match, so that the dice of each
+//   seat, the Duplicate scenario and the bot never share a stream:
+//     deriveSeed(seed, purpose, k1, …):  h = seed;  for each word w of (purpose, k1, …):
+//                                         h = fmix32((h + 0x9E3779B9) ^ w);  return h
+//     fmix32:  z = (z ^ (z >>> 16)) · 0x85EBCA6B;  z = (z ^ (z >>> 13)) · 0xC2B2AE35;  z ^ (z >>> 16)
+//   Every argument is an integer in 0 … 2³² − 1. For fixed purpose and keys, seed → result is a
+//   bijection: two match seeds never give the same derived seed.
 
 export interface Rng {
   /** The next output: an integer in 0 … 2³² − 1. */
@@ -22,18 +30,26 @@ export interface Rng {
 
 const TWO_POW_32 = 0x1_0000_0000;
 
+function checkWord(word: number, what: string): void {
+  if (!Number.isInteger(word) || word < 0 || word >= TWO_POW_32) {
+    throw new RangeError(`${what} is an integer in 0 … 2^32 − 1, not ${word}`);
+  }
+}
+
+/** murmur3's finaliser; a bijection on 32-bit words. */
+function fmix32(z: number): number {
+  z = Math.imul(z ^ (z >>> 16), 0x85ebca6b);
+  z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35);
+  return (z ^ (z >>> 16)) | 0;
+}
+
 /** A generator for `seed`, an integer in 0 … 2³² − 1. Anything else is refused. */
 export function createRng(seed: number): Rng {
-  if (!Number.isInteger(seed) || seed < 0 || seed >= TWO_POW_32) {
-    throw new RangeError(`a seed is an integer in 0 … 2^32 − 1, not ${seed}`);
-  }
+  checkWord(seed, 'a seed');
   let x = seed | 0;
   const splitmix32 = (): number => {
     x = (x + 0x9e3779b9) | 0;
-    let z = x;
-    z = Math.imul(z ^ (z >>> 16), 0x85ebca6b);
-    z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35);
-    return (z ^ (z >>> 16)) | 0;
+    return fmix32(x);
   };
   let a = splitmix32();
   let b = splitmix32();
@@ -62,4 +78,18 @@ export function uniformBelow(n: number, next: () => number): number {
     const r = next();
     if (r < limit) return r % n;
   }
+}
+
+/** The purposes a match draws randomness for — one place, so no two share a stream. */
+export const PURPOSE = { dice: 1, scenario: 2 } as const;
+
+/** A seed for one purpose of a match (header: keyed seeds). Arguments are integers in 0 … 2³² − 1. */
+export function deriveSeed(seed: number, purpose: number, ...keys: number[]): number {
+  checkWord(seed, 'a seed');
+  let h = seed | 0;
+  for (const word of [purpose, ...keys]) {
+    checkWord(word, 'a purpose or key');
+    h = fmix32(((h + 0x9e3779b9) | 0) ^ word);
+  }
+  return h >>> 0;
 }

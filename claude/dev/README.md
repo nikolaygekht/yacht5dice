@@ -17,3 +17,4 @@ capability (an audit, a spike) still takes the next number.
 |---|---|---|---|
 | [001-skeleton](001-skeleton/) | `APP-SHELL` (build and tests) | done | Empty app with build, local run, unit / integration / e2e test projects |
 | [002-rules](002-rules/) | `RULES` + the turn of `MATCH` | done | Generator, dice, rolls, scoring, card and totals — engine only, no UI |
+| [003-match](003-match/) | `MATCH` | done | Seats, turn order, modes and their dice, standings — engine only |

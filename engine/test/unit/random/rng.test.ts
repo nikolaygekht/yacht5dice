@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, uniformBelow } from '../../../src/random/rng';
+import { createRng, deriveSeed, PURPOSE, uniformBelow } from '../../../src/random/rng';
 
 function take(seed: number, n: number): number[] {
   const rng = createRng(seed);
@@ -85,5 +85,45 @@ describe('G9 — uniform draw in 0…n−1 without modulo bias', () => {
     // 2³² = 238,609,294 × 18 + 4.
     expect(uniformBelow(18, stream([4_294_967_291]))).toBe(17);
     expect(uniformBelow(18, stream([4_294_967_292, 5]))).toBe(5);
+  });
+});
+
+describe('M9 — keyed seeds: deriveSeed', () => {
+  // Known answers from sfc32_oracle.py, written from the keyed-seed specification in rng.ts's header.
+  it.each([
+    [[0, 1, 0], 1079472227],
+    [[0, 1, 1], 1961048006],
+    [[42, 1, 3], 3077939402],
+    [[42, 2], 3433579260],
+    [[4294967295, 2], 2527132011],
+    [[7, 9, 8, 7], 493869035],
+  ])('deriveSeed(%j) gives the known answer', (args, expected) => {
+    const [seed = 0, purpose = 0, ...keys] = args;
+    expect(deriveSeed(seed, purpose, ...keys)).toBe(expected);
+  });
+
+  it('the purposes are distinct', () => {
+    const values = Object.values(PURPOSE);
+    expect(new Set(values).size).toBe(values.length);
+  });
+
+  it('for match seeds 0…9,999: the seats 0…3 and the scenario get five different seeds', () => {
+    for (let seed = 0; seed < 10_000; seed++) {
+      const derived = [0, 1, 2, 3].map((seat) => deriveSeed(seed, PURPOSE.dice, seat));
+      derived.push(deriveSeed(seed, PURPOSE.scenario));
+      expect(new Set(derived).size).toBe(5);
+    }
+  });
+
+  it('for one purpose and key, different match seeds give different seeds', () => {
+    const seeds = new Set<number>();
+    for (let seed = 0; seed < 10_000; seed++) seeds.add(deriveSeed(seed, PURPOSE.dice, 1));
+    expect(seeds.size).toBe(10_000);
+  });
+
+  it.each([-1, 0.5, 2 ** 32, Number.NaN])('refuses %s as the match seed, a purpose or a key', (bad) => {
+    expect(() => deriveSeed(bad, PURPOSE.dice, 0)).toThrow(RangeError);
+    expect(() => deriveSeed(0, bad)).toThrow(RangeError);
+    expect(() => deriveSeed(0, PURPOSE.dice, bad)).toThrow(RangeError);
   });
 });

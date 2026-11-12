@@ -16,7 +16,7 @@ export { classicRules, colorRules, type RulesConfig } from './rules/config';
 export { RuleViolation, type RuleCode } from './rules/RuleViolation';
 
 // Chance
-export { createRng, uniformBelow, type Rng } from './random/rng';
+export { PURPOSE, createRng, deriveSeed, uniformBelow, type Rng } from './random/rng';
 export { RandomDiceSource } from './random/RandomDiceSource';
 
 // Dice and rolls
@@ -33,3 +33,12 @@ export { ScoringController, type ScoreOption } from './scoring/ScoringController
 // Result
 export { Scorecard, type Totals } from './result/Scorecard';
 export { ResultController } from './result/ResultController';
+
+// Match
+export { battle, duplicate, freeGame, type ModeRules, type SeatKind } from './match/modes';
+export type { DiceSupply } from './match/DiceSupply';
+export { OwnDice } from './match/OwnDice';
+export { DuplicateScenario } from './match/DuplicateScenario';
+export { standings, type Standing } from './match/standings';
+export { Match, type MatchSetup, type Seat, type TurnPosition } from './match/Match';
+export { TurnController } from './match/TurnController';
