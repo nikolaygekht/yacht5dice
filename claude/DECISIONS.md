@@ -150,6 +150,25 @@ the split by folder and Vitest project gives the same independent runs without e
 **Consequence.** Test files mirror `src/` paths, so a missing test is found by comparing the two
 trees, or by coverage (`DEV_APPROACH.md` §4).
 
+### D-010 · Source folders are by purpose; ECB roles are not folders
+*2026-11-12*
+
+**Context.** Step 002 brings the first controllers. ECB (`DEV_APPROACH.md` §3.1) gives every module
+a role — entity, boundary or controller — and the first draft of its design put the controllers in
+a `controllers/` folder.
+
+**Decision.** Folders group what belongs together by purpose: `dice/` holds the dice, the turn and
+`RollController`; `scoring/` the scoring rules and `ScoringController`; `result/` the card and
+`ResultController`. A module's ECB role is stated in its step's `DESIGN.md` and in its header
+comment.
+
+**Rejected — a folder per role** (`entities/`, `controllers/`, `boundaries/`). It splits every
+feature across three folders, so a change to how dice roll touches the far ends of the tree, and
+it says nothing a module's header does not already say.
+
+**Consequence.** The rule that keeps roles apart is not the folder but the dependency direction:
+entities import no controller and no boundary; boundary code appears only where §3.1 allows it.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

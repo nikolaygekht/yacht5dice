@@ -100,6 +100,7 @@ Tests live in each workspace's `test/unit/` and `test/integration/`, mirroring `
 | `npm run test:unit`, `test:integration`, `test:e2e` | one test project each; `test:e2e` builds first |
 | `npm run coverage` | unit + integration with v8 coverage |
 | `npm run verify` | **all of the above in order — run before a step closes** |
+| `npm run mutation` | StrykerJS on the files named in `stryker.config.json` — before a step closes; not part of `verify` |
 
 From Git Bash, pass URL paths to tools with `MSYS_NO_PATHCONV=1`, or Bash rewrites `/games/…` into a
 Windows path.

@@ -13,12 +13,20 @@ export default defineConfig({
         },
       },
       {
+        // The engine's controllers have nothing to do with a page: Node, like the unit tests.
+        test: {
+          name: 'integration',
+          environment: 'node',
+          include: ['engine/test/integration/**/*.test.ts'],
+        },
+      },
+      {
         // svelteTesting: Svelte's browser build in jsdom, and cleanup after each test.
         plugins: [svelte(), svelteTesting()],
         test: {
-          name: 'integration',
+          name: 'integration-dom',
           environment: 'jsdom',
-          include: ['*/test/integration/**/*.test.ts'],
+          include: ['app/test/integration/**/*.test.ts'],
         },
       },
     ],

@@ -17,13 +17,16 @@
     "typecheck": "tsc -p engine && svelte-check --workspace app --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p e2e",
     "lint": "eslint . --max-warnings 0",
     "test:unit": "vitest run --project unit",
-    "test:integration": "vitest run --project integration",
+    "test:integration": "vitest run --project=integration*",
     "test:e2e": "npm run build && npm run test --workspace=@yacht/e2e",
     "coverage": "vitest run --coverage",
-    "verify": "npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run test:e2e"
+    "verify": "npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run test:e2e",
+    "mutation": "stryker run"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@testing-library/svelte": "^5.4.2",
     "@vitest/coverage-v8": "^5.1.0",
     "eslint": "^10.14.0",

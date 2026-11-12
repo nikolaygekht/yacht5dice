@@ -48,7 +48,8 @@ app/      Svelte UI and PWA shell; the bot runs in a Web Worker
   constants in code.
 - **Determinism.** `GAME-DESIGN.md` §8.7 requires same seed + same human decisions → same bot
   moves, on every device:
-  - our own seeded PRNG (a small counter-based hash); `Math.random` and the clock are never used in
+  - our own seeded PRNG — `sfc32`, seeded through SplitMix32, integer operations only
+    (`engine/src/random/rng.ts`, step 002); `Math.random` and the clock are never used in
     `engine`;
   - `Math.exp` / `Math.pow` may differ in the last bits between browser engines (V8,
     JavaScriptCore, SpiderMonkey). Randomness layer 1 uses `exp`, so either use our own `exp` or
@@ -116,8 +117,8 @@ what each step needs. **A capability is done when its gate passes**; when a step
 
 | ID | Capability | GAME-DESIGN | Priority | Status | Chief risk |
 |---|---|---|---|---|---|
-| `RULES` | Dice model, combinations, scoring, legal boxes, Joker, totals — Classic and Color | §1–6 | **P0** | not started | — |
-| `MATCH` | Turn and match flow; Free game, Battle, Duplicate | §2, §7 | **P1** | not started | — |
+| `RULES` | Dice model, combinations, scoring, legal boxes, Joker, totals — Classic and Color | §1–6 | **P0** | done (002) | — |
+| `MATCH` | Turn and match flow; Free game, Battle, Duplicate | §2, §7 | **P1** | in progress — a turn's rolls and holds (002); players, modes, Duplicate next | — |
 | `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | not started | R2 |
 | `SIM` | Simulator, `UpperTable` / `Reserve` tables, calibration of the seven profiles | §10 | **P1** | not started | R3 |
 | `APP-SHELL` | Svelte app, PWA manifest and service worker, install, offline | — | **P1** | in progress — build, local run and test projects (001); PWA next | — |

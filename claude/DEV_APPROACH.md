@@ -97,9 +97,9 @@ Every module gets exactly one of three roles, named in `DESIGN.md`.
 
 | Role | What it is here | Rules |
 |---|---|---|
-| **Entity** | Domain values and pure functions: dice, combinations, scorecard, scoring, legal boxes, totals, the PRNG, the bot's evaluation, profiles, the rules config | Pure. Values in, values out. **No DOM, no storage, no clock, no `Math.random`, no ambient state.** Never mocked — construct the real thing. Lives in `engine/` |
+| **Entity** | The game's things and its rules: things — a die, the set of five, a scorecard — are objects that guard their own invariants; rules — combinations, scoring, legal boxes, the PRNG, the bot's evaluation, profiles, the rules config — are pure functions over values | A thing's methods change only that thing; a rule is values in, values out. **No DOM, no storage, no clock, no `Math.random`, no ambient state.** Never mocked — construct the real thing. Lives in `engine/` |
 | **Boundary** | Everything that touches the outside world: storage (IndexedDB), the seed source (`crypto.getRandomValues`), the clock, the Web Worker channel, the file system in `sim`, and the Svelte components the player sees | Interfaces, thin, no logic worth testing. The **only** place browser and Node APIs appear. This is where test doubles attach |
-| **Controller** | Use cases that orchestrate: the turn and match flow, the Duplicate scenario, the bot driver, saving and restoring, the simulator's runs | Owns no browser handle and no rule. Takes boundaries via its constructor or arguments. Holds the sequencing worth testing without a browser |
+| **Controller** | One use case each, orchestrating: rolling the dice, committing a turn, the match flow, the Duplicate scenario, the bot driver, saving and restoring, the simulator's runs | Owns no browser handle and no rule, and no state that belongs to a thing (a die's hold is the die's). Takes boundaries via its constructor or arguments. Holds the sequencing worth testing without a browser |
 
 Why this split earns its keep here: the rules and the bots are the risky part, and making them pure
 means they can be tested exhaustively at memory speed, in Node, with no browser — and the same code
@@ -109,6 +109,10 @@ forward events to controllers, and hold no rule.
 The failure mode to watch for: a component that computes a score, or a controller that reads
 `Date.now()`. That is a boundary and an entity fused together, and it can only be tested through
 the UI.
+
+**Folders are by purpose, not by role** (D-010). A controller lives next to the entities it drives
+(`dice/RollController.ts` beside `dice/turn.ts`), not in a `controllers/` folder. The role is named
+in the step's `DESIGN.md` and in the module's header comment.
 
 ### 3.2 SOLID, stated concretely
 
