@@ -1,16 +1,18 @@
 // Entity (thing): one opponent in a match — its profile resolved for the rules, and the tables it
 // reads. Its question is decide(view): what to do with the dice on the table, by the one evaluation
-// model of GAME-DESIGN §8.3–8.5. It guards its parameters (§8.6) and refuses a horizon this step
-// cannot evaluate: Color's search comes in step 005.
+// model of GAME-DESIGN §8.3–8.5, in Classic and Color alike: the mode only chooses the dice space
+// (6 faces or 18). It guards its parameters (§8.6).
 import type { Roll } from '../dice/Die';
 import type { BoxId } from '../rules/boxes';
 import type { RulesConfig } from '../rules/config';
 import { legalBoxes } from '../scoring/scoring';
 import type { BotView } from './BotView';
 import type { Choice, Decision } from './Decision';
+import { spaceFor, type DiceSpace } from './diceSpace';
 import { holdOptions } from './expectation';
 import { contributing } from './naiveHold';
 import { checkParams, modeOf, resolve, type Profile, type ProfileParams } from './profile';
+import { scoreNow } from './scoreNow';
 import type { BotTables } from './tables';
 import { boxValue, type ValueContext } from './value';
 
@@ -22,17 +24,16 @@ export class Bot {
   readonly rules: RulesConfig;
   readonly params: ProfileParams;
   readonly tables: BotTables;
+  readonly #space: DiceSpace;
 
   constructor(profile: Profile, rules: RulesConfig, tables: BotTables) {
     const params = resolve(profile, rules);
     checkParams(params);
-    if (modeOf(rules) === 'color' && params.horizon > 0) {
-      throw new RangeError(`horizon ${params.horizon} in Color is not evaluated yet (step 005)`);
-    }
     this.id = profile.id;
     this.rules = rules;
     this.params = params;
     this.tables = tables;
+    this.#space = spaceFor(modeOf(rules));
   }
 
   decide(view: BotView): Decision {
@@ -54,8 +55,9 @@ export class Bot {
       return { action: { kind: 'hold', mask }, value: best.value, alternatives: [] };
     }
 
-    const e0 = (roll: Roll) => (this.#rankBoxes(roll, ctx)[0] as Ranked).value;
-    const valued = holdOptions(view.dice, horizon === 2 && rollsLeft === 2 ? 2 : 1, e0, risk).map((o) => ({
+    const space = this.#space;
+    const e0 = scoreNow(space, view.card, this.rules, (box, roll) => boxValue(box, roll, ctx));
+    const valued = holdOptions(space, view.dice, horizon === 2 && rollsLeft === 2 ? 2 : 1, e0, risk).map((o) => ({
       mask: o.mask,
       u: o.mask === ALL_HELD ? o.mu + impatience : o.mu + risk * o.sigma,
     }));

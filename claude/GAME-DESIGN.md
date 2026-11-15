@@ -404,17 +404,27 @@ E_2(d)      = max over m  Σ_outcomes P(o | d, m) × E_1(o)    # 2 rolls left
 The bot picks the mask with the highest `E_r`; the "hold everything" mask corresponds to
 `E_0(d)` — score now.
 
-**Outcome enumeration.** Classic: the outcomes of rerolling `k` dice are multisets of values
-(252 for k = 5); across all 32 masks ≈ 1.7k outcomes per level. `E_1` for all 252 possible
-multisets is cached within a turn, so `E_2` costs ≈ 0.4M evaluations of `V` — tens of
-milliseconds. Color: 18 "faces" → ≈ 69k outcomes per level for `E_1` (acceptable), but an
-exact `E_2` (26,334 multisets × 69k) is not.
+**Computing it exactly, in both modes.** A die has `n` "faces": 6 in Classic, 18 in Color
+(value × color, §1). Order does not matter to any box, so a position is a multiset of dice. The
+dice are independent, so rerolling `k` dice is rolling one die, then `k − 1`: for a multiset `K` of
+kept dice,
 
-**Color, second level** — one of two, chosen by measurement:
-- factorization: value boxes depend only on values, color boxes only on colors; `E_1` is
-  computed separately over a value table (252) and a color table (21), and the result is the
-  `max` of the two branches (an upper-bound approximation, good enough to choose a mask);
-- or sampled enumeration of first-reroll outcomes with a fixed seed (§8.7).
+```
+EV(K) = f(K)                                 when K has 5 dice
+EV(K) = (1/n) × Σ over the n faces x  EV(K + x)   otherwise
+```
+
+with `f = E_0` for one roll left and `f = E_1` for two. The kept multisets of up to five dice number
+462 in Classic and 33,649 in Color, each needing `n` look-ups; the same recursion over `f²` gives
+the spread `σ`. `E_1` of every five-dice multiset is the μ of the mask chosen there. So `E_2` is
+exact in Color too — tens of milliseconds — with no approximation and no sampling (`DECISIONS.md`
+D-012).
+
+`E_0` for every five-dice multiset is cheap because the Classic boxes ignore color and the color
+boxes ignore values (§5): for a roll that is not a Yacht, `E_0` is the larger of the best value box
+(it depends on the 252 value multisets only) and the best color box (on the 21 color multisets
+only). A Yacht is valued directly — the Joker narrows its legal boxes, and a Color Yacht earns its
+bonus.
 
 **Risk.** For each mask, not only the mean `μ` but also the spread `σ` of `E_{r−1}(o)` over
 outcomes is computed. Selection criterion: `μ + λ × σ`, where `λ` is the risk appetite from
@@ -508,8 +518,8 @@ opponent's maximum possible), the bot scores it without rerolling. If a loss is 
 whatever happens — `λ_eff = +0.5` (playing for a miracle). Applies only when
 `tableAwareness > 0`.
 
-**Reproducibility.** Every random choice the bot makes (§8.8 layers, sampling in Color,
-tie-breaks) draws from `rng = hash(matchSeed, playerId, turn, rollsUsed, purpose)`.
+**Reproducibility.** Every random choice the bot makes (§8.8 layers, tie-breaks) draws from
+`rng = hash(matchSeed, playerId, turn, rollsUsed, purpose)`.
 `matchSeed` is chosen at random when the match starts. Replaying a match with the same
 `matchSeed` and the same human decisions produces the same bot moves. The bot's generator is
 **separate** from the dice generator and the Duplicate scenario — the bot cannot learn
@@ -589,8 +599,8 @@ Needed for debugging, tests and hints to the player ("a hint from Old Frank").
 ### 8.10 Performance
 
 Budget: **≤ 100 ms** per decision on the target device **[proposal]**. Classic with
-`horizon 2` fits comfortably. For Color the second level is implemented by measurement
-(§8.4). The `UpperTable` and `Reserve` tables are precomputed data, not computed at runtime.
+`horizon 2` fits comfortably, and so does Color's exact `E_2` (§8.4) in Node on a desktop; its
+time in a browser and on a phone is measured when the bot runs in its Web Worker. The `UpperTable` and `Reserve` tables are precomputed data, not computed at runtime.
 
 ---
 
@@ -773,7 +783,8 @@ simulator (§10.1).
 **Opponent logic**
 5. Randomness layer 4 (tilt, complacency) — decide after playtesting. Whether to show the
    bot's mood and quirks in the UI.
-6. Color, second evaluation level: factorization or sampling — by measurement.
+6. ~~Color, second evaluation level: factorization or sampling — by measurement.~~ Resolved:
+   neither — `E_2` is computed exactly (§8.4, `DECISIONS.md` D-012).
 7. Decision time budget and target platform.
 8. ~~Names and looks of the seven opponents.~~ Resolved: names — `DECISIONS.md` D-003,
    portraits — `UI.md` §3.

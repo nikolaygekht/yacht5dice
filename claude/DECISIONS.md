@@ -198,6 +198,52 @@ Duplicate, and with the riskiest work still ahead.
 horizon 2 beats horizon 1, is not asserted before calibration (step 004 measured it: with the rough
 tables it does not, with V = the score it does).
 
+### D-012 · Color's second evaluation level is exact; timing in Node first
+*2026-11-15*
+
+**Context.** `GAME-DESIGN.md` §8.4 judged an exact `E_2` in Color infeasible (26,334 positions ×
+69k outcomes) and offered two approximations, to be chosen by measurement on a phone (R2, D-011:
+step 005). Designing step 005 showed a third way: the dice are independent, so the expectation can
+be built by adding one die at a time over the kept multisets — 33,649 of them in Color, 18 look-ups
+each, the second moment alongside. A throwaway spike: both levels with σ in ≈ 17 ms in Node on a
+desktop.
+
+**Decision.** The user's choice: `E_2` in Color is computed **exactly**, by that recursion, and
+Classic moves onto the same search — one algorithm, the mode only choosing the dice's faces (6 or
+18). Step 005 measures the time in Node; the browser and a phone are measured when the bot runs in
+its Web Worker (`APP-MATCH`).
+
+**Rejected.** *Factorizing `E_1`* (value boxes over the 252 value multisets, color boxes over the 21
+color multisets, the max of the two) — an upper bound that misjudges exactly the holds where values
+and colors trade off, which is what Color adds. *Sampling* the first reroll with a fixed seed —
+noisy values, a random stream and a sample size to calibrate, for a decision that needs none.
+*Measuring on a phone now* — no screen or worker exists yet to run it in; Node gives the order of
+magnitude.
+
+**Consequence.** Supersedes D-011's "the second level chosen by measurement on a phone" for step
+005. R2 (`BUILD-PLAN.md` §6) narrows to the phone's timing, checked in `APP-MATCH`.
+
+### D-013 · Mutation testing leaves out the tests that play whole matches in volume
+*2026-11-15*
+
+**Context.** In step 005 a whole Color match at horizon 2 takes ≈ 0.45 s, and many seconds under
+StrykerJS's instrumentation. The bot tests that play whole matches cover nearly all of the bot's
+code, so a mutation run took 24 min and reported 210 mutants as "timed out" — counted as caught,
+though nothing says which test would have caught them. The same run on the unit tests alone took
+1 min and showed the true survivors.
+
+**Decision.** The user's: tests that play whole matches in volume — bots playing matches, random
+play over thousands of matches — go in files named `*.matches.test.ts`, and `npm run mutation` runs
+the engine's tests without them (`vitest.mutation.config.ts`). `npm run verify` runs them as before.
+A whole match played from a script with totals worked out by hand (002's 414 and 734, 003's M2)
+stays in the mutation run: it is milliseconds and asserts exact numbers.
+
+**Rejected.** *Longer timeouts* — hours per run, for tests that assert legality, not which value
+is right. *Keeping them and reading timeouts as kills* — a score that cannot be trusted.
+
+**Consequence.** A promise that only a volume test checks shows up as a survivor; it gets a
+targeted test, which is what mutation testing is for.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

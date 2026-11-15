@@ -1,9 +1,13 @@
 // Entity (rule): the hold evaluation of GAME-DESIGN §8.4 — for each way to hold the dice, what the
 // rolls left are worth: the mean μ and the spread σ of the value reached. With one roll left the value
 // reached is E_0, the best box; with two, it is the mean of the hold the bot would choose next (by
-// μ + λσ). "Hold all five" means "score now": E_0, σ = 0. Classic: dice are faces, colour plays no part.
-import type { DieValue, Face, Roll } from '../dice/Die';
-import { decode, outcomes } from './outcomes';
+// μ + λσ). "Hold all five" means "score now": E_0, σ = 0.
+//
+// Exact in both modes: the dice are independent, so rerolling k dice is rolling one, then k − 1. For
+// a multiset K of kept dice, EV(K) = f(K) with five dice, otherwise the mean of EV(K + x) over the
+// space's faces x; the same over f² gives the second moment, and σ² = EV2 − EV².
+import type { Roll } from '../dice/Die';
+import type { DiceSpace } from './diceSpace';
 
 export interface HoldOption {
   /** Bit i set: die i is held. 31 — all five: score now. */
@@ -14,101 +18,75 @@ export interface HoldOption {
 
 /**
  * One option per distinct multiset held — the lowest mask stands for it — in mask order.
- * `e0` is the value of scoring a roll now; `risk` is λ, used for the choices inside the search.
+ * `e0` is E_0 by multiset index (read at the five-dice ones); `risk` is λ, used for the choices
+ * inside the search.
  */
-export function holdOptions(dice: Roll, rollsLeft: 1 | 2, e0: (roll: Roll) => number, risk: number): HoldOption[] {
-  const search = new Search(e0, risk);
+export function holdOptions(space: DiceSpace, dice: Roll, rollsLeft: 1 | 2, e0: Float64Array, risk: number): HoldOption[] {
+  const reached = rollsLeft === 2 ? chosen(space, level(space, e0), risk) : e0;
+  const { ev, ev2 } = level(space, reached);
   const seen = new Set<number>();
   const options: HoldOption[] = [];
   for (let mask = 0; mask < 32; mask++) {
-    let code = 0;
-    let held = 0;
-    dice.forEach((d, i) => {
-      if ((mask >> i) & 1) {
-        code += place(d.face);
-        held++;
-      }
-    });
-    if (seen.has(code)) continue;
-    seen.add(code);
-    options.push({ mask, ...search.option(code, 5 - held, rollsLeft) });
+    const k = space.held(dice, mask);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    options.push(
+      space.size(k) === 5
+        ? { mask, mu: e0[k] as number, sigma: 0 }
+        : { mask, mu: ev[k] as number, sigma: spread(ev[k] as number, ev2[k] as number) },
+    );
   }
   return options;
 }
 
-/** The code of one die showing `face` (outcomes.ts, `encode`): 6^(face − 1). */
-function place(face: number): number {
-  let p = 1;
-  for (let f = 1; f < face; f++) p *= 6;
-  return p;
+interface Level {
+  /** The mean of f reached from each kept multiset. */
+  readonly ev: Float64Array;
+  /** The mean of f². */
+  readonly ev2: Float64Array;
 }
 
-/** Five dice from a multiset's code, faces ascending; colour plays no part in Classic. */
-function rollOf(code: number): Roll {
-  const dice: DieValue[] = [];
-  decode(code).forEach((c, f) => {
-    for (let i = 0; i < c; i++) dice.push({ face: (f + 1) as Face, color: 0 });
-  });
-  return dice as unknown as Roll;
-}
-
-/** Every sub-multiset of a multiset, with its size: the whole first ("hold all five"), then fewer and fewer. */
-function subsets(code: number): { code: number; size: number }[] {
-  let result = [{ code: 0, size: 0 }];
-  let p = 1;
-  for (const c of decode(code)) {
-    const next: { code: number; size: number }[] = [];
-    for (const prefix of result) {
-      for (let h = c; h >= 0; h--) next.push({ code: prefix.code + h * p, size: prefix.size + h });
+/** EV and EV2 for every kept multiset: the five-dice ones are f itself, the rest a die at a time. */
+function level(space: DiceSpace, f: Float64Array): Level {
+  const ev = new Float64Array(space.count);
+  const ev2 = new Float64Array(space.count);
+  // indexes run by size, so every K + x comes after K
+  for (let k = space.count - 1; k >= 0; k--) {
+    if (space.size(k) === 5) {
+      const v = f[k] as number;
+      ev[k] = v;
+      ev2[k] = v * v;
+      continue;
     }
-    result = next;
-    p *= 6;
+    let sum = 0;
+    let sum2 = 0;
+    for (let x = 0; x < space.symbols; x++) {
+      const next = space.add(k, x);
+      sum += ev[next] as number;
+      sum2 += ev2[next] as number;
+    }
+    ev[k] = sum / space.symbols;
+    ev2[k] = sum2 / space.symbols;
   }
-  return result;
+  return { ev, ev2 };
 }
 
-/** One decision's search, with its caches: E_0 per multiset, and the value with one roll left. */
-class Search {
-  readonly #e0: (roll: Roll) => number;
-  readonly #risk: number;
-  readonly #scored = new Map<number, number>();
-  readonly #oneLeft = new Map<number, number>();
-
-  constructor(e0: (roll: Roll) => number, risk: number) {
-    this.#e0 = e0;
-    this.#risk = risk;
-  }
-
-  /** μ and σ of holding the multiset `held` and rerolling `k` dice with `rollsLeft` rolls to go; k = 0 is scoring now. */
-  option(held: number, k: number, rollsLeft: number): { mu: number; sigma: number } {
-    if (k === 0) return { mu: this.#scoreNow(held), sigma: 0 };
-    const reached = outcomes(k).map((o) => ({ p: o.p, v: this.#value(held + o.code, rollsLeft - 1) }));
-    const mu = reached.reduce((s, r) => s + r.p * r.v, 0);
-    const variance = reached.reduce((s, r) => s + r.p * (r.v - mu) * (r.v - mu), 0);
-    return { mu, sigma: Math.sqrt(variance) };
-  }
-
-  /** What five dice are worth with `rollsLeft` rolls to go: E_0, or the mean of the hold chosen by μ + λσ. */
-  #value(dice: number, rollsLeft: number): number {
-    if (rollsLeft === 0) return this.#scoreNow(dice);
-    const cached = this.#oneLeft.get(dice);
-    if (cached !== undefined) return cached;
+/** For every five dice, the μ of the hold chosen there by μ + λσ — the first on a tie. */
+function chosen(space: DiceSpace, { ev, ev2 }: Level, risk: number): Float64Array {
+  const value = new Float64Array(space.count);
+  for (const k of space.full) {
     let best = { mu: 0, u: Number.NEGATIVE_INFINITY };
-    for (const held of subsets(dice)) {
-      const { mu, sigma } = this.option(held.code, 5 - held.size, rollsLeft);
-      const u = mu + this.#risk * sigma;
+    for (const held of space.subsets(k)) {
+      const mu = ev[held] as number;
+      const u = mu + risk * spread(mu, ev2[held] as number);
       if (u > best.u) best = { mu, u };
     }
-    this.#oneLeft.set(dice, best.mu);
-    return best.mu;
+    value[k] = best.mu;
   }
+  return value;
+}
 
-  #scoreNow(dice: number): number {
-    let v = this.#scored.get(dice);
-    if (v === undefined) {
-      v = this.#e0(rollOf(dice));
-      this.#scored.set(dice, v);
-    }
-    return v;
-  }
+/** σ from the mean and the second moment; never √ of a rounding error below 0. */
+function spread(mean: number, second: number): number {
+  return Math.sqrt(Math.max(0, second - mean * mean));
 }

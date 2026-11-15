@@ -254,7 +254,9 @@ a break in a different file from the one being restored.
   sub-step added that shows 0% has no test at its own level: write it while the sub-step is open,
   or record the gap in `STATE.md`.
 - **Before the step closes — mutation testing** (StrykerJS) on the one or two files that carry the
-  step's logic. A surviving mutant is a break the tests did not notice: kill it with a test, or
+  step's logic. It runs without the tests that play whole matches in volume — bots playing
+  matches, random play — which live in `*.matches.test.ts` (D-013): a mutant must be caught by a
+  test that says where, not timed out by one that plays for seconds. A surviving mutant is a break the tests did not notice: kill it with a test, or
   record in `STATE.md` why it stays.
 - The numbers go into the step's `STATE.md`; `SUMMARY.md` confirms the final run was made.
 

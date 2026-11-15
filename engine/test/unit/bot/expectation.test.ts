@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { buildSpace } from '../../../src/bot/diceSpace';
 import { holdOptions, type HoldOption } from '../../../src/bot/expectation';
 import type { Roll } from '../../../src/dice/Die';
 import type { BoxId } from '../../../src/rules/boxes';
-import { classicRules } from '../../../src/rules/config';
+import { classicRules, colorRules } from '../../../src/rules/config';
 import { scoreFor } from '../../../src/scoring/scoring';
 import { card } from '../../support/card';
 import { roll } from '../../support/dice';
@@ -11,6 +12,15 @@ import { roll } from '../../support/dice';
 const scoreNow = (open: readonly BoxId[]) => {
   const c = card(classicRules);
   return (r: Roll) => Math.max(...open.map((b) => scoreFor(b, r, c, classicRules)));
+};
+
+const classic = buildSpace('classic');
+
+/** The Classic search, with E_0 given as a function of the roll and tabled over the space. */
+const options = (dice: Roll, rollsLeft: 1 | 2, e0: (r: Roll) => number, risk: number) => {
+  const table = new Float64Array(classic.count);
+  for (const k of classic.full) table[k] = e0(classic.roll(k));
+  return holdOptions(classic, dice, rollsLeft, table, risk);
 };
 
 /** The faces an option holds, sorted: '' for none, '1 2 6' … */
@@ -39,26 +49,26 @@ describe('B3 — E_r by hand: only the Yacht open (§8.4)', () => {
   const holdFour = (o: HoldOption) => o.mask === 0b01111;
 
   it('one roll left, holding the four fours: μ = 50/6, σ = 50·√5/6', () => {
-    const o = holdOptions(dice, 1, e0, 0).find(holdFour);
+    const o = options(dice, 1, e0, 0).find(holdFour);
     expect(o?.mu).toBeCloseTo(50 / 6, 12);
     expect(o?.sigma).toBeCloseTo((50 * Math.sqrt(5)) / 6, 12);
   });
 
   it('two rolls left: μ = 50 × (1/6 + 5/6 · 1/6) = 50 × 11/36', () => {
-    expect(holdOptions(dice, 2, e0, 0).find(holdFour)?.mu).toBeCloseTo((50 * 11) / 36, 12);
+    expect(options(dice, 2, e0, 0).find(holdFour)?.mu).toBeCloseTo((50 * 11) / 36, 12);
   });
 
   it('holding all five is scoring now: E_0, no spread', () => {
-    const all = holdOptions(dice, 2, e0, 0).find((o) => o.mask === 31);
+    const all = options(dice, 2, e0, 0).find((o) => o.mask === 31);
     expect(all).toEqual({ mask: 31, mu: 0, sigma: 0 });
   });
 
   it('values below zero: E_0 = −5 everywhere is worth −5 whatever is held', () => {
-    for (const o of holdOptions(roll('1 2 3 4 5'), 2, () => -5, 0)) expect(o.mu).toBeCloseTo(-5, 12);
+    for (const o of options(roll('1 2 3 4 5'), 2, () => -5, 0)) expect(o.mu).toBeCloseTo(-5, 12);
   });
 
   it('one option per multiset held, the lowest mask standing for it', () => {
-    const masks = holdOptions(dice, 1, e0, 0).map((o) => o.mask);
+    const masks = options(dice, 1, e0, 0).map((o) => o.mask);
     // four equal dice and a six: hold 0…4 fours × with or without the six = 10 options
     expect(masks).toHaveLength(10);
     expect(masks).toEqual([...masks].sort((a, b) => a - b));
@@ -181,18 +191,144 @@ describe('B3, B4 — E_r against the independent oracle', () => {
 
   it('every box open, 1 2 3 4 6, two rolls left', () => {
     const dice = roll('1 2 3 4 6');
-    expectOracle(holdOptions(dice, 2, scoreNow(ALL), 0), dice, ALL_OPEN);
+    expectOracle(options(dice, 2, scoreNow(ALL), 0), dice, ALL_OPEN);
   });
 
   it('B4 — risk shapes the choices inside the search: λ = +0.5 and λ = −0.4 give different values', () => {
     const dice = roll('2 2 3 5 6');
     const e0 = scoreNow(['fullHouse', 'smallStraight', 'chance']);
-    expectOracle(holdOptions(dice, 2, e0, 0.5), dice, FH_SS_CHANCE_RISKY);
-    expectOracle(holdOptions(dice, 2, e0, -0.4), dice, FH_SS_CHANCE_SAFE);
+    expectOracle(options(dice, 2, e0, 0.5), dice, FH_SS_CHANCE_RISKY);
+    expectOracle(options(dice, 2, e0, -0.4), dice, FH_SS_CHANCE_SAFE);
   });
 
   it('Sixes, Three of a Kind and Yacht open, 6 6 1 2 6, one roll left', () => {
     const dice = roll('6 6 1 2 6');
-    expectOracle(holdOptions(dice, 1, scoreNow(['sixes', 'threeOfAKind', 'yacht']), 0), dice, SIXES_3K_YACHT);
+    expectOracle(options(dice, 1, scoreNow(['sixes', 'threeOfAKind', 'yacht']), 0), dice, SIXES_3K_YACHT);
+  });
+});
+
+// ---- Color (step 005) ----
+
+const color = buildSpace('color');
+
+/** The Color search, E_0 = the best score over the open boxes of an otherwise empty Color card. */
+const colorOptions = (dice: Roll, rollsLeft: 1 | 2, open: readonly BoxId[], risk: number) => {
+  const c = card(colorRules);
+  const table = new Float64Array(color.count);
+  for (const k of color.full) {
+    const r = color.roll(k);
+    table[k] = Math.max(...open.map((b) => scoreFor(b, r, c, colorRules)));
+  }
+  return holdOptions(color, dice, rollsLeft, table, risk);
+};
+
+/** The dice an option holds, by face then red, green, blue: '2r 5g 6b'. */
+const heldColor = (dice: Roll, o: HoldOption) =>
+  dice
+    .filter((_, i) => (o.mask >> i) & 1)
+    .sort((a, b) => a.face - b.face || a.color - b.color)
+    .map((d) => `${d.face}${'rgb'[d.color]}`)
+    .join(' ');
+
+/** Each oracle row matches the option holding the same dice; `all` — and there are no others. */
+function expectColorOracle(options: HoldOption[], dice: Roll, rows: Row[], all: boolean) {
+  if (all) expect(options.map((o) => heldColor(dice, o)).sort()).toEqual(rows.map((r) => r[0]).sort());
+  for (const [held, mu, sigma] of rows) {
+    const o = options.find((x) => heldColor(dice, x) === held);
+    expect(o?.mu, `μ holding "${held}"`).toBeCloseTo(mu, 9);
+    expect(o?.sigma, `σ holding "${held}"`).toBeCloseTo(sigma, 9);
+  }
+}
+
+describe('C3 — E_r in Color by hand: only Red Flush open (§5, §8.4)', () => {
+  // four reds held, one die rerolled: red with probability 1/3
+  const dice = roll('1r 2r 3r 4r 5g');
+  const fourReds = (o: HoldOption) => o.mask === 0b01111;
+
+  it('one roll left: μ = 35/3, σ = 35·√2/3', () => {
+    const o = colorOptions(dice, 1, ['redFlush'], 0).find(fourReds);
+    expect(o?.mu).toBeCloseTo(35 / 3, 12);
+    expect(o?.sigma).toBeCloseTo((35 * Math.SQRT2) / 3, 12);
+  });
+
+  it('two rolls left: μ = 35 × (1/3 + 2/3 · 1/3) = 35 × 5/9', () => {
+    expect(colorOptions(dice, 2, ['redFlush'], 0).find(fourReds)?.mu).toBeCloseTo((35 * 5) / 9, 12);
+  });
+
+  it('a colour counts: holding the green die instead of a red one is worth less', () => {
+    const opts = colorOptions(dice, 1, ['redFlush'], 0);
+    const threeRedsAndGreen = opts.find((o) => o.mask === 0b10111);
+    // three reds and the green held: the green can never become red — no flush
+    expect(threeRedsAndGreen?.mu).toBe(0);
+  });
+});
+
+// From expectation_oracle.py, "color" — E_1 by ordered outcomes, E_2 by outcome multisets.
+const RF_CFH_CHANCE_FH_3K: Row[] = [
+  ['', 18.00138444342834, 3.9359663536698046],
+  ['2r', 16.85051821368694, 4.044432870129082],
+  ['5r', 19.42691662856272, 3.85058950752524],
+  ['5g', 19.231672001219327, 3.4567980281687976],
+  ['6b', 20.13357338820302, 3.431334061311438],
+  ['2r 2r', 16.608710562414267, 5.189830549806479],
+  ['2r 5r', 18.444787379972563, 4.426123921194103],
+  ['2r 5g', 17.78034979423868, 3.1022699576261363],
+  ['2r 6b', 18.674897119341562, 3.0640064095039703],
+  ['5r 5g', 20.91975308641975, 3.061062502259205],
+  ['5r 6b', 21.50102880658436, 2.9556041090403062],
+  ['5g 6b', 21.50102880658436, 2.9556041090403062],
+  ['2r 2r 5r', 18.827160493827158, 6.5211718318613165],
+  ['2r 2r 5g', 16.85185185185185, 3.282430261634902],
+  ['2r 2r 6b', 17.564814814814813, 3.0890282187245908],
+  ['2r 5r 5g', 19.59259259259259, 2.8546162647901365],
+  ['2r 5r 6b', 20.0, 2.41522945769824],
+  ['2r 5g 6b', 20.0, 2.41522945769824],
+  ['5r 5g 6b', 23.0, 2.41522945769824],
+  ['2r 2r 5r 5g', 20.0, 3.8297084310253524],
+  ['2r 2r 5r 6b', 18.5, 1.707825127659933],
+  ['2r 2r 5g 6b', 18.5, 1.707825127659933],
+  ['2r 5r 5g 6b', 21.5, 1.707825127659933],
+  ['2r 2r 5r 5g 6b', 20, 0.0],
+];
+const GF_YACHT_CHANCE_SIXES_RISKY: Row[] = [
+  ['2g 6r 6g', 24.10133744855967, 1.720662557512959],
+  ['2g 6r 6b', 24.091049382716047, 1.6939883069063288],
+  ['2g 6g 6g', 26.139919812359224, 3.479996144303179],
+  ['2g 6g 6b', 24.10133744855967, 1.720662557512959],
+  ['6r 6g 6g', 27.811728395061724, 4.417581066752377],
+  ['6r 6g 6b', 27.768518518518515, 4.427678639471335],
+  ['6g 6g 6b', 27.811728395061724, 4.417581066752377],
+  ['2g 6r 6g 6g', 26.459876543209873, 1.9876854724957098],
+  ['2g 6r 6g 6b', 26.435185185185183, 1.9669116468748153],
+  ['2g 6g 6g 6b', 26.459876543209873, 1.9876854724957098],
+  ['6r 6g 6g 6b', 34.02777777777777, 7.142994928124328],
+];
+
+describe('C3 — E_r in Color against the independent oracle', () => {
+  it('Red Flush, Color Full House, Chance, Full House, Three of a Kind open, 2r 2r 5r 5g 6b, one roll left', () => {
+    const dice = roll('2r 2r 5r 5g 6b');
+    const open: BoxId[] = ['redFlush', 'colorFullHouse', 'chance', 'fullHouse', 'threeOfAKind'];
+    expectColorOracle(colorOptions(dice, 1, open, 0), dice, RF_CFH_CHANCE_FH_3K, true);
+  });
+
+  it('Green Flush, Yacht, Chance, Sixes open, 6g 6g 6r 2g 6b, two rolls left, λ = +0.4 — the holds of three and four dice', () => {
+    const dice = roll('6g 6g 6r 2g 6b');
+    const open: BoxId[] = ['greenFlush', 'yacht', 'chance', 'sixes'];
+    expectColorOracle(colorOptions(dice, 2, open, 0.4), dice, GF_YACHT_CHANCE_SIXES_RISKY, false);
+  });
+});
+
+describe('C3 — colour-blind: with no colour box open, Color is Classic', () => {
+  it('every box but the colour ones open, 1r 2g 3b 4r 6g, two rolls left: the oracle’s Classic values', () => {
+    const dice = roll('1r 2g 3b 4r 6g');
+    const open = classicRules.boxes;
+    const colour = colorOptions(dice, 2, open, 0);
+    const plain = options(roll('1 2 3 4 6'), 2, scoreNow(open), 0);
+    expect(colour.map((o) => o.mask)).toEqual(plain.map((o) => o.mask));
+    colour.forEach((o, i) => {
+      expect(o.mu).toBeCloseTo(plain[i]?.mu ?? Number.NaN, 9);
+      expect(o.sigma).toBeCloseTo(plain[i]?.sigma ?? Number.NaN, 9);
+    });
+    expectOracle(colour, dice, ALL_OPEN);
   });
 });

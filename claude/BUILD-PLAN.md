@@ -119,7 +119,7 @@ what each step needs. **A capability is done when its gate passes**; when a step
 |---|---|---|---|---|---|
 | `RULES` | Dice model, combinations, scoring, legal boxes, Joker, totals — Classic and Color | §1–6 | **P0** | done (002) | — |
 | `MATCH` | Turn and match flow; Free game, Battle, Duplicate | §2, §7 | **P1** | done (002, 003) — engine only; screens are `APP-MATCH` | — |
-| `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | in progress — Classic done and Color at horizon 0 (step 004); Color's search 005, standings 007 | R2 |
+| `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | in progress — the decision in both modes at every horizon done (steps 004, 005); standings 007 | R2 |
 | `SIM` | Simulator, `UpperTable` / `Reserve` tables, calibration of the seven profiles | §10 | **P1** | not started | R3 |
 | `APP-SHELL` | Svelte app, PWA manifest and service worker, install, offline | — | **P1** | in progress — build, local run and test projects (001); PWA next | — |
 | `APP-MATCH` | Screens: menu, new game, opponent, match, scorecard — both layouts | `UI.md` | **P1** | not started | — |
@@ -151,7 +151,7 @@ project:
 | ID | Risk | Cheapest early exposure |
 |---|---|---|
 | R1 | Bot decisions differ between browser engines, breaking replays and Duplicate fairness | Run the determinism replay in WebKit as soon as layer 1 randomness exists |
-| R2 | Color mode's second evaluation level is too slow on a phone | Measure `E_2` on a mid-range phone before choosing factorization or sampling (`GAME-DESIGN.md` §8.4) |
+| R2 | Color mode's second evaluation level is too slow on a phone | `E_2` is exact (D-012), timed in Node in step 005; time a horizon-2 Color decision in the worker on a mid-range phone in `APP-MATCH` |
 | R3 | The seven profiles cannot be calibrated into monotonic levels with distinct styles | Run the simulator on two profiles before building all seven |
 | R4 | iOS clears a non-installed PWA's storage | Save format small and versioned; install hint shown early |
 

@@ -193,6 +193,31 @@ describe('B5 — horizon (§8.5)', () => {
   });
 });
 
+describe('C3 — the bot in Color, horizons 1 and 2 (§5, §8.4)', () => {
+  // only Red Flush open; four reds and a green
+  const c = card(colorRules, Object.fromEntries(colorRules.boxes.filter((b) => b !== 'redFlush').map((b) => [b, 0])));
+  const v = (rollsUsed: RollNumber): BotView => ({ rules: colorRules, dice: roll('1r 2r 3r 4r 5g'), rollsUsed, card: c, turnsLeft: 1 });
+
+  it('horizon 1, one roll left: hold the four reds, worth 35/3', () => {
+    const d = bot({ horizon: 1 }, zero, colorRules).decide(v(2));
+    expect(d.action).toEqual({ kind: 'hold', mask: 0b01111 });
+    expect(d.value).toBeCloseTo(35 / 3, 12);
+  });
+
+  it('horizon 2, two rolls left: the same hold, worth 35 × 5/9', () => {
+    const d = bot({ horizon: 2 }, zero, colorRules).decide(v(1));
+    expect(d.action).toEqual({ kind: 'hold', mask: 0b01111 });
+    expect(d.value).toBeCloseTo((35 * 5) / 9, 12);
+  });
+
+  it('no colour sense: with colorAwareness 0 the flush is worth nothing, and the bot scores its 0 now', () => {
+    expect(bot({ horizon: 2, colorAwareness: 0 }, zero, colorRules).decide(v(1)).action).toEqual({
+      kind: 'score',
+      box: 'redFlush',
+    });
+  });
+});
+
 describe('the Joker binds the bot too (§4.4, §6.1)', () => {
   it('a second Yacht with its upper box empty: only that box, whatever else scores more', () => {
     // Yacht = 50, Fours empty: 4 4 4 4 4 must go in Fours (20 + 100), though Chance would also earn 120
@@ -216,18 +241,16 @@ describe('Bot — refusals', () => {
     expect(() => bot({ risk: 0.9 })).toThrow(RangeError);
   });
 
-  it('a horizon above 0 in Color — its search comes in step 005', () => {
-    expect(() => bot({ horizon: 1 }, zero, colorRules)).toThrow(RangeError);
-    expect(() => bot({ horizon: 0 }, zero, colorRules)).not.toThrow();
-  });
 
   it('a view under other rules than its own', () => {
     expect(() => bot({}).decide(view('1 2 3 4 6', 1, card(colorRules)))).toThrow(RangeError);
   });
 
-  it('every roster profile makes a bot in Classic; in Color, those at horizon 0', () => {
+  it('every roster profile makes a bot in both modes', () => {
     const profiles: readonly Profile[] = roster;
-    for (const p of profiles) expect(() => new Bot(p, classicRules, zero)).not.toThrow();
-    expect(() => new Bot(roster[0] as Profile, colorRules, zero)).not.toThrow();
+    for (const p of profiles) {
+      expect(() => new Bot(p, classicRules, zero)).not.toThrow();
+      expect(() => new Bot(p, colorRules, zero)).not.toThrow();
+    }
   });
 });
