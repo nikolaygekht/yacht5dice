@@ -169,6 +169,35 @@ it says nothing a module's header does not already say.
 **Consequence.** The rule that keeps roles apart is not the folder but the dependency direction:
 entities import no controller and no boundary; boundary code appears only where §3.1 allows it.
 
+### D-011 · The bots' mechanics come before any screen, in six steps
+*2026-11-12*
+
+**Context.** After `MATCH` (step 003) the next capability could be `APP-MATCH` (screens, playable by
+hand) or the bots. The bots carry the project's value and two of its risks (R2 speed in Color, R1
+cross-engine determinism), and calibration (R3) needs them working first.
+
+**Decision.** The user's choice: all of the bots' mechanics first, the interface after. `BOT-CORE`,
+`SIM` and `BOT-CHARACTER` are too big for a step each, so they go in this order:
+
+| Step | Capability | What |
+|---|---|---|
+| 004-bot-core | `BOT-CORE` | The bot decides and plays: box value, hold evaluation, horizon, profile — Classic in full; Color at horizon 0 |
+| 005-bot-color | `BOT-CORE` | Color at horizons 1 and 2: the second level chosen by measurement on a phone (R2) |
+| 006-sim | `SIM` | The simulator workspace; `Reserve` and `UpperTable` computed by simulating the Magister (`GAME-DESIGN.md` §10.1); reports (§10.2) |
+| 007-bot-table | `BOT-CORE` | Standings (§8.7): opponents in `BotView` — in Duplicate as before turn t — projection, dynamic risk, closing out |
+| 008-bot-character | `BOT-CHARACTER` | Randomness layers 1–3, mood, quirks, explainability (§8.8–8.9); the cross-engine replay (R1) |
+| 009-calibration | `SIM` | The seven profiles calibrated to §10.3 — including the ordering of strengths and horizons |
+
+Each step gets its own design; a later step may split or merge when its design shows it should.
+Then `APP-MATCH` and the rest of `APP-SHELL`.
+
+**Rejected — screens first.** Playable by hand sooner, but against no opponent in Battle or
+Duplicate, and with the riskiest work still ahead.
+
+**Consequence.** Until 006 the bots read rough starting tables; how strong a profile is, and whether
+horizon 2 beats horizon 1, is not asserted before calibration (step 004 measured it: with the rough
+tables it does not, with V = the score it does).
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

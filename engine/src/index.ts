@@ -31,6 +31,7 @@ export { bonusesFor, legalBoxes, scoreFor, type Bonuses } from './scoring/scorin
 export { ScoringController, type ScoreOption } from './scoring/ScoringController';
 
 // Result
+export type { CardView } from './result/CardView';
 export { Scorecard, type Totals } from './result/Scorecard';
 export { ResultController } from './result/ResultController';
 
@@ -42,3 +43,12 @@ export { DuplicateScenario } from './match/DuplicateScenario';
 export { standings, type Standing } from './match/standings';
 export { Match, type MatchSetup, type Seat, type TurnPosition } from './match/Match';
 export { TurnController } from './match/TurnController';
+
+// Bots
+export { checkParams, modeOf, resolve, type Horizon, type Profile, type ProfileParams, type RulesMode } from './bot/profile';
+export { fedor, iris, lekha, magistr, margo, roster, tema, zina } from './bot/roster';
+export { startingTables, type BotTables } from './bot/tables';
+export { viewFor, type BotView } from './bot/BotView';
+export type { Action, Choice, Decision } from './bot/Decision';
+export { Bot } from './bot/Bot';
+export { BotTurnController, type BotStep } from './bot/BotTurnController';

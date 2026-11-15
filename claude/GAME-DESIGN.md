@@ -421,6 +421,12 @@ outcomes is computed. Selection criterion: `μ + λ × σ`, where `λ` is the ri
 the profile (`λ > 0` — prefers "taking a chance for something big", `λ < 0` — the safe
 option).
 
+Inside `E_2`, the value of a position after the first reroll, `E_1(o)`, is the **mean `μ`** of
+the mask the bot would choose there (by `μ + λσ`), not its `μ + λσ`: risk shapes the choice, not
+what a position is believed to be worth, so `λ` does not compound over two rolls. The "hold
+everything" option is worth `E_0(d)`, plus `impatience` at the decision itself **[proposal —
+revisit in calibration]**.
+
 ### 8.5 Perception horizon
 
 The profile sets how far the bot "sees":
@@ -433,7 +439,8 @@ The profile sets how far the bot "sees":
 
 **Naive hold (`horizon = 0`).** A target box with the highest `V(b, d)` among empty boxes is
 chosen; the dice that **already contribute** to that box are held, the rest are rerolled. If
-all 5 contribute or `V(target) ≥ stopValue` — score now.
+all 5 contribute or `V(target) + impatience ≥ stopValue` — score now (`impatience` is the
+lazy bot's wish to stop **[proposal]**).
 
 | Target box | Contributing dice |
 |------------|-------------------|
@@ -771,6 +778,8 @@ simulator (§10.1).
 8. ~~Names and looks of the seven opponents.~~ Resolved: names — `DECISIONS.md` D-003,
    portraits — `UI.md` §3.
 9. ~~Rename the Yahtzee box to Yacht.~~ Resolved: `DECISIONS.md` D-005.
+10. Risk inside `E_2` (§8.4): the mean `μ` of the chosen mask (adopted for now) or its
+    `μ + λσ` — revisit in calibration.
 
 ---
 

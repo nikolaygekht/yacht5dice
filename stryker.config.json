@@ -8,7 +8,8 @@
     "engine/src/scoring/scoring.ts",
     "engine/src/result/Scorecard.ts",
     "engine/src/random/rng.ts",
-    "engine/src/match/*.ts"
+    "engine/src/match/*.ts",
+    "engine/src/bot/*.ts"
   ],
   "reporters": [
     "clear-text",

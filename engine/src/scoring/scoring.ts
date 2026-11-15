@@ -15,7 +15,7 @@ import {
 } from '../dice/combinations';
 import { isUpperBox, upperBoxFor, type BoxId } from '../rules/boxes';
 import type { RulesConfig } from '../rules/config';
-import type { Scorecard } from '../result/Scorecard';
+import type { CardView } from '../result/CardView';
 
 /** The bonuses one commit adds to the card: each 0 or 1. */
 export interface Bonuses {
@@ -24,12 +24,12 @@ export interface Bonuses {
 }
 
 /** A Yacht rolled while the Yacht box is already filled, with 50 or 0 (§4.4). */
-function isJoker(roll: Roll, card: Scorecard): boolean {
+function isJoker(roll: Roll, card: CardView): boolean {
   return isYacht(roll) && card.score('yacht') !== null;
 }
 
 /** What `roll` scores in `box` (§6.2). Legality is `legalBoxes`'s question, not this one's. */
-export function scoreFor(box: BoxId, roll: Roll, card: Scorecard, rules: RulesConfig): number {
+export function scoreFor(box: BoxId, roll: Roll, card: CardView, rules: RulesConfig): number {
   const joker = isJoker(roll, card);
   const p = rules.points;
   switch (box) {
@@ -71,7 +71,7 @@ export function scoreFor(box: BoxId, roll: Roll, card: Scorecard, rules: RulesCo
 }
 
 /** The boxes `roll` may be scored in, in scorecard order (§6.1). */
-export function legalBoxes(roll: Roll, card: Scorecard, rules: RulesConfig): BoxId[] {
+export function legalBoxes(roll: Roll, card: CardView, rules: RulesConfig): BoxId[] {
   const empty = rules.boxes.filter((box) => card.score(box) === null);
   if (!isJoker(roll, card)) return empty;
   const upper = upperBoxFor(roll[0].face);
@@ -81,7 +81,7 @@ export function legalBoxes(roll: Roll, card: Scorecard, rules: RulesConfig): Box
 }
 
 /** The bonuses committing `roll` into `box` earns, judged on the card before it is written (§6.3). */
-export function bonusesFor(box: BoxId, roll: Roll, card: Scorecard, rules: RulesConfig): Bonuses {
+export function bonusesFor(box: BoxId, roll: Roll, card: CardView, rules: RulesConfig): Bonuses {
   if (!isYacht(roll)) return { yacht: 0, colorYacht: 0 };
   const yachtHolds = (card.score('yacht') ?? 0) > 0;
   const colorYacht =

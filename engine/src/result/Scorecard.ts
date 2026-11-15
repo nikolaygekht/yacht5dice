@@ -5,6 +5,7 @@
 import { isUpperBox, type BoxId } from '../rules/boxes';
 import type { RulesConfig } from '../rules/config';
 import { RuleViolation } from '../rules/RuleViolation';
+import type { CardView } from './CardView';
 
 /** §4.5, §5.2. Bonus fields are points, not counts. */
 export interface Totals {
@@ -18,7 +19,7 @@ export interface Totals {
   readonly grand: number;
 }
 
-export class Scorecard {
+export class Scorecard implements CardView {
   readonly rules: RulesConfig;
   readonly #scores = new Map<BoxId, number>();
   #yachtBonuses = 0;

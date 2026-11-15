@@ -119,13 +119,15 @@ what each step needs. **A capability is done when its gate passes**; when a step
 |---|---|---|---|---|---|
 | `RULES` | Dice model, combinations, scoring, legal boxes, Joker, totals — Classic and Color | §1–6 | **P0** | done (002) | — |
 | `MATCH` | Turn and match flow; Free game, Battle, Duplicate | §2, §7 | **P1** | done (002, 003) — engine only; screens are `APP-MATCH` | — |
-| `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | not started | R2 |
+| `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | in progress — Classic done and Color at horizon 0 (step 004); Color's search 005, standings 007 | R2 |
 | `SIM` | Simulator, `UpperTable` / `Reserve` tables, calibration of the seven profiles | §10 | **P1** | not started | R3 |
 | `APP-SHELL` | Svelte app, PWA manifest and service worker, install, offline | — | **P1** | in progress — build, local run and test projects (001); PWA next | — |
 | `APP-MATCH` | Screens: menu, new game, opponent, match, scorecard — both layouts | `UI.md` | **P1** | not started | — |
 | `BOT-CHARACTER` | Randomness layers, mood, quirks, explainability | §8.8–8.9, §9.2 | **P2** | not started | R1 |
 | `SAVE` | Saving mid-match, high scores, update flow | — | **P2** | not started | R4 |
 | `POLISH` | Roll animation, sound, situational bot lines, Russian localization | — | **P3** | not started | — |
+
+The bots' capabilities are built first, in the order of `DECISIONS.md` D-011 (steps 004–009).
 
 "Needs X" is a technical fact, not a queue: `BOT-CORE` cannot be finished before `RULES`, but design
 and spikes can run in parallel.
