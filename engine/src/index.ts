@@ -47,8 +47,11 @@ export { TurnController } from './match/TurnController';
 // Bots
 export { checkParams, modeOf, resolve, type Horizon, type Profile, type ProfileParams, type RulesMode } from './bot/profile';
 export { fedor, iris, lekha, magistr, margo, roster, tema, zina } from './bot/roster';
-export { startingTables, type BotTables } from './bot/tables';
+export { startingTables, tablesFromData, type BotTables, type TableData } from './bot/tables';
+export { classicTables } from './bot/data/classic';
+export { colorTables } from './bot/data/color';
 export { viewFor, type BotView } from './bot/BotView';
+export { contributing } from './bot/naiveHold';
 export type { Action, Choice, Decision } from './bot/Decision';
 export { Bot } from './bot/Bot';
 export { BotTurnController, type BotStep } from './bot/BotTurnController';

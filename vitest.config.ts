@@ -13,11 +13,11 @@ export default defineConfig({
         },
       },
       {
-        // The engine's controllers have nothing to do with a page: Node, like the unit tests.
+        // The engine's controllers and the simulator have nothing to do with a page: Node.
         test: {
           name: 'integration',
           environment: 'node',
-          include: ['engine/test/integration/**/*.test.ts'],
+          include: ['engine/test/integration/**/*.test.ts', 'sim/test/integration/**/*.test.ts'],
         },
       },
       {
@@ -32,7 +32,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['engine/src/**', 'app/src/**'],
+      include: ['engine/src/**', 'app/src/**', 'sim/src/**'],
     },
   },
 });

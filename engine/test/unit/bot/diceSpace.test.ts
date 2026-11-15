@@ -83,6 +83,27 @@ describe('C1 — the dice space: multisets of up to five dice over a mode’s fa
     }
   });
 
+  it('five dice know their faces alone, their colours alone, and whether they are a Yacht', () => {
+    const k = (space: DiceSpace, dice: string) => space.held(roll(dice), 0b11111);
+    // the same faces in other colours: one face set, another colour set
+    expect(color.faces(k(color, '1r 1g 2b 3r 3b'))).toBe(color.faces(k(color, '3g 1b 2r 1r 3g')));
+    expect(color.colours(k(color, '1r 1g 2b 3r 3b'))).not.toBe(color.colours(k(color, '3g 1b 2r 1r 3g')));
+    // the same colours on other faces: one colour set
+    expect(color.colours(k(color, '1r 1g 2b 3r 3b'))).toBe(color.colours(k(color, '6b 5g 4r 4r 2b')));
+    expect(color.faces(k(color, '1r 1g 2b 3r 3b'))).not.toBe(color.faces(k(color, '6b 5g 4r 4r 2b')));
+    // 252 face sets and 21 colour sets in Color; Classic has one colour set
+    const distinct = (space: DiceSpace, of: (k: number) => number) => new Set([...space.full].map(of)).size;
+    expect(distinct(color, (x) => color.faces(x))).toBe(252);
+    expect(distinct(color, (x) => color.colours(x))).toBe(21);
+    expect(distinct(classic, (x) => classic.faces(x))).toBe(252);
+    expect(distinct(classic, (x) => classic.colours(x))).toBe(1);
+    // Yachts: five of a face, whatever the colours — 6 × 21 in Color, 6 in Classic
+    expect(color.isYacht(k(color, '4r 4g 4b 4r 4r'))).toBe(true);
+    expect(color.isYacht(k(color, '4r 4g 4b 4r 5r'))).toBe(false);
+    expect([...color.full].filter((x) => color.isYacht(x))).toHaveLength(126);
+    expect([...classic.full].filter((x) => classic.isYacht(x))).toHaveLength(6);
+  });
+
   it('spaceFor gives one space per mode, built once', () => {
     expect(spaceFor('color')).toBe(spaceFor('color'));
     expect(spaceFor('classic').symbols).toBe(6);

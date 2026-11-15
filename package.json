@@ -8,20 +8,22 @@
   "workspaces": [
     "engine",
     "app",
-    "e2e"
+    "e2e",
+    "sim"
   ],
   "scripts": {
     "dev": "npm run dev --workspace=@yacht/app",
     "build": "npm run build --workspace=@yacht/app",
     "preview": "npm run preview --workspace=@yacht/app",
-    "typecheck": "tsc -p engine && svelte-check --workspace app --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p e2e",
+    "typecheck": "tsc -p engine && svelte-check --workspace app --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p e2e && tsc -p sim",
     "lint": "eslint . --max-warnings 0",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project=integration*",
     "test:e2e": "npm run build && npm run test --workspace=@yacht/e2e",
     "coverage": "vitest run --coverage",
     "verify": "npm run typecheck && npm run lint && npm run test:unit && npm run test:integration && npm run test:e2e",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "sim": "npm run sim --workspace=@yacht/sim --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -33,6 +35,7 @@
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.14.0",
     "jsdom": "^31.0.0",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.2",
     "vitest": "^5.1.0"

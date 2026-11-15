@@ -9,7 +9,11 @@
     "engine/src/result/Scorecard.ts",
     "engine/src/random/rng.ts",
     "engine/src/match/*.ts",
-    "engine/src/bot/*.ts"
+    "engine/src/bot/*.ts",
+    "sim/src/*.ts",
+    "!sim/src/cli.ts",
+    "!sim/src/pool.ts",
+    "!sim/src/worker.ts"
   ],
   "reporters": [
     "clear-text",

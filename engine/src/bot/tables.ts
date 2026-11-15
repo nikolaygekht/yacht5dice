@@ -11,14 +11,14 @@ export interface BotTables {
   pBonus(openUpper: number, upperTotal: number): number;
 }
 
-/** The chance to make each fixed-value box in one turn, playing for it (§12; a Flush of one colour ≈ a third of any). */
+/** The chance to make each fixed-value box in one turn, playing for it (§12; the colour boxes measured in step 006). */
 const P_MAKE = {
   fullHouse: 0.35,
   smallStraight: 0.59,
   largeStraight: 0.25,
   yacht: 0.046,
-  flush: 0.1,
-  colorFullHouse: 0.3,
+  flush: 0.174,
+  colorFullHouse: 0.729,
 } as const;
 
 /** 1 − (1 − p)^turns, by repeated multiplication — no Math.pow (BUILD-PLAN §3.2). */
@@ -71,5 +71,35 @@ export function startingTables(rules: RulesConfig): BotTables {
       if (best < threshold) return 0;
       return Math.min(1, Math.max(0, 0.5 + (par - threshold) / 20));
     },
+  };
+}
+
+/** Measured tables as plain numbers — what the simulator writes (§10.1). */
+export interface TableData {
+  /** Reserve[box][turnsLeft], turnsLeft 0…N; 0 at 0 and 1. Every box of the mode. */
+  readonly reserve: Readonly<Partial<Record<BoxId, readonly number[]>>>;
+  /** UpperTable[openUpper][upperTotal]: 64 rows, one per set of open upper boxes, each 0…threshold − 1. */
+  readonly upper: readonly (readonly number[])[];
+}
+
+/**
+ * The measured tables as `BotTables` for `rules`. Checks the data's shape once, here, where it enters:
+ * a Reserve row for every box of the mode, one entry per turns left 0…N, and 64 UpperTable rows.
+ */
+export function tablesFromData(rules: RulesConfig, data: TableData): BotTables {
+  const turns = rules.boxes.length;
+  const threshold = rules.upperBonus.threshold;
+  for (const box of rules.boxes) {
+    if (data.reserve[box]?.length !== turns + 1) {
+      throw new RangeError(`Reserve for ${box}: ${turns + 1} values expected, turns left 0…${turns}`);
+    }
+  }
+  if (data.upper.length !== 64 || data.upper.some((row) => row.length !== threshold)) {
+    throw new RangeError(`UpperTable: 64 rows of ${threshold} values expected`);
+  }
+  return {
+    reserve: (box, turnsLeft) => (data.reserve[box] as readonly number[])[turnsLeft] as number,
+    pBonus: (openUpper, upperTotal) =>
+      upperTotal >= threshold ? 1 : ((data.upper[openUpper] as readonly number[])[upperTotal] as number),
   };
 }

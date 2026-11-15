@@ -26,6 +26,12 @@ export interface DiceSpace {
   roll(k: number): Roll;
   /** The sub-multisets of a five-dice multiset — the whole first, then fewer — each once. */
   subsets(k: number): Int32Array;
+  /** For five dice: which of the 252 face multisets they show, colours aside. */
+  faces(k: number): number;
+  /** For five dice: which of the colour multisets they show, faces aside — 21 in Color, 1 in Classic. */
+  colours(k: number): number;
+  /** For five dice: all five show one face. */
+  isYacht(k: number): boolean;
 }
 
 /** Built anew on every call; `spaceFor` is the one the bot uses. */
@@ -56,6 +62,9 @@ class Space implements DiceSpace {
   readonly #index = new Map<number, number>();
   readonly #add: Int32Array;
   readonly #subsets: Int32Array[] = [];
+  readonly #faces: number[] = [];
+  readonly #colours: number[] = [];
+  readonly #yacht: boolean[] = [];
 
   constructor(symbols: number) {
     this.symbols = symbols;
@@ -65,10 +74,28 @@ class Space implements DiceSpace {
 
     this.#add = new Int32Array(this.count * symbols); // set below the five-dice ones, never read there
     const full: number[] = [];
+    const faceIds = new Map<number, number>();
+    const colourIds = new Map<number, number>();
+    const idOf = (ids: Map<number, number>, code: number) => {
+      let id = ids.get(code);
+      if (id === undefined) ids.set(code, (id = ids.size));
+      return id;
+    };
     this.#codes.forEach((code, k) => {
       if (this.size(k) === DICE) {
         full.push(k);
         this.#subsets[k] = this.#subsetsOf(code);
+        // the same counts, by face alone and by colour alone
+        let faces = 0;
+        let colours = 0;
+        this.#counts(code).forEach((c, x) => {
+          const { face, color } = this.#dieOf(x);
+          faces += c * this.#placeOf(face - 1);
+          colours += c * this.#placeOf(color);
+        });
+        this.#faces[k] = idOf(faceIds, faces);
+        this.#colours[k] = idOf(colourIds, colours);
+        this.#yacht[k] = this.#counts(faces).includes(DICE);
         return;
       }
       for (let x = 0; x < symbols; x++) this.#add[k * symbols + x] = this.#indexOf(code + this.#placeOf(x));
@@ -102,6 +129,18 @@ class Space implements DiceSpace {
 
   subsets(k: number): Int32Array {
     return this.#subsets[k] as Int32Array;
+  }
+
+  faces(k: number): number {
+    return this.#faces[k] as number;
+  }
+
+  colours(k: number): number {
+    return this.#colours[k] as number;
+  }
+
+  isYacht(k: number): boolean {
+    return this.#yacht[k] as boolean;
   }
 
   /** Every multiset of `left` more dice over faces `x`…, after the counts already in `code`. */

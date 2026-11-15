@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-11-15 · **Steps `001-skeleton` to `005-bot-color` are committed; 001–004 pushed,
-005 not. The tree is clean.**
+**Updated:** 2026-11-15 · **Steps `001-skeleton` to `006-sim` are committed and pushed; the tree is
+clean.**
 
 ## 1. What is ready
 
@@ -12,11 +12,12 @@
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/XpUC9grhHsiokXib9qWkbg:
   phone and full-screen paths from the main menu to scoring, seven portraits.
-- **Decisions D-001 to D-013** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-015** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
-  screen, in six steps, an exact `E_2` in Color, and mutation runs without the volume tests. Proposals
+  screen, in six steps, an exact `E_2` in Color, mutation runs without the volume tests, and simulator runs sized by
+  precision, under tsx. Proposals
   P-1…P-6 from the sketches await confirmation.
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
@@ -43,35 +44,29 @@
   exact search for both modes over the dice space (6 faces or 18), `E_0` factorized by faces and
   colours; every profile plays Color at its horizon. Node: a horizon-2 Color decision 16 ms,
   Classic 1.1 ms. Engine only.
+- **The simulator** ([`claude/dev/006-sim/`](claude/dev/006-sim/SUMMARY.md)) — workspace `sim`
+  under `tsx`, on every core: the measured `Reserve` / `UpperTable` for Classic and Color shipped in
+  `engine/src/bot/data/`, sized by precision (D-014); per-profile reports; §12's colour boxes.
+  The Magister: 243.6 Classic, 333 Color with the measured tables.
 
 ## 2. Last session (2026-11-15)
 
-- Step `004-bot-core` closed and committed. Mutation survivors in `bot/` 72 → 14 (5 messages, 9 equivalent;
-  `bot/` 97.7%, all files 96.9%): the roster test now holds the whole §9.1 table; Blue Flush and
-  tie cases in the naive hold got tests; a test with every value below zero; `outcomes` survivors
-  were a coverage artefact of its module cache. Three code simplifications, behaviour unchanged.
-- The four planned breaks each redden their own tests; coverage of `engine/src/` 100%.
-- Steps 001–004 pushed (`main` at `1cc1f86`).
-- Windows had reserved ports 4114–4213 on this machine, so e2e's preview on 4173 failed with
-  `EACCES`. The e2e port is now 6173 (`e2e/playwright.config.ts`, reason in its comment);
-  `npm run verify` passes in full.
-- Step `005-bot-color` designed and planned. The user chose an **exact** `E_2` in Color (D-012):
-  the expectation is built by adding one die at a time over the kept multisets (33,649 in Color),
-  ≈ 17 ms in a Node spike; Classic moves onto the same search. Timing in Node now; browser and phone
-  in `APP-MATCH`. `GAME-DESIGN.md` §8.4, §8.10, §13 q.6 and `BUILD-PLAN.md` R2 updated.
-- Step `005-bot-color` executed, closed and committed (with the e2e port and D-013): C1–C6 green; Color decision 16 ms, whole Color match
-  0.43 s; Classic 15× faster than in 004. Four breaks each redden their own tests. `npm run verify`
-  passes.
-- Mutation runs leave out the tests that play whole matches in volume (D-013, the user's
-  decision): they move to `*.matches.test.ts`, `npm run mutation` reads `vitest.mutation.config.ts`
-  — 2 min instead of 24; 96.5%, the 36 survivors explained (20 messages, 16 equivalent).
-- Earlier, 2026-11-12: steps 001–003 committed (`98a5f23`, `63a4d58`, `0610424`), none pushed;
-  004 designed (D-011, μ inside `E_2`, rough tables) and executed up to its close.
+- **004-bot-core closed** (`1cc1f86`): mutation survivors in `bot/` 72 → 14, all explained; four
+  breaks; steps 001–004 pushed. The e2e port moved to 6173 (Windows had reserved 4114–4213).
+- **005-bot-color closed** (`ebedfe6`): an exact `E_2` in Color (D-012) by adding one
+  die at a time over the kept multisets; Classic on the same search. Mutation runs leave out the
+  volume tests, `*.matches.test.ts` (D-013) — 2 min instead of 24.
+- **006-sim closed and committed**: the simulator (`sim`, under `tsx`, D-015) on every core; the
+  measured tables shipped — Classic 4 iterations of 6–8k matches (54 s), Color 5 (12 min), sized by
+  precision (D-014: the old "50,000" had no derivation); the iteration stop rule fixed twice on the
+  first runs (§10.1); `scoreNow` 5× faster; §12's colour boxes measured (Flush of a colour 17.4%,
+  Color Full House 72.9%) and the colour priors set from them; reports for both modes. The
+  Magister: 243.6 Classic, 333 Color. For calibration (009): Mrs. Pemberton below Timmy, Timmy
+  over his Classic target, Frank vs Iris in Classic 54% (target 60%).
 
 ## 3. Next
 
-- **Push** step 005 when asked.
-- **Then the bots, in order** — `DECISIONS.md` D-011: 006-sim, 007-bot-table,
+- **Then the bots, in order** — `DECISIONS.md` D-011: 007-bot-table,
   008-bot-character, 009-calibration; the screens (`APP-MATCH`) after.
 - Open questions that block nothing yet: the game's path on our website (`BUILD-PLAN.md` §7);
   P-1…P-6 (`DECISIONS.md`); which localizations and from which version.

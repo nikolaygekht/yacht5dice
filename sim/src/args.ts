@@ -1,0 +1,89 @@
+// Entity (rule): the simulator's command line, parsed once where it enters. Three commands with
+// GAME-DESIGN §10.1–10.2 and §12's defaults; flags override them. Anything else is refused with what
+// was wrong.
+//   tables <mode>   the measured tables (§10.1)
+//   report <mode>   each profile's play (§10.2): until the mean is within ±2 points — a first look
+//                   before calibration; §10.3's levels are 10 and more points apart
+//   combos          §12's chance to make a box in a turn, 200,000 turns each
+import type { RulesMode } from '@yacht/engine';
+import type { TableRunOptions } from './runTables';
+
+export interface TablesCommand {
+  readonly command: 'tables';
+  readonly mode: RulesMode;
+  /** Worker threads; null — every core but two. */
+  readonly workers: number | null;
+  readonly options: TableRunOptions;
+}
+
+export interface ReportCommand {
+  readonly command: 'report';
+  readonly mode: RulesMode;
+  readonly workers: number | null;
+  readonly runSeed: number;
+  readonly batch: number;
+  readonly cap: number;
+  /** Points. */
+  readonly halfWidth: number;
+}
+
+export interface CombosCommand {
+  readonly command: 'combos';
+  readonly seed: number;
+  readonly turns: number;
+}
+
+export type Command = TablesCommand | ReportCommand | CombosCommand;
+
+const MODES: readonly RulesMode[] = ['classic', 'color'];
+const FLAGS = ['--seed', '--batch', '--cap', '--workers', '--turns'] as const;
+type Flag = (typeof FLAGS)[number];
+const SEED = 2026;
+
+export function parseArgs(argv: readonly string[]): Command {
+  const [command, ...rest] = argv;
+  if (command === 'combos') {
+    const flags = flagsOf(rest);
+    return { command, seed: flags.get('--seed') ?? SEED, turns: flags.get('--turns') ?? 200_000 };
+  }
+  if (command !== 'tables' && command !== 'report') {
+    throw new Error(`a command is needed: tables <mode>, report <mode> or combos — not "${command ?? ''}"`);
+  }
+  const [mode, ...more] = rest;
+  if (!MODES.includes(mode as RulesMode)) throw new Error(`a mode is needed: classic or color — not "${mode ?? ''}"`);
+  const m = mode as RulesMode;
+  const flags = flagsOf(more);
+  const workers = flags.get('--workers') ?? null;
+  const runSeed = flags.get('--seed') ?? SEED;
+  if (command === 'report') {
+    return { command, mode: m, workers, runSeed, batch: flags.get('--batch') ?? 1000, cap: flags.get('--cap') ?? 20_000, halfWidth: 2 };
+  }
+  return {
+    command,
+    mode: m,
+    workers,
+    options: {
+      mode: m,
+      runSeed,
+      batch: flags.get('--batch') ?? 2000,
+      cap: flags.get('--cap') ?? 50_000,
+      targets: { reserve: 1, upper: 0.05 },
+      share: 0.2,
+      k: 20,
+      allowed: 0.05,
+      maxIterations: 5,
+    },
+  };
+}
+
+function flagsOf(rest: readonly string[]): Map<Flag, number> {
+  const flags = new Map<Flag, number>();
+  for (let i = 0; i < rest.length; i += 2) {
+    const flag = rest[i] as string;
+    if (!FLAGS.includes(flag as Flag)) throw new Error(`unknown flag ${flag}; flags: ${FLAGS.join(', ')}`);
+    const value = Number(rest[i + 1]);
+    if (!Number.isInteger(value) || value < 0) throw new Error(`${flag} takes a whole number`);
+    flags.set(flag as Flag, value);
+  }
+  return flags;
+}

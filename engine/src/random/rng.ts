@@ -81,7 +81,7 @@ export function uniformBelow(n: number, next: () => number): number {
 }
 
 /** The purposes a match draws randomness for — one place, so no two share a stream. */
-export const PURPOSE = { dice: 1, scenario: 2 } as const;
+export const PURPOSE = { dice: 1, scenario: 2, simulation: 3 } as const;
 
 /** A seed for one purpose of a match (header: keyed seeds). Arguments are integers in 0 … 2³² − 1. */
 export function deriveSeed(seed: number, purpose: number, ...keys: number[]): number {

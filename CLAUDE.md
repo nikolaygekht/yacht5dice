@@ -79,7 +79,8 @@ Canonical list — other documents point here rather than repeat it.
 
 TypeScript 6.0 (`strict`; not 7 until `typescript-eslint` and `svelte-check` support it), **Vite**,
 **Svelte 5** (plain Svelte, no SvelteKit), **vite-plugin-pwa** (manifest + Workbox service worker),
-npm workspaces (`engine`, `app`, `e2e`; `sim` when the simulator starts), Node LTS (≥ 22). Tests:
+npm workspaces (`engine`, `app`, `e2e`, `sim`), Node LTS (≥ 22), **tsx** to run `sim`'s TypeScript
+in Node and its worker threads (D-015). Tests:
 **Vitest** (with v8 coverage; projects `unit` in Node and `integration` in **jsdom**),
 **@testing-library/svelte**, **fake-indexeddb**, **Playwright** (Chromium and WebKit — D-008),
 **StrykerJS** for mutation testing. Checks: **svelte-check**, **ESLint** with **typescript-eslint**
@@ -100,7 +101,8 @@ Tests live in each workspace's `test/unit/` and `test/integration/`, mirroring `
 | `npm run test:unit`, `test:integration`, `test:e2e` | one test project each; `test:e2e` builds first |
 | `npm run coverage` | unit + integration with v8 coverage |
 | `npm run verify` | **all of the above in order — run before a step closes** |
-| `npm run mutation` | StrykerJS on the files named in `stryker.config.json`, with the engine's tests minus `*.matches.test.ts` (`vitest.mutation.config.ts`, D-013) — before a step closes; not part of `verify` |
+| `npm run mutation` | StrykerJS on the files named in `stryker.config.json`, with the engine's and the simulator's tests minus `*.matches.test.ts` (`vitest.mutation.config.ts`, D-013) — before a step closes; not part of `verify` |
+| `npm run sim -- tables <classic\|color>` | the simulator recomputes a mode's tables into `engine/src/bot/data/` (§10.1); `report <mode>` and `combos` print §10.2's reports and §12's chances |
 
 From Git Bash, pass URL paths to tools with `MSYS_NO_PATHCONV=1`, or Bash rewrites `/games/…` into a
 Windows path.

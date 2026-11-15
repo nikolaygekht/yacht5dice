@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { parseArgs } from '../../src/args';
+
+describe('the command line', () => {
+  it('tables <mode>: §10.1’s defaults', () => {
+    expect(parseArgs(['tables', 'color'])).toEqual({
+      command: 'tables',
+      mode: 'color',
+      workers: null,
+      options: {
+        mode: 'color',
+        runSeed: 2026,
+        batch: 2000,
+        cap: 50_000,
+        targets: { reserve: 1, upper: 0.05 },
+        share: 0.2,
+        k: 20,
+        allowed: 0.05,
+        maxIterations: 5,
+      },
+    });
+  });
+
+  it('flags override: --seed, --batch, --cap, --workers', () => {
+    const a = parseArgs(['tables', 'classic', '--seed', '7', '--batch', '500', '--cap', '4000', '--workers', '3']);
+    expect(a).toMatchObject({ workers: 3, options: { runSeed: 7, batch: 500, cap: 4000 } });
+  });
+
+  it('report flags: --batch, --cap, --workers', () => {
+    expect(parseArgs(['report', 'color', '--batch', '500', '--cap', '900', '--workers', '2'])).toMatchObject({ batch: 500, cap: 900, workers: 2 });
+  });
+
+  it('0 is a whole number; a negative one is not', () => {
+    expect(parseArgs(['tables', 'classic', '--seed', '0'])).toMatchObject({ options: { runSeed: 0 } });
+    expect(() => parseArgs(['tables', 'classic', '--cap', '-5'])).toThrow(/--cap/);
+  });
+
+  it('report <mode>: every profile until its mean is within ±2 points, batches of 1,000, cap 20,000', () => {
+    expect(parseArgs(['report', 'classic', '--seed', '9'])).toEqual({
+      command: 'report',
+      mode: 'classic',
+      workers: null,
+      runSeed: 9,
+      batch: 1000,
+      cap: 20_000,
+      halfWidth: 2,
+    });
+  });
+
+  it('combos: §12’s 200,000 turns a box', () => {
+    expect(parseArgs(['combos'])).toEqual({ command: 'combos', seed: 2026, turns: 200_000 });
+    expect(parseArgs(['combos', '--turns', '5000', '--seed', '4'])).toEqual({ command: 'combos', seed: 4, turns: 5000 });
+  });
+
+  it('refuses an unknown command, mode or flag, and a flag without a whole number', () => {
+    expect(() => parseArgs([])).toThrow(/command/);
+    expect(() => parseArgs(['dance'])).toThrow(/command/);
+    expect(() => parseArgs(['tables', 'poker'])).toThrow(/mode/);
+    expect(() => parseArgs(['tables', 'classic', '--speed', '3'])).toThrow(/--speed/);
+    expect(() => parseArgs(['tables', 'classic', '--cap', 'many'])).toThrow(/--cap/);
+    expect(() => parseArgs(['tables', 'classic', '--cap'])).toThrow(/--cap/);
+  });
+});

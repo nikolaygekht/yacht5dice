@@ -690,10 +690,31 @@ How they differ in play:
 ### 10.1 Tables
 
 - `Reserve[b][turnsLeft]` and `UpperTable[mask][total]` are computed **by simulating the
-  Magister** iteratively: starting values are rough estimates, 50,000 matches are run, the
-  tables are recomputed from the actual results, repeated until convergence (2–3 iterations).
+  Magister** iteratively: the first run reads the rough starting estimates, the tables are
+  recomputed from the matches played, and the next run reads them — until they stop changing.
   Separately for Classic and Color. Stored as data. The tables are computed by the Magister
   **without randomness** (`T = 0`, no mood).
+- **What is measured.** `Reserve[b][n]`: after each turn, for every box still open with `n − 1`
+  turns to go, the points that box ends the match with — a zero it was later sacrificed with
+  included; the mean over all such observations. `UpperTable[mask][total]`: after each turn, the
+  open upper boxes and the upper total; the share of those observations whose match made the bonus.
+- **Rare cells.** A cell seen few times leans on the rough estimate `p₀` (or `r₀`):
+  `(Σ observed + k × p₀) / (count + k)`, `k = 20` **[proposal]** — the estimate counts as twenty
+  observations, so a cell the matches visit often is the data's, and one they barely visit stays
+  near the estimate. `UpperTable` is then made non-decreasing in the upper total for each mask.
+- **How many matches — from the precision, not a fixed count.** Matches run in batches; the run
+  stops when every cell visited by at least one match in five has a 95% confidence half-width of
+  at most **±1 point** (`Reserve`) and **±0.05** (`UpperTable`) **[proposal]**, or at a cap of
+  50,000 matches. (The worst `Reserve` cell, Yacht — 50 or 0 — has σ ≈ 23 points, so ±1 needs
+  ≈ 2,000 observations; a share ±0.05 needs ≈ 400: about 10,000 matches for a cell one match in
+  five visits. Decisions differ by points, and the rough estimates are off by tens.) **Iterations**
+  stop when the tables agree with the previous iteration's: at most 5% of those cells moved by more
+  than **both** the two runs' combined 95% interval `√(h₁² + h₂²)` and the precision asked for
+  (±1 point, ±0.05) **[proposal]**. Both, because each alone fails: with hundreds of cells, noise
+  alone moves about 5% beyond the interval; and the Magister plays a little differently with each
+  run's tables, so a tight cell (an upper box: ±0.05 points) shows real shifts of a fifth of a point
+  that change no decision by the standard the tables are held to. At most 5 iterations. The report states the matches run and the
+  half-widths reached (`DECISIONS.md` D-014).
 - Profile strength is calibrated **with all randomness layers enabled** — exactly how the
   bots play against the player.
 - Combination probabilities (§12) are recomputed by the same simulator for a Flush of a given
@@ -713,7 +734,9 @@ frequency, share of zeros, color box usage, decision time.
 - **Classic targets (solo, mean)** **[proposal]**: Timmy 140–160, Mrs. Pemberton 185–200,
   Lenny 180–200 (σ > 45), Iris 195–210, Frank 230–245, Margo 230–245, Magister 240–250
   (theoretical solo optimum ≈ 254).
-- **Color targets** — from the Magister's first runs.
+- **Color targets** — from the Magister's first runs: with the measured tables and no randomness
+  he averages **333 ± 2** (σ ≈ 71) in Color, and 243.6 ± 1.8 in Classic (step 006). The other
+  profiles' Color targets are set from this in calibration (009).
 - **Specialization:** Frank beats Iris in Classic, Iris beats Frank in Color (≥ 60%).
 - **Distinct styles:** Mrs. Pemberton gets the upper bonus more often than anyone but the
   Magister; Lenny has the most Yachts and the most zeros.
@@ -758,14 +781,19 @@ simple greedy strategy. Monte Carlo, 200,000 turns; optimal play gives slightly 
 | Three of a Kind | ~74% | sum |
 | Small Straight  | ~59% | 30 |
 | Full House      | ~35% | 25 |
+| Color Full House | ~72.9% | 15 |
 | Flush (any color) | ~30% | 35 |
+| Flush (a given color) | ~17.4% | 35 |
 | Four of a Kind  | ~29% | sum |
 | Large Straight  | ~25% | 40 |
 | Yacht           | ~4.6% | 50 |
 | Color Yacht     | ~0.09% | +100 |
 
-A Flush of a **given** color and Color Full House were not measured — compute with the
-simulator (§10.1).
+A Flush of a **given** color and Color Full House were measured by the simulator (step 006,
+`npm run sim -- combos`): 200,000 turns each, holding the dice that already contribute (§8.5),
+±0.2% at 95%. A Flush of a given color has an exact answer to check against: each die turns that
+color within three rolls with probability 1 − (2/3)³, so (19/27)⁵ ≈ 17.3%. The same run gives
+Yacht 4.5% ± 0.1%, matching the row above.
 
 ---
 

@@ -4,7 +4,6 @@
 // empty ones — E_0 is the better of the best value box for its faces (252 face multisets) and the
 // best colour box for its colours (21). A Yacht is valued directly: the Joker narrows its legal
 // boxes (§4.4) and a Color Yacht earns its bonus (§5.1).
-import { isYacht } from '../dice/combinations';
 import type { Roll } from '../dice/Die';
 import type { CardView } from '../result/CardView';
 import { COLOR_BOXES, type BoxId } from '../rules/boxes';
@@ -26,30 +25,19 @@ export function scoreNow(
   const byFaces = new Map<number, number>();
   const byColours = new Map<number, number>();
 
+  // a roll is built only for the first multiset of each face set and colour set, and for Yachts
   const table = new Float64Array(space.count);
   for (const k of space.full) {
-    const r = space.roll(k);
-    if (isYacht(r)) {
+    if (space.isYacht(k)) {
+      const r = space.roll(k);
       table[k] = best(legalBoxes(r, card, rules), r);
       continue;
     }
-    const faces = key(r, (d) => d.face - 1);
-    const colours = key(r, (d) => d.color);
-    let v = byFaces.get(faces);
-    if (v === undefined) byFaces.set(faces, (v = best(valueBoxes, r)));
-    let c = byColours.get(colours);
-    if (c === undefined) byColours.set(colours, (c = best(colourBoxes, r)));
+    let v = byFaces.get(space.faces(k));
+    if (v === undefined) byFaces.set(space.faces(k), (v = best(valueBoxes, space.roll(k))));
+    let c = byColours.get(space.colours(k));
+    if (c === undefined) byColours.set(space.colours(k), (c = best(colourBoxes, space.roll(k))));
     table[k] = Math.max(v, c);
   }
   return table;
-}
-
-/** 6^0 … 6^5, written out: no `pow` in the engine (CLAUDE.md, determinism). */
-const PLACE = [1, 6, 36, 216, 1296, 7776] as const;
-
-/** A multiset of what `of` reads from each die (0…5), as one number: a base-6 digit per value. */
-function key(r: Roll, of: (d: Roll[number]) => number): number {
-  let code = 0;
-  for (const d of r) code += PLACE[of(d)] as number;
-  return code;
 }

@@ -244,6 +244,43 @@ is right. *Keeping them and reading timeouts as kills* — a score that cannot b
 **Consequence.** A promise that only a volume test checks shows up as a survivor; it gets a
 targeted test, which is what mutation testing is for.
 
+### D-014 · The simulator runs as many matches as the tables' precision needs
+*2026-11-15*
+
+**Context.** `GAME-DESIGN.md` §10.1 said "50,000 matches" for the tables. Asked where the figure
+came from, we found no derivation anywhere — a round number. With a horizon-2 Color match at
+≈ 0.4 s, it would have meant hours per iteration.
+
+**Decision.** The user's: the count follows from the precision the tables need. Matches run in
+batches until every often-visited cell is within its target (±1 point for `Reserve`, ±0.05 for
+`UpperTable`, at 95%), capped at 50,000; rarely visited cells lean on the rough estimate
+(`(Σ + 20 p₀) / (n + 20)`); iterations stop when at most 5% of those cells moved by more than both
+the two runs' combined interval and the target (the first Classic runs showed why both: "none beyond
+its own half-width" never holds with hundreds of cells, and the upper boxes shift by real fifths of
+a point between iterations, below what the tables are held to). The
+simulator also runs on every core, and the Color decision is made faster first. `Reserve` is the
+points an open box ends the match with, zeros included. Details in §10.1.
+
+**Rejected.** *A fixed 50,000* — unjustified, and for Color hours per iteration. *Fewer Color
+matches, fixed* — the same guess, smaller. *Marginal value for `Reserve`* (the score with the box
+open minus with it closed now) — needs counterfactual playouts from every position: tens of times
+the cost, and noisier.
+
+### D-015 · The simulator's TypeScript runs under tsx
+*2026-11-15*
+
+**Context.** `sim` is a Node command line that imports `engine`'s TypeScript as it is (no build,
+imports without extensions) and spreads matches over `worker_threads`. Node's own type stripping
+does not resolve extensionless imports.
+
+**Decision.** The user's: `tsx` as a dev dependency. `sim` runs as `tsx sim/src/cli.ts …`, and
+each worker thread is started with `--import tsx`. Checked before adopting: a worker imports the
+engine and builds the Color dice space.
+
+**Rejected.** *A rolldown bundle* (rolldown comes with Vite) — no new dependency, but a build before
+every run and a second bundle for the worker. *`tsc` to JavaScript* — `.js` extensions in every
+engine import, or a resolver setting, for a tool.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)
