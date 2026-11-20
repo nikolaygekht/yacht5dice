@@ -10,6 +10,7 @@ import {
   deriveSeed,
   freeGame,
   Match,
+  moodStream,
   PURPOSE,
   startingTables,
   tablesFromData,
@@ -48,8 +49,9 @@ export const rulesOf = (mode: RulesMode) => (mode === 'color' ? colorRules : cla
 export function playMatch(job: Job, index: number, now: () => number): MatchResult {
   const rules = rulesOf(job.mode);
   const tables = job.tables ? tablesFromData(rules, job.tables) : startingTables(rules);
-  const bot = new Bot(job.profile, rules, tables);
-  const match = new Match({ rules, mode: freeGame, lineUp: ['bot'], seed: deriveSeed(job.runSeed, PURPOSE.simulation, index) });
+  const seed = deriveSeed(job.runSeed, PURPOSE.simulation, index);
+  const bot = new Bot(job.profile, rules, tables, moodStream(seed, 0));
+  const match = new Match({ rules, mode: freeGame, lineUp: ['bot'], seed });
   const bots = new BotTurnController(match, new TurnController(match));
   const card = match.onTurn.card;
 

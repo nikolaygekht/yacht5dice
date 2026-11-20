@@ -7,6 +7,8 @@ import { magistr, margo, roster, tema } from '../../../src/bot/roster';
 import { Bot } from '../../../src/bot/Bot';
 import { viewFor } from '../../../src/bot/BotView';
 import { DIE_INDEXES } from '../../../src/dice/DiceSet';
+import { moodStream } from '../../../src/bot/streams';
+import { startingTables } from '../../../src/bot/tables';
 import { BotTurnController } from '../../../src/bot/BotTurnController';
 import { Match, type TurnPosition } from '../../../src/match/Match';
 import { battle, duplicate, freeGame } from '../../../src/match/modes';
@@ -172,5 +174,25 @@ describe('T6 — every profile plays whole matches against the Magister, both re
     expect(playBots(classicRules, 9, bots).steps).toEqual(playBots(classicRules, 9, bots).steps);
     const three = playBots(classicRules, 9, [...bots, botFor(roster[5] as Profile, classicRules)]);
     expect(three.match.seats.every((s) => s.card.isComplete)).toBe(true);
+  });
+});
+
+describe('R8 — every profile with every layer on (mood, choice, quirks): legal, and replayed from its seed', { timeout: 120_000 }, () => {
+  /** A two-bot Free game, each bot in its own mood from the match seed. */
+  const characterMatch = (rules: RulesConfig, seed: number, a: Profile, b: Profile) =>
+    playBots(rules, seed, [a, b].map((p, seat) => new Bot(p, rules, startingTables(rules), moodStream(seed, seat))));
+
+  it.each(roster.map((p) => [p.id, p] as const))('%s against the Magister, Classic and Color', (_id, profile) => {
+    for (const rules of [classicRules, colorRules]) {
+      const one = characterMatch(rules, 2026, profile, magistr);
+      expect(one.match.seats.every((s) => s.card.isComplete)).toBe(true);
+      expect(characterMatch(rules, 2026, profile, magistr).steps).toEqual(one.steps);
+    }
+  });
+
+  it('the randomness shows: two seeds, different matches; a calm copy plays otherwise than the character', () => {
+    const calm = { ...tema, base: { ...tema.base, temperature: 0, mood: { risk: 0, boxW: 0, bonusW: 0 }, quirks: [] } };
+    const lively = characterMatch(classicRules, 5, tema, magistr).steps;
+    expect(characterMatch(classicRules, 5, calm, magistr).steps).not.toEqual(lively);
   });
 });

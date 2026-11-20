@@ -7,6 +7,7 @@ import {
   deriveSeed,
   freeGame,
   Match,
+  moodStream,
   PURPOSE,
   startingTables,
   tablesFromData,
@@ -38,9 +39,10 @@ export function playDuel(job: DuelJob, index: number): DuelResult {
   const rules = rulesOf(job.mode);
   const tables = job.tables ? tablesFromData(rules, job.tables) : startingTables(rules);
   const first = (index % 2) as 0 | 1;
-  // seat 0 is whoever moves first
-  const bySeat = [job.profiles[first], job.profiles[1 - first] as Profile].map((p) => new Bot(p, rules, tables));
-  const match = new Match({ rules, mode: freeGame, lineUp: ['bot', 'bot'], seed: deriveSeed(job.runSeed, PURPOSE.simulation, index) });
+  const seed = deriveSeed(job.runSeed, PURPOSE.simulation, index);
+  // seat 0 is whoever moves first; each bot plays the match in its own mood
+  const bySeat = [job.profiles[first], job.profiles[1 - first] as Profile].map((p, seat) => new Bot(p, rules, tables, moodStream(seed, seat)));
+  const match = new Match({ rules, mode: freeGame, lineUp: ['bot', 'bot'], seed });
   const bots = new BotTurnController(match, new TurnController(match));
   while (!match.isOver) bots.step(bySeat[(match.current as TurnPosition).seat] as Bot);
   const grand = (seat: number) => (match.seats[seat] as (typeof match.seats)[number]).card.totals.grand;

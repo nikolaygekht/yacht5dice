@@ -543,7 +543,9 @@ strength with the standings on, as the bots play (`DECISIONS.md` D-017).
   `λ_eff = riskMax` — playing for a miracle.
 
 **Reproducibility.** Every random choice the bot makes (§8.8 layers, tie-breaks) draws from
-`rng = hash(matchSeed, playerId, turn, rollsUsed, purpose)`.
+`rng = hash(matchSeed, playerId, turn, rollsUsed, purpose)` — one purpose per layer (the choice,
+the quirks; the mood keyed by the seat alone). The bot is handed these streams, never the match
+seed: with the seed it could derive the dice's streams too.
 `matchSeed` is chosen at random when the match starts. Replaying a match with the same
 `matchSeed` and the same human decisions produces the same bot moves. The bot's generator is
 **separate** from the dice generator and the Duplicate scenario — the bot cannot learn
@@ -555,7 +557,10 @@ Three layers. All draw from `rng` (§8.7).
 
 **Layer 1 — choosing among near-equals (all bots).**
 Each decision has options (hold masks or legal boxes) with a score `U` (`μ + λσ` for
-holding, `V` for scoring).
+holding, `V` for scoring). With rolls left, every legal box is an option of its own — "score in
+b now", `U = V(b) + impatience` — beside the holds, so a near-equal box can be taken as well as a
+near-equal hold. At horizon 0 the choice is the **target box** (by `V`); the bot then holds the
+dice that contribute to it, as in §8.5.
 
 ```
 U_best = max U(a)
@@ -570,11 +575,18 @@ P(a)   ∝ exp((U(a) − U_best) / T)          # T = 0 → always the best
 - The bot errs in proportion to the cost of the error: small inaccuracies are frequent, gross
   ones are excluded by the cutoff.
 - In the last 3 turns `T × endgameT`: losing stupidly at the end is the most annoying.
+- `exp` is the engine's own, built from `+ − × /` only, so a choice is the same in every browser
+  engine (`Math.exp` may differ in the last bits — `BUILD-PLAN.md` §3.2, D-019). A draw is a
+  32-bit integer from the bot's stream scaled to the total weight.
 
 **Layer 2 — mood per match (all bots).**
 At the start of a match the profile parameters are shifted by a random amount within the
 `mood` amplitudes: `risk ± mood.risk`, each `boxW[b] × (1 ± mood.boxW)`,
-`bonusW ± mood.bonusW`. Within a match the mood is constant: the bot plays consistently, but
+`bonusW ± mood.bonusW`. Each shift is drawn on its own — every box's weight too — from a normal
+distribution with σ = amplitude / 2, truncated at ± the amplitude (redrawn beyond it), so most
+moods are close to the character and a few reach the edge; each parameter then stays in its range
+(`risk` in [−0.5, riskMax]). The normal draw is the sum of 12 uniform draws minus 6 — additions
+only, the same everywhere (D-019). Within a match the mood is constant: the bot plays consistently, but
 matches differ ("Lenny is feeling extra reckless today"). The amplitudes are small compared
 with the differences between characters — the accountant never turns into a gambler. Mood
 can be shown in the UI **[proposal]**.
@@ -615,6 +627,12 @@ Decision {
   mood: { risk, boxW, bonusW }    # this match's mood
 }
 ```
+
+- `targetBoxes`: for a score, the box; for a hold, the boxes that are the best to score in, by
+  `V`, in at least 20% of the positions one roll from the chosen hold (by probability), most
+  likely first **[proposal]**.
+- `bonusEffect`: the upper-bonus term of `V` (§8.3) for a score; 0 for a hold.
+- `tableEffect`: `λ_eff − λ` (λ after the mood), 0 without the standings.
 
 `quirk` and `mood` are ready-made material for the character's lines in the UI.
 

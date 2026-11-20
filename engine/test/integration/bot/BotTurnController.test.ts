@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BotTurnController, type BotStep } from '../../../src/bot/BotTurnController';
 import { viewFor } from '../../../src/bot/BotView';
+import { decisionStreams } from '../../../src/bot/streams';
 import { magistr, tema } from '../../../src/bot/roster';
 import { Match } from '../../../src/match/Match';
 import { battle, freeGame } from '../../../src/match/modes';
@@ -74,5 +75,26 @@ describe('B9 — determinism', { timeout: 60_000 }, () => {
     const bot = botFor(magistr, classicRules);
     expect(bot.decide(view)).toEqual(bot.decide(view));
     expect(botFor(magistr, classicRules).decide(view)).toEqual(bot.decide(view));
+  });
+});
+
+describe('R3 — the controller hands the bot its streams, never the seed (§8.7)', () => {
+  it('each decision gets the choice and quirk streams of its seat, round and rolls used', () => {
+    const match = new Match({ rules: classicRules, mode: freeGame, lineUp: ['bot'], seed: 31 });
+    const turns = new TurnController(match);
+    const bots = new BotTurnController(match, turns);
+    const bot = botFor(magistr, classicRules);
+    const seen: { keys: string[]; first: number; rollsUsed: number }[] = [];
+    const decide = bot.decide.bind(bot);
+    bot.decide = (view, streams) => {
+      seen.push({ keys: Object.keys(streams ?? {}).sort(), first: streams?.choice.nextUint32() ?? -1, rollsUsed: view.rollsUsed });
+      return decide(view, streams);
+    };
+    bots.step(bot); // the first roll: nothing to decide
+    bots.step(bot);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.keys).toEqual(['choice', 'quirk']);
+    // the very stream decisionStreams(seed, seat 0, round 1, rolls used 1) gives
+    expect(seen[0]?.first).toBe(decisionStreams(31, 0, 1, 1).choice.nextUint32());
   });
 });

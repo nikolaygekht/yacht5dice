@@ -33,6 +33,8 @@ export interface TurnPosition {
 
 export class Match {
   readonly rules: RulesConfig;
+  /** For the match's own controllers (the bot's streams, §8.7) — never handed to a bot. */
+  readonly seed: number;
   readonly seats: readonly Seat[];
   readonly #dice: DiceSupply;
   readonly #atRoundStart: boolean;
@@ -45,6 +47,7 @@ export class Match {
       throw new RuleViolation('lineUp', `this mode does not allow the line-up ${lineUp.join(', ')}`);
     }
     this.rules = rules;
+    this.seed = seed;
     this.seats = lineUp.map((kind) => ({ kind, card: new Scorecard(rules) }));
     this.#dice = mode.dice(seed, lineUp.length, rules.boxes.length);
     this.#atRoundStart = mode.opponentsAtRoundStart;

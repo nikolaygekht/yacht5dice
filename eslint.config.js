@@ -4,7 +4,8 @@ import tseslint from 'typescript-eslint';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 
-const enginePurity = 'engine/ is pure: no clock, no Math.random, no browser or Node API (CLAUDE.md).';
+const enginePurity =
+  'engine/ is pure: no clock, no Math.random, no Math.exp / Math.pow / ** (they differ between engines), no browser or Node API (CLAUDE.md).';
 
 export default defineConfig(
   globalIgnores(['**/dist/', '**/coverage/', '**/test-results/', '**/playwright-report/']),
@@ -33,6 +34,14 @@ export default defineConfig(
       'no-restricted-properties': [
         'error',
         { object: 'Math', property: 'random', message: enginePurity },
+        // may differ in the last bits between browser engines: random/exp.ts instead (D-019)
+        { object: 'Math', property: 'exp', message: enginePurity },
+        { object: 'Math', property: 'pow', message: enginePurity },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        { selector: "BinaryExpression[operator='**']", message: enginePurity },
+        { selector: "AssignmentExpression[operator='**=']", message: enginePurity },
       ],
       'no-restricted-imports': [
         'error',

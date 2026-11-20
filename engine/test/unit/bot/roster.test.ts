@@ -36,9 +36,25 @@ describe('the roster (§9, §9.1)', () => {
       impatience: number,
       stopValue: number | null,
       tieBreak: ProfileParams['tieBreak'],
-    ): ProfileParams => ({ horizon, reserveW, bonusW, risk, boxW, colorAwareness, impatience, stopValue, tieBreak, tableAwareness: NaN, riskMax: NaN });
+    ): ProfileParams => ({ horizon, reserveW, bonusW, risk, boxW, colorAwareness, impatience, stopValue, tieBreak, tableAwareness: NaN, riskMax: NaN, temperature: NaN, cutoffK: NaN, endgameT: NaN, mood: { risk: NaN, boxW: NaN, bonusW: NaN }, quirks: [] });
     // §9.1's standings rows: tableAwareness by character, riskMax 0.5 for all until calibration
     const standings = (r: ProfileParams, i: number): ProfileParams => ({ ...r, tableAwareness: [0, 0, 0, 0.3, 0.3, 1, 0.5][i] ?? NaN, riskMax: 0.5 });
+    // §9.1's randomness rows and §9.2's quirks; cutoffK 3 and endgameT 0.3 for all (§8.6)
+    const T = [4, 2, 3, 1.5, 1, 0.8, 0.5];
+    const MOOD = [[0.1, 0.15, 0], [0.1, 0.1, 0.2], [0.2, 0.15, 0.1], [0.1, 0.1, 0.2], [0.1, 0.1, 0.2], [0.1, 0.1, 0.2], [0.05, 0.05, 0.1]];
+    const QUIRKS: ProfileParams['quirks'][] = [
+      [{ id: 'tema.colourful', p: 0.3 }, { id: 'tema.chanceJustInCase', p: 0.4 }],
+      [{ id: 'zina.yachtFrivolous', p: 0.5 }],
+      [{ id: 'lekha.bigOrNothing', p: 0.6 }, { id: 'lekha.luckySixes', p: 0.4 }],
+      [{ id: 'iris.colourOverNumbers', p: 0.3 }],
+      [{ id: 'fedor.missedFlush', p: 0.5 }],
+      [],
+      [],
+    ];
+    const character = (r: ProfileParams, i: number): ProfileParams => {
+      const [risk = NaN, boxW = NaN, bonusW = NaN] = MOOD[i] ?? [];
+      return { ...standings(r, i), temperature: T[i] ?? NaN, cutoffK: 3, endgameT: 0.3, mood: { risk, boxW, bonusW }, quirks: QUIRKS[i] ?? [] };
+    };
     expect(roster.map((p) => resolve(p, classicRules))).toEqual([
       // Timmy: upper bottom-up, then lower in order
       row(0, 0, 0, 0, {}, 1, 10, 20, [
@@ -61,6 +77,6 @@ describe('the roster (§9, §9.1)', () => {
       row(2, 1, 1, 0, {}, 0.9, 0, null, 'lowestReserve'),
       // The Magister
       row(2, 1, 1, 0, {}, 1, 0, null, 'lowestReserve'),
-    ].map(standings));
+    ].map(character));
   });
 });

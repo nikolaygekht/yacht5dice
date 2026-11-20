@@ -24,6 +24,11 @@ const plain: ProfileParams = {
   tieBreak: [],
   tableAwareness: 0,
   riskMax: 0.5,
+  temperature: 0,
+  cutoffK: 3,
+  endgameT: 0.3,
+  mood: { risk: 0, boxW: 0, bonusW: 0 },
+  quirks: [],
 };
 const zero: BotTables = { reserve: () => 0, pBonus: () => 0 };
 
@@ -114,7 +119,7 @@ describe('B6 — impatience and tie-break', () => {
   it('holds of equal value: "score now" first, then the earlier mask', () => {
     // only Chance open, weighted 0: every hold is worth 0
     const d = bot({ horizon: 1, boxW: { chance: 0 } }).decide(view('1 2 3 4 5', 2, onlyOpen('chance')));
-    expect(d).toEqual({
+    expect(d).toMatchObject({
       action: { kind: 'score', box: 'chance' },
       value: 0,
       alternatives: [0, 1, 2].map((mask) => ({ action: { kind: 'hold', mask }, value: 0 })),
@@ -140,7 +145,7 @@ describe('B5 — horizon (§8.5)', () => {
 
   it('no rolls left: the best box, with the next three', () => {
     const d = bot({}).decide(view('3 3 3 5 5', 3));
-    expect(d).toEqual({
+    expect(d).toMatchObject({
       action: { kind: 'score', box: 'fullHouse' },
       value: 25,
       alternatives: [
@@ -164,7 +169,7 @@ describe('B5 — horizon (§8.5)', () => {
       bot({ horizon: 0, tieBreak: ['threeOfAKind'], stopValue: 20, ...params });
 
     it('holds what contributes to the best box: 4 4 4 1 2 → Three of a Kind (15), keep the fours', () => {
-      expect(rookie({}).decide(view('4 4 4 1 2', 1))).toEqual({
+      expect(rookie({}).decide(view('4 4 4 1 2', 1))).toMatchObject({
         action: { kind: 'hold', mask: 0b00111 },
         value: 15,
         alternatives: [],
@@ -289,7 +294,7 @@ describe('T4, T5 — the bot reads the standings (§8.7, D-016)', () => {
 
   it('a guaranteed win on the last turn: scored at once, no reroll', () => {
     // Chance 6 6 6 6 1 = 25: 145 > the opponent's 140. Alone, the bot would reroll the 1.
-    expect(bot({ tableAwareness: 1 }).decide(withOpponents('6 6 6 6 1', 1, lastTurn(), [finished140()], 1))).toEqual({
+    expect(bot({ tableAwareness: 1 }).decide(withOpponents('6 6 6 6 1', 1, lastTurn(), [finished140()], 1))).toMatchObject({
       action: { kind: 'score', box: 'chance' },
       value: 25,
       alternatives: [],
@@ -326,5 +331,128 @@ describe('T4, T5 — the bot reads the standings (§8.7, D-016)', () => {
     // 36 behind me, so λ −0.5 − 0.36 clamps at −0.5: μ − σ/2 < 0, the cautious bot takes the zero now
     const toPlay = card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'yacht').map((b) => [b, 7])));
     expect(cautious.decide(withOpponents('6 6 6 6 1', 2, yachtLast, [toPlay], 1)).action).toEqual({ kind: 'score', box: 'yacht' });
+  });
+});
+
+describe('R4 — layer 1 in the decision (§8.8, D-019)', () => {
+  const draws = (...us: number[]) => {
+    let i = 0;
+    const rng = { nextUint32: () => Math.floor((us[i++] ?? 0) * 0x1_0000_0000) };
+    return { choice: rng, quirk: { nextUint32: () => 0xffff_ffff } };
+  };
+
+  it('with rolls left, each legal box is an option beside the holds: a near-equal box can be taken', () => {
+    // 3 3 3 5 5, no rolls left: FH 25, 3K 19, Chance 19, Fives 10 … At T 0 the best, as before
+    const v = view('3 3 3 5 5', 3);
+    expect(bot({ temperature: 0 }).decide(v, draws(0.99)).action).toEqual({ kind: 'score', box: 'fullHouse' });
+    // T 4, cutoff 12: FH, 3K and Chance (≥ 13) are candidates, Fives (10) is not; a draw near 1 takes the last
+    expect(bot({ temperature: 4 }).decide(v, draws(0.9999)).action).toEqual({ kind: 'score', box: 'chance' });
+  });
+
+  it('the last 3 turns: T × endgameT — the same draw now takes the best', () => {
+    // FH, 3K and Chance open, 3 turns left, T 5: endgameT 0.2 → T 1, cutoff 3: FH (25) alone; endgameT 1 → cutoff 15: all three
+    const c = onlyOpen('fullHouse', 'threeOfAKind', 'chance');
+    const late = (endgameT: number) => bot({ temperature: 5, endgameT }).decide({ ...view('3 3 3 5 5', 3, c), turnsLeft: 3 }, draws(0.9999));
+    expect(late(0.2).action).toEqual({ kind: 'score', box: 'fullHouse' });
+    expect(late(1).action).not.toEqual({ kind: 'score', box: 'fullHouse' });
+  });
+
+  it('no streams: no randomness, whatever T', () => {
+    expect(bot({ temperature: 5 }).decide(view('3 3 3 5 5', 3)).action).toEqual({ kind: 'score', box: 'fullHouse' });
+  });
+
+  it('horizon 0: the target box is the choice — a near-equal target, then its dice', () => {
+    // 5 5 5 6 6: 3K 27 and Chance 27 tie, FH 25; Chance's dice are all five → it scores Chance
+    const rookie = bot({ horizon: 0, temperature: 4, tieBreak: ['threeOfAKind'] });
+    const v = view('5 5 5 6 6', 1);
+    expect(rookie.decide(v, draws(0)).action).toEqual({ kind: 'hold', mask: 0b00111 }); // 3K: keep the fives
+    expect(rookie.decide(v, draws(0.6)).action).toEqual({ kind: 'score', box: 'chance' });
+  });
+
+  it('the close-out is never random', () => {
+    const lastTurn = card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'chance').map((b) => [b, 10])));
+    const done = card(classicRules, Object.fromEntries(classicRules.boxes.map((b) => [b, b === 'chance' ? 20 : 10])));
+    const v: BotView = { ...view('6 6 6 6 1', 1, lastTurn), turnsLeft: 1, opponents: [done] };
+    expect(bot({ tableAwareness: 1, temperature: 5 }).decide(v, draws(0.9999)).action).toEqual({ kind: 'score', box: 'chance' });
+  });
+});
+
+describe('R5 — layer 3 in the decision: a quirk fires with its p (§8.8)', () => {
+  const streams = (quirkDraw: number) => ({
+    choice: { nextUint32: () => 0 },
+    quirk: { nextUint32: () => Math.floor(quirkDraw * 0x1_0000_0000) },
+  });
+  // Lenny's "sixes are lucky" alone, p 0.4: after roll 1 with two sixes
+  const lucky = (p: number) => bot({ quirks: [{ id: 'lekha.luckySixes', p }] });
+
+  it('a draw below p: the quirk’s action; at or above: the bot’s own decision', () => {
+    const v = view('6 2 6 4 1', 1);
+    expect(lucky(0.4).decide(v, streams(0.39)).action).toEqual({ kind: 'hold', mask: 0b00101 });
+    const own = lucky(0).decide(v, streams(0)).action;
+    expect(lucky(0.4).decide(v, streams(0.41)).action).toEqual(own);
+    expect(own).not.toEqual({ kind: 'hold', mask: 0b00101 });
+  });
+
+  it('a quirk that changes a parameter re-decides with it: Frank misses the flush', () => {
+    // Color, horizon 0 is not needed: Blue Flush and Chance open, 1b 2b 3b 4b 6g, last roll
+    const c = card(colorRules, Object.fromEntries(colorRules.boxes.filter((b) => b !== 'blueFlush' && b !== 'chance').map((b) => [b, 0])));
+    const v: BotView = { rules: colorRules, dice: roll('1b 2b 3b 4b 6g'), rollsUsed: 2, card: c, turnsLeft: 2, opponents: [] };
+    const frank = (p: number) => new Bot({ id: 'f', homeMode: null, base: { ...plain, horizon: 1, quirks: [{ id: 'fedor.missedFlush', p }] } }, colorRules, zero);
+    // aware: hold the four blues for the flush; blind to colour: keep going for Chance
+    expect(frank(0).decide(v, streams(0)).action).toEqual({ kind: 'hold', mask: 0b01111 });
+    expect(frank(0.5).decide(v, streams(0.1)).action).not.toEqual({ kind: 'hold', mask: 0b01111 });
+  });
+
+  it('never at a close-out', () => {
+    const lastTurn = card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'chance').map((b) => [b, 10])));
+    const done = card(classicRules, Object.fromEntries(classicRules.boxes.map((b) => [b, b === 'chance' ? 20 : 10])));
+    const v: BotView = { ...view('6 6 6 6 1', 1, lastTurn), turnsLeft: 1, opponents: [done] };
+    const b = bot({ tableAwareness: 1, quirks: [{ id: 'lekha.luckySixes', p: 1 }] });
+    expect(b.decide(v, streams(0)).action).toEqual({ kind: 'score', box: 'chance' });
+  });
+});
+
+describe('R6 — every decision says why (§8.9)', () => {
+  const draws = (choice: number, quirk = 0.9999) => ({
+    choice: { nextUint32: () => Math.floor(choice * 0x1_0000_0000) },
+    quirk: { nextUint32: () => Math.floor(quirk * 0x1_0000_0000) },
+  });
+
+  it('a score: its box the target; regret, the best U minus the chosen one’s', () => {
+    // T 4: FH 25 best, a draw near 1 takes Chance 19 — regret 6
+    const d = bot({ temperature: 4 }).decide(view('3 3 3 5 5', 3), draws(0.9999));
+    expect(d.action).toEqual({ kind: 'score', box: 'chance' });
+    expect(d.reason).toEqual({ targetBoxes: ['chance'], bonusEffect: 0, tableEffect: 0 });
+    expect(d.randomness).toEqual({ regret: 6 });
+  });
+
+  it('an upper box: its bonus effect (§8.3’s term)', () => {
+    // Sixes 18 lifts the bonus chance from 0.5 to 1 with bonusW 1: + 35 × 0.5
+    const tables: BotTables = { reserve: () => 0, pBonus: (_open, total) => (total >= 18 ? 1 : 0.5) };
+    const d = bot({ bonusW: 1 }, tables).decide(view('6 6 6 1 2', 3, onlyOpen('sixes', 'chance')));
+    expect(d.action).toEqual({ kind: 'score', box: 'sixes' });
+    expect(d.reason.bonusEffect).toBe(17.5);
+  });
+
+  it('a hold: the boxes it aims at', () => {
+    // Yacht and Chance open, 6 6 6 6 5, one roll left — holding the sixes aims at Chance (5/6) only
+    const d = bot({}).decide(view('6 6 6 6 5', 2, onlyOpen('yacht', 'chance')));
+    expect(d.action).toEqual({ kind: 'hold', mask: 0b01111 });
+    expect(d.reason.targetBoxes).toEqual(['chance']);
+  });
+
+  it('the standings’ λ adjustment', () => {
+    const mine = onlyOpen('yacht', 'chance');
+    const rival = card(classicRules, { ...Object.fromEntries(classicRules.boxes.filter((b) => b !== 'yacht' && b !== 'chance').map((b) => [b, 0])), chance: 20 });
+    const d = bot({ tableAwareness: 1 }).decide({ ...view('6 6 6 6 5', 2, mine), opponents: [rival] });
+    expect(d.reason.tableEffect).toBeCloseTo(0.2, 12);
+  });
+
+  it('a quirk that fired, by id; the match’s mood', () => {
+    const lucky = bot({ quirks: [{ id: 'lekha.luckySixes', p: 0.4 }] });
+    const d = lucky.decide(view('6 2 6 4 1', 1), draws(0, 0.1));
+    expect(d.randomness.quirk).toBe('lekha.luckySixes');
+    expect(d.mood).toEqual(lucky.mood);
+    expect(lucky.decide(view('6 2 6 4 1', 1), draws(0, 0.9)).randomness.quirk).toBeUndefined();
   });
 });

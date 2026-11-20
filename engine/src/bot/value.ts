@@ -28,20 +28,25 @@ export function openUpper(card: CardView): number {
 
 const isColorBox = (box: BoxId): boolean => (COLOR_BOXES as readonly BoxId[]).includes(box);
 
+/** V's upper-bonus term (§8.3): bonusW × the bonus × the change in its chance; 0 for a lower box. */
+export function bonusEffectOf(box: BoxId, roll: Roll, ctx: ValueContext): number {
+  if (!isUpperBox(box)) return 0;
+  const { card, params, tables } = ctx;
+  const score = scoreFor(box, roll, card, card.rules);
+  const open = openUpper(card);
+  const upper = card.totals.upper;
+  const before = tables.pBonus(open, upper);
+  const after = tables.pBonus(open & ~(1 << UPPER_BOXES.indexOf(box)), upper + score);
+  return params.bonusW * card.rules.upperBonus.points * (after - before);
+}
+
 export function boxValue(box: BoxId, roll: Roll, ctx: ValueContext): number {
   const { card, params, tables } = ctx;
   const rules = card.rules;
   const colour = isColorBox(box) ? params.colorAwareness : 1;
   const score = scoreFor(box, roll, card, rules);
 
-  let bonusEffect = 0;
-  if (isUpperBox(box)) {
-    const open = openUpper(card);
-    const upper = card.totals.upper;
-    const before = tables.pBonus(open, upper);
-    const after = tables.pBonus(open & ~(1 << UPPER_BOXES.indexOf(box)), upper + score);
-    bonusEffect = params.bonusW * rules.upperBonus.points * (after - before);
-  }
+  const bonusEffect = bonusEffectOf(box, roll, ctx);
 
   const bonuses = bonusesFor(box, roll, card, rules);
   const extra = bonuses.yacht * rules.yachtBonus + bonuses.colorYacht * (rules.colorYachtBonus ?? 0);

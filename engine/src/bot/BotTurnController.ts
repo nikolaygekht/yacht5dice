@@ -4,13 +4,14 @@
 import { DIE_INDEXES, type DiceSet } from '../dice/DiceSet';
 import type { Roll } from '../dice/Die';
 import type { RollController } from '../dice/RollController';
-import type { Match } from '../match/Match';
+import type { Match, TurnPosition } from '../match/Match';
 import type { TurnController } from '../match/TurnController';
 import type { BoxId } from '../rules/boxes';
 import { RuleViolation } from '../rules/RuleViolation';
 import type { Bot } from './Bot';
 import { viewFor } from './BotView';
 import type { Decision } from './Decision';
+import { decisionStreams } from './streams';
 
 export type BotStep =
   | { readonly kind: 'rolled'; readonly dice: Roll; /** None for the first roll: nothing to decide. */ readonly decision: Decision | null }
@@ -31,7 +32,9 @@ export class BotTurnController {
     const rolls = this.#turns.turn ?? this.#turns.begin();
     if (!rolls.dice) return { kind: 'rolled', dice: roll(rolls), decision: null };
 
-    const decision = bot.decide(viewFor(match, rolls));
+    // the bot's own streams for this decision (§8.7) — from the seed, which the bot never sees
+    const { round, seat } = match.current as TurnPosition;
+    const decision = bot.decide(viewFor(match, rolls), decisionStreams(match.seed, seat, round, rolls.rollsUsed));
     const { action } = decision;
     if (action.kind === 'score') {
       this.#turns.finish(action.box);

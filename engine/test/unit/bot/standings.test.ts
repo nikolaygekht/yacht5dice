@@ -81,6 +81,11 @@ const params = (p: Partial<ProfileParams>): ProfileParams => ({
   tieBreak: 'lowestReserve',
   tableAwareness: 1,
   riskMax: 0.5,
+  temperature: 0,
+  cutoffK: 3,
+  endgameT: 0.3,
+  mood: { risk: 0, boxW: 0, bonusW: 0 },
+  quirks: [],
   ...p,
 });
 

@@ -3,7 +3,7 @@
 // matches until every often-visited cell is within its target, or the cap; between iterations,
 // until they agree within the noise (`settled`), or the most iterations. The rough estimate
 // stays the prior of the blend throughout.
-import { classicRules, colorRules, magistr, startingTables, type RulesMode, type TableData } from '@yacht/engine';
+import { classicRules, colorRules, magistr, startingTables, type Profile, type RulesMode, type TableData } from '@yacht/engine';
 import { estimate, settled, type RunTables } from './estimate';
 import type { MatchRunner } from './runner';
 import { Tally, type Targets } from './tally';
@@ -45,6 +45,12 @@ export interface TableRun {
 /** Called after each batch: the iteration (from 1), its matches so far, its cells still over target. */
 export type Progress = (iteration: number, matches: number, unmet: number) => void;
 
+/** The Magister without randomness (§10.1): the tables are his best play, not his character's. */
+const calmMagister: Profile = {
+  ...magistr,
+  base: { ...magistr.base, temperature: 0, mood: { risk: 0, boxW: 0, bonusW: 0 }, quirks: [] },
+};
+
 export async function runTables(runner: MatchRunner, o: TableRunOptions, progress?: Progress): Promise<TableRun> {
   const rules = o.mode === 'color' ? colorRules : classicRules;
   const prior = startingTables(rules);
@@ -57,7 +63,7 @@ export async function runTables(runner: MatchRunner, o: TableRunOptions, progres
     let unmet: string[];
     do {
       const from = tally.matches;
-      const job = { mode: o.mode, profile: magistr, tables, runSeed: o.runSeed };
+      const job = { mode: o.mode, profile: calmMagister, tables, runSeed: o.runSeed };
       for (const r of await runner.run(job, from, Math.min(from + o.batch, o.cap))) {
         tally.add(r.observations);
         grand += r.grand;

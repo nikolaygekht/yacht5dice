@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-11-20 · **Steps `001-skeleton` to `007-bot-table` are committed and pushed; the
-tree is clean.**
+**Updated:** 2026-11-20 · **Steps `001-skeleton` to `008-bot-character` are committed and pushed.
+The tree is clean.**
 
 ## 1. What is ready
 
@@ -12,17 +12,18 @@ tree is clean.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/XpUC9grhHsiokXib9qWkbg:
   phone and full-screen paths from the main menu to scoring, seven portraits.
-- **Decisions D-001 to D-018** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-019** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
   screen, in six steps, an exact `E_2` in Color, mutation runs without the volume tests, and simulator runs sized by
   precision, under tsx, how the bot reads the standings, that it reads them for a livelier
-  game, not a stronger bot, and mutation testing periodically. Proposals
+  game, not a stronger bot, mutation testing periodically, and how the bots' randomness is built. Proposals
   P-1…P-6 from the sketches await confirmation.
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
-  capability inventory (`RULES` and `MATCH` done; `APP-SHELL` and `BOT-CORE` in progress), risks.
+  capability inventory (`RULES`, `MATCH`, `BOT-CORE` done; `BOT-CHARACTER` done in the engine;
+  `SIM` and `APP-SHELL` in progress), risks.
 - **The process** — [`claude/DEV_APPROACH.md`](claude/DEV_APPROACH.md) and
   [`claude/dev/`](claude/dev/) with the step template, adopted from Codebase.Net (D-007).
 - **The skeleton** ([`claude/dev/001-skeleton/`](claude/dev/001-skeleton/SUMMARY.md)) — workspaces
@@ -53,23 +54,31 @@ tree is clean.**
   sees its opponents (Duplicate: as at the round's start), projects every player, gambles behind
   and tightens up ahead within its `riskMax`, closes out on its last turn; real duels in the
   simulator. `BOT-CORE` is done.
+- **The bots' character** ([`claude/dev/008-bot-character/`](claude/dev/008-bot-character/SUMMARY.md))
+  — §8.8's randomness: a choice among near-equals within `cutoffK × T` (cooler in the endgame), a
+  mood per match (a truncated normal), the seven quirks; every decision explains itself (§8.9). The
+  engine's own `exp`; the same seed gives the same decisions in Node, Chromium and WebKit. Not yet
+  calibrated (009).
 
-## 2. Last session (2026-11-19 – 20)
+## 2. Last session (2026-11-20)
 
-- **Step `007-bot-table` closed, committed and pushed.** The user's decisions: D-016 (`riskMax` per
-  character; opponents as they stand, in Duplicate as at the round's start; the maximum possible
-  without Yacht bonuses; real duels), D-017 (the standings are for a livelier game, not a stronger
-  bot — the dynamic risk stays, the Magister reads the standings at 0.5, Margo at 1), D-018
-  (mutation testing periodically, in one pass).
-- Measured: reading the standings at 1 costs the Magister ~9 points and 1.3 points of win share; at
-  0.5, ~5 points and 49.3% / 49.9% — accepted. Duels in both modes in the step's `STATE.md`.
-- The Duplicate fairness test restated (the person's *current* turn changes nothing) and
-  strengthened (its person now plays well, so a leak shows — the break proved it). Four breaks;
-  `npm run verify` passes (unit 311, integration 97, e2e 12).
-- Earlier, 2026-11-15: steps 004–006 closed, committed and pushed (`1cc1f86`, `ebedfe6`, `215f814`).
+- **Step `008-bot-character` closed, committed and pushed.** The user's decisions: D-019 (the
+  engine's own `exp`; the mood a normal with σ = amplitude / 2, truncated at the amplitude; at
+  horizon 0 the random choice is the target box; the whole of §8.8–8.9 in one step).
+- Measured with every layer on (the step's `STATE.md`): Classic means 157–239, Color 187–327; the
+  randomness costs the Magister ≈ 4 points (§10.3 proposes ≤ 3); Mrs. Pemberton level with Timmy in
+  Classic and below him in Color; the standings no longer cost the Magister win share (50.1%).
+- Four breaks; `npm run verify` passes (unit 361, integration 106, e2e 14). Mutation testing not run
+  (D-018) — due at 009's close.
+- Earlier the same day: step 007 committed and pushed (`9a68b89`); 004–006 on 2026-11-15
+  (`1cc1f86`, `ebedfe6`, `215f814`).
 
 ## 3. Next
 
-- **Then the bots, in order** — `DECISIONS.md` D-011: 008-bot-character, 009-calibration; the screens (`APP-MATCH`) after.
-- Open questions that block nothing yet: the game's path on our website (`BUILD-PLAN.md` §7);
+- **Step 009-calibration** — the last of the bots' steps (`DECISIONS.md` D-011): tune T, the moods,
+  the quirks' p, `riskMax` and the profiles to §10.3 with `sim report` / `sim effect`; a mutation
+  run at its close. The screens (`APP-MATCH`) after.
+- Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
+  playing once there are screens, and perhaps a notion of difficulty levels (the user, 2026-11-20:
+  the roster as is for now); the game's path on our website (`BUILD-PLAN.md` §7);
   P-1…P-6 (`DECISIONS.md`); which localizations and from which version.

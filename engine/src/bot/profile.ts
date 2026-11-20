@@ -5,6 +5,28 @@ import { COLOR_BOXES, type BoxId } from '../rules/boxes';
 import type { RulesConfig } from '../rules/config';
 
 export type Horizon = 0 | 1 | 2;
+
+/** §9.2's in-character mistakes; each one's trigger and effect live in quirks.ts. */
+export const QUIRK_IDS = [
+  'tema.colourful',
+  'tema.chanceJustInCase',
+  'zina.yachtFrivolous',
+  'lekha.bigOrNothing',
+  'lekha.luckySixes',
+  'iris.colourOverNumbers',
+  'fedor.missedFlush',
+] as const;
+export type QuirkId = (typeof QUIRK_IDS)[number];
+
+/** A match's mood amplitudes (§8.8 layer 2). */
+export interface MoodAmplitudes {
+  /** 0…0.2: λ shifts by up to this much. */
+  readonly risk: number;
+  /** 0…0.15: each box weight × (1 ± this) at most. */
+  readonly boxW: number;
+  /** 0…0.3: bonusW shifts by up to this much. */
+  readonly bonusW: number;
+}
 export type RulesMode = 'classic' | 'color';
 
 export interface ProfileParams {
@@ -30,6 +52,15 @@ export interface ProfileParams {
   readonly tableAwareness: number;
   /** risk…0.5: the most risk the standings can push it to (§8.7). */
   readonly riskMax: number;
+  /** 0…5 points: T, how blurred the choice among near-equals is (§8.8 layer 1). */
+  readonly temperature: number;
+  /** > 0, at most 10: options worse than the best by more than cutoffK × T are never chosen. */
+  readonly cutoffK: number;
+  /** 0…1: T is multiplied by this in the last 3 turns. */
+  readonly endgameT: number;
+  readonly mood: MoodAmplitudes;
+  /** §9.2's mistakes this character makes, each with its probability p (0…1) when it triggers. */
+  readonly quirks: readonly { readonly id: QuirkId; readonly p: number }[];
 }
 
 export interface Profile {
@@ -64,6 +95,18 @@ export function checkParams(params: ProfileParams): void {
   inRange(params.impatience, 0, 15, 'impatience');
   inRange(params.tableAwareness, 0, 1, 'tableAwareness');
   inRange(params.riskMax, params.risk, 0.5, 'riskMax');
+  inRange(params.temperature, 0, 5, 'temperature');
+  if (!(params.cutoffK > 0 && params.cutoffK <= 10)) throw new RangeError(`cutoffK is in (0, 10], not ${params.cutoffK}`);
+  inRange(params.endgameT, 0, 1, 'endgameT');
+  inRange(params.mood.risk, 0, 0.2, 'mood.risk');
+  inRange(params.mood.boxW, 0, 0.15, 'mood.boxW');
+  inRange(params.mood.bonusW, 0, 0.3, 'mood.bonusW');
+  const ids = params.quirks.map((q) => q.id);
+  for (const q of params.quirks) {
+    if (!QUIRK_IDS.includes(q.id)) throw new RangeError(`no quirk "${q.id}"`);
+    inRange(q.p, 0, 1, `quirk ${q.id}`);
+  }
+  if (new Set(ids).size !== ids.length) throw new RangeError(`a quirk named twice: ${ids.join(', ')}`);
   for (const [box, w] of Object.entries(params.boxW)) inRange(w, 0, Number.MAX_VALUE, `boxW.${box}`);
   if (params.stopValue !== null) inRange(params.stopValue, 0, Number.MAX_VALUE, 'stopValue');
   const order = params.tieBreak;

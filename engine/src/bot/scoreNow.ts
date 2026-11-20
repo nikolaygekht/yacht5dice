@@ -11,33 +11,49 @@ import type { RulesConfig } from '../rules/config';
 import { legalBoxes } from '../scoring/scoring';
 import type { DiceSpace } from './diceSpace';
 
-/** E_0 by multiset index, set at the five-dice ones; `value` is V(box, roll) for this decision. */
+/** E_0 by multiset index, and the box that gives it — set at the five-dice ones. */
+export interface ScoreNow {
+  readonly e0: Float64Array;
+  /** The best box to score each five dice in (for §8.9's targetBoxes); the first on a tie. */
+  readonly best: readonly (BoxId | undefined)[];
+}
+
+/** `value` is V(box, roll) for this decision. */
 export function scoreNow(
   space: DiceSpace,
   card: CardView,
   rules: RulesConfig,
   value: (box: BoxId, roll: Roll) => number,
-): Float64Array {
+): ScoreNow {
   const empty = rules.boxes.filter((box) => card.score(box) === null);
   const colourBoxes = empty.filter((box) => (COLOR_BOXES as readonly BoxId[]).includes(box));
   const valueBoxes = empty.filter((box) => !colourBoxes.includes(box));
-  const best = (boxes: readonly BoxId[], r: Roll) => Math.max(...boxes.map((box) => value(box, r)));
-  const byFaces = new Map<number, number>();
-  const byColours = new Map<number, number>();
+  const NONE = { value: Number.NEGATIVE_INFINITY, box: undefined as BoxId | undefined };
+  const bestOf = (boxes: readonly BoxId[], r: Roll) =>
+    boxes.reduce((b, box) => {
+      const v = value(box, r);
+      return v > b.value ? { value: v, box } : b;
+    }, NONE);
+  const byFaces = new Map<number, typeof NONE>();
+  const byColours = new Map<number, typeof NONE>();
 
   // a roll is built only for the first multiset of each face set and colour set, and for Yachts
-  const table = new Float64Array(space.count);
+  const e0 = new Float64Array(space.count);
+  const best: (BoxId | undefined)[] = [];
   for (const k of space.full) {
+    let b: typeof NONE;
     if (space.isYacht(k)) {
       const r = space.roll(k);
-      table[k] = best(legalBoxes(r, card, rules), r);
-      continue;
+      b = bestOf(legalBoxes(r, card, rules), r);
+    } else {
+      let v = byFaces.get(space.faces(k));
+      if (v === undefined) byFaces.set(space.faces(k), (v = bestOf(valueBoxes, space.roll(k))));
+      let c = byColours.get(space.colours(k));
+      if (c === undefined) byColours.set(space.colours(k), (c = bestOf(colourBoxes, space.roll(k))));
+      b = c.value > v.value ? c : v;
     }
-    let v = byFaces.get(space.faces(k));
-    if (v === undefined) byFaces.set(space.faces(k), (v = best(valueBoxes, space.roll(k))));
-    let c = byColours.get(space.colours(k));
-    if (c === undefined) byColours.set(space.colours(k), (c = best(colourBoxes, space.roll(k))));
-    table[k] = Math.max(v, c);
+    e0[k] = b.value;
+    best[k] = b.box;
   }
-  return table;
+  return { e0, best };
 }

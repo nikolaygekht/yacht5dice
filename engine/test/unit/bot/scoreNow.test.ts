@@ -5,6 +5,7 @@ import { scoreNow } from '../../../src/bot/scoreNow';
 import { startingTables } from '../../../src/bot/tables';
 import { boxValue, type ValueContext } from '../../../src/bot/value';
 import type { CardView } from '../../../src/result/CardView';
+import type { BoxId } from '../../../src/rules/boxes';
 import { classicRules, colorRules, type RulesConfig } from '../../../src/rules/config';
 import { legalBoxes } from '../../../src/scoring/scoring';
 import { card } from '../../support/card';
@@ -21,16 +22,23 @@ const params: ProfileParams = {
   tieBreak: 'lowestReserve',
   tableAwareness: 0,
   riskMax: 0.5,
+  temperature: 0,
+  cutoffK: 3,
+  endgameT: 0.3,
+  mood: { risk: 0, boxW: 0, bonusW: 0 },
+  quirks: [],
 };
 
 /** Every five-dice multiset where the table and the direct best V over the legal boxes differ. */
 function mismatches(space: DiceSpace, rules: RulesConfig, c: CardView, p: Partial<ProfileParams> = {}): string[] {
   const ctx: ValueContext = { card: c, turnsLeft: 6, params: { ...params, ...p }, tables: startingTables(rules) };
-  const table = scoreNow(space, c, rules, (box, r) => boxValue(box, r, ctx));
+  const { e0: table, best } = scoreNow(space, c, rules, (box, r) => boxValue(box, r, ctx));
   const wrong: string[] = [];
   for (const k of space.full) {
     const r = space.roll(k);
     const direct = Math.max(...legalBoxes(r, c, rules).map((box) => boxValue(box, r, ctx)));
+    // the best box gives the best value (on a tie, any of them)
+    if (best[k] === undefined || boxValue(best[k] as BoxId, r, ctx) !== direct) wrong.push(`best box of ${k}: ${best[k]}`);
     if (table[k] !== direct) wrong.push(`${r.map((d) => `${d.face}${'rgb'[d.color]}`).join(' ')}: ${table[k]} ≠ ${direct}`);
   }
   return wrong;

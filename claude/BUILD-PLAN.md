@@ -123,7 +123,7 @@ what each step needs. **A capability is done when its gate passes**; when a step
 | `SIM` | Simulator, `UpperTable` / `Reserve` tables, calibration of the seven profiles | §10 | **P1** | in progress — simulator, measured tables (Classic, Color), reports and §12 done (step 006); calibration 009 | R3 |
 | `APP-SHELL` | Svelte app, PWA manifest and service worker, install, offline | — | **P1** | in progress — build, local run and test projects (001); PWA next | — |
 | `APP-MATCH` | Screens: menu, new game, opponent, match, scorecard — both layouts | `UI.md` | **P1** | not started | — |
-| `BOT-CHARACTER` | Randomness layers, mood, quirks, explainability | §8.8–8.9, §9.2 | **P2** | not started | R1 |
+| `BOT-CHARACTER` | Randomness layers, mood, quirks, explainability | §8.8–8.9, §9.2 | **P2** | done in the engine (008) — layers 1–3, mood, quirks, explanations, the same decisions in every browser engine; calibration 009, display `APP-MATCH` | R1 |
 | `SAVE` | Saving mid-match, high scores, update flow | — | **P2** | not started | R4 |
 | `POLISH` | Roll animation, sound, situational bot lines, Russian localization | — | **P3** | not started | — |
 

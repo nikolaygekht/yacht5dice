@@ -339,6 +339,25 @@ what the last one said.
 
 ---
 
+### D-019 · The bots' randomness: our own exp, a truncated-normal mood, one step
+*2026-11-20*
+
+**Context.** Step 008 builds §8.8's three randomness layers and §8.9's explanations. Layer 1
+weights options by `exp`; `Math.exp` may differ in the last bits between browser engines, which
+would let one match play differently in Chrome and Safari (Duplicate's fairness, replays). §8.8 did
+not say how the mood is distributed, nor where a horizon-0 bot's randomness lies.
+
+**Decision.** The user's: the engine's own `exp` (range reduction and a polynomial — `+ − × /`
+only); the mood normal with σ = amplitude / 2, truncated at the amplitude, drawn as the sum of 12
+uniforms (additions only); at horizon 0, layer 1 chooses the target box; the whole of §8.8–8.9 in
+one step (008). The bot gets its random streams from its controller, never the match seed.
+
+**Rejected.** *Rounding the weights before the draw* — a value near a rounding edge can still split.
+*A uniform mood* — as likely at the edge as at the character. *Splitting 008* (randomness, then
+quirks) — the user preferred one step.
+
+---
+
 ## Proposed (from the sketches, awaiting confirmation)
 
 | # | Proposal |

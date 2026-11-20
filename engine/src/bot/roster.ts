@@ -16,6 +16,11 @@ const plain: ProfileParams = {
   tieBreak: 'lowestReserve',
   tableAwareness: 1,
   riskMax: 0.5,
+  temperature: 0.5,
+  cutoffK: 3,
+  endgameT: 0.3,
+  mood: { risk: 0.1, boxW: 0.1, bonusW: 0.2 },
+  quirks: [],
 };
 
 const colourBoxes = (w: number) => ({ redFlush: w, greenFlush: w, blueFlush: w, colorFullHouse: w });
@@ -32,6 +37,12 @@ export const tema: Profile = {
     impatience: 10,
     stopValue: 20,
     tableAwareness: 0,
+    temperature: 4,
+    mood: { risk: 0.1, boxW: 0.15, bonusW: 0 },
+    quirks: [
+      { id: 'tema.colourful', p: 0.3 },
+      { id: 'tema.chanceJustInCase', p: 0.4 },
+    ],
     tieBreak: [
       'sixes', 'fives', 'fours', 'threes', 'twos', 'aces',
       'threeOfAKind', 'fourOfAKind', 'fullHouse', 'smallStraight', 'largeStraight', 'yacht', 'chance',
@@ -53,6 +64,8 @@ export const zina: Profile = {
     colorAwareness: 0.3,
     impatience: 3,
     tableAwareness: 0,
+    temperature: 2,
+    quirks: [{ id: 'zina.yachtFrivolous', p: 0.5 }],
     tieBreak: ['chance', 'yacht', 'fourOfAKind'],
   },
 };
@@ -69,6 +82,12 @@ export const lekha: Profile = {
     risk: 0.5,
     boxW: { yacht: 1.6, largeStraight: 1.3, aces: 0.6, twos: 0.6, chance: 0.7, ...colourBoxes(1.3) },
     tableAwareness: 0,
+    temperature: 3,
+    mood: { risk: 0.2, boxW: 0.15, bonusW: 0.1 },
+    quirks: [
+      { id: 'lekha.bigOrNothing', p: 0.6 },
+      { id: 'lekha.luckySixes', p: 0.4 },
+    ],
     tieBreak: ['aces', 'twos', 'threes', 'chance'],
   },
   color: { horizon: 2 },
@@ -78,7 +97,17 @@ export const lekha: Profile = {
 export const iris: Profile = {
   id: 'iris',
   homeMode: 'color',
-  base: { ...plain, horizon: 1, reserveW: 0.9, bonusW: 0.9, risk: 0.1, boxW: colourBoxes(1.3), tableAwareness: 0.3 },
+  base: {
+    ...plain,
+    horizon: 1,
+    reserveW: 0.9,
+    bonusW: 0.9,
+    risk: 0.1,
+    boxW: colourBoxes(1.3),
+    tableAwareness: 0.3,
+    temperature: 1.5,
+    quirks: [{ id: 'iris.colourOverNumbers', p: 0.3 }],
+  },
   color: { horizon: 2 },
 };
 
@@ -86,7 +115,16 @@ export const iris: Profile = {
 export const fedor: Profile = {
   id: 'fedor',
   homeMode: 'classic',
-  base: { ...plain, horizon: 2, bonusW: 1.1, risk: -0.1, colorAwareness: 0.2, tableAwareness: 0.3 },
+  base: {
+    ...plain,
+    horizon: 2,
+    bonusW: 1.1,
+    risk: -0.1,
+    colorAwareness: 0.2,
+    tableAwareness: 0.3,
+    temperature: 1,
+    quirks: [{ id: 'fedor.missedFlush', p: 0.5 }],
+  },
   color: { horizon: 1 },
 };
 
@@ -94,7 +132,7 @@ export const fedor: Profile = {
 export const margo: Profile = {
   id: 'margo',
   homeMode: 'classic',
-  base: { ...plain, colorAwareness: 0.9 },
+  base: { ...plain, colorAwareness: 0.9, temperature: 0.8 },
 };
 
 /** The Magister — the model at its maximum: the benchmark for calibrating everyone else. */
@@ -102,7 +140,7 @@ export const magistr: Profile = {
   id: 'magistr',
   homeMode: null,
   // reads the standings, but less than Margo: livelier, at a measured cost in strength (D-017)
-  base: { ...plain, tableAwareness: 0.5 },
+  base: { ...plain, tableAwareness: 0.5, mood: { risk: 0.05, boxW: 0.05, bonusW: 0.1 } },
 };
 
 /** In order of level, weakest first (§9). */

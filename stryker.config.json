@@ -8,6 +8,8 @@
     "engine/src/scoring/scoring.ts",
     "engine/src/result/Scorecard.ts",
     "engine/src/random/rng.ts",
+    "engine/src/random/draw.ts",
+    "engine/src/random/exp.ts",
     "engine/src/match/*.ts",
     "engine/src/bot/*.ts",
     "sim/src/*.ts",
