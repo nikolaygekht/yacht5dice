@@ -1,9 +1,13 @@
-// Boundary: one worker thread of the pool — plays the matches it is asked for and posts their results.
+// Boundary: one worker thread of the pool — plays the matches or duels it is asked for and posts the results.
 import { parentPort } from 'node:worker_threads';
-import { playMatch, type Job, type MatchResult } from './playMatch';
+import { playDuel } from './playDuel';
+import { playMatch } from './playMatch';
+import type { Request } from './pool';
 
-parentPort?.on('message', ({ job, from, to }: { job: Job; from: number; to: number }) => {
-  const results: MatchResult[] = [];
-  for (let i = from; i < to; i++) results.push(playMatch(job, i, () => performance.now()));
+parentPort?.on('message', (r: Request) => {
+  const results: unknown[] = [];
+  for (let i = r.from; i < r.to; i++) {
+    results.push(r.kind === 'duels' ? playDuel(r.job, i) : playMatch(r.job, i, () => performance.now()));
+  }
   parentPort?.postMessage(results);
 });

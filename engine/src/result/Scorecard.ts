@@ -44,6 +44,15 @@ export class Scorecard implements CardView {
     this.#scores.set(box, score);
   }
 
+  /** The card as it is now, as a separate card: what follows on this one does not reach it. */
+  copy(): Scorecard {
+    const c = new Scorecard(this.rules);
+    for (const [box, score] of this.#scores) c.#scores.set(box, score);
+    c.#yachtBonuses = this.#yachtBonuses;
+    c.#colorYachtBonuses = this.#colorYachtBonuses;
+    return c;
+  }
+
   addYachtBonus(): void {
     this.#yachtBonuses++;
   }

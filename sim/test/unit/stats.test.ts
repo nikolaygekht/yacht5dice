@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classicRules, colorRules } from '@yacht/engine';
 import type { MatchResult } from '../../src/playMatch';
-import { headToHead, profileStats } from '../../src/stats';
+import { profileStats, winShare } from '../../src/stats';
 
 /** A Classic match result with the given grand total, Yacht box, Yacht bonus and zeros. */
 function result(index: number, grand: number, opts: { yacht?: number; yachtBonus?: number; upperBonus?: number; zeros?: number; ms?: number[] } = {}): MatchResult {
@@ -57,11 +57,17 @@ describe('S7 — a profile’s report (§10.2)', () => {
   });
 });
 
-describe('S7 — head-to-head from solo matches on the same seeds (until 007)', () => {
-  it('the share A beats B, a tie half each, over the indexes both played', () => {
-    const a = [result(0, 200), result(1, 250), result(2, 180), result(3, 300), result(4, 300)];
-    const b = [result(0, 190), result(1, 260), result(2, 180), result(3, 100)];
-    // index 0 A, 1 B, 2 tie, 3 A: (1 + 0 + 0.5 + 1) / 4
-    expect(headToHead(a, b)).toBeCloseTo(2.5 / 4, 12);
+describe('T7 — a duel’s win share (§10.3: “beats … in ≥ 60% of 1-on-1 matches”)', () => {
+  const duel = (index: number, a: number, b: number) => ({ index, first: (index % 2) as 0 | 1, grands: [a, b] as const });
+
+  it('the share A wins, a tie half, with the 95% half-width over the duels’ 1, ½, 0', () => {
+    // 1, 0, ½, 1, 0: mean 0.5; sample variance (4 × ¼) / 4 = ¼ (two losses, so a tie scored as a loss would show)
+    const w = winShare([duel(0, 200, 190), duel(1, 100, 150), duel(2, 120, 120), duel(3, 300, 10), duel(4, 80, 90)]);
+    expect(w.duels).toBe(5);
+    expect(w.share).toBe(0.5);
+    expect(w.halfWidth).toBeCloseTo((1.96 * 0.5) / Math.sqrt(5), 12);
+    // and each side's mean
+    expect(w.meanA).toBe((200 + 100 + 120 + 300 + 80) / 5);
+    expect(w.meanB).toBe((190 + 150 + 120 + 10 + 90) / 5);
   });
 });

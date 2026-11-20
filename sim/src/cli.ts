@@ -3,10 +3,11 @@
 // console and the files; everything else is the controllers' and the rules'.
 import { availableParallelism } from 'node:os';
 import { writeFileSync } from 'node:fs';
-import { classicRules, colorRules, roster } from '@yacht/engine';
-import { parseArgs, type ReportCommand, type TablesCommand } from './args';
+import { classicRules, classicTables, colorRules, colorTables, magistr, roster } from '@yacht/engine';
+import { parseArgs, type EffectCommand, type ReportCommand, type TablesCommand } from './args';
 import { makeChance } from './combos';
 import { WorkerPoolRunner } from './pool';
+import { runDuels } from './runDuels';
 import { runReport } from './runReport';
 import { runTables } from './runTables';
 import { tablesModule } from './tablesModule';
@@ -40,8 +41,22 @@ async function report(command: ReportCommand, pool: WorkerPoolRunner): Promise<v
         `${Number.isNaN(s.colourScored) ? '—' : percent(s.colourScored)} | ${s.decisionP50.toFixed(1)} / ${s.decisionP95.toFixed(1)} |`,
     );
   }
-  for (const { pair, share } of r.headToHead) console.log(`${pair[0]} beats ${pair[1]} in ${percent(share)}`);
+  for (const h of r.headToHead) {
+    console.log(`${h.pair[0]} beats ${h.pair[1]} in ${percent(h.share)} ± ${percent(h.halfWidth)} over ${h.duels} duels`);
+  }
   console.log(`(${elapsed()})`);
+}
+
+async function effect(command: EffectCommand, pool: WorkerPoolRunner): Promise<void> {
+  const blind = { ...magistr, id: 'magistr-blind', base: { ...magistr.base, tableAwareness: 0 } };
+  const tables = command.mode === 'color' ? colorTables : classicTables;
+  const job = { mode: command.mode, profiles: [magistr, blind] as const, tables, runSeed: command.runSeed };
+  const run = await runDuels(pool, { ...command, job }, (duels, halfWidth) => {
+    console.log(`  ${duels} duels, ± ${percent(halfWidth)} (${elapsed()})`);
+  });
+  const r = run.result;
+  console.log(`the Magister reading the standings beats himself not reading them in ${percent(r.share)} ± ${percent(r.halfWidth)} over ${r.duels} duels${run.precise ? '' : ' (cap)'}`);
+  console.log(`means: ${r.meanA.toFixed(1)} reading, ${r.meanB.toFixed(1)} not (${elapsed()})`);
 }
 
 function combos(seed: number, turns: number): void {
@@ -64,7 +79,9 @@ async function main(argv: readonly string[]): Promise<void> {
   const pool = new WorkerPoolRunner(command.workers ?? Math.max(1, availableParallelism() - 2));
   console.log(`${command.command} ${command.mode}: ${pool.size} workers`);
   try {
-    await (command.command === 'tables' ? tables(command, pool) : report(command, pool));
+    if (command.command === 'tables') await tables(command, pool);
+    else if (command.command === 'report') await report(command, pool);
+    else await effect(command, pool);
   } finally {
     await pool.close();
   }

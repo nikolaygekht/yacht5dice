@@ -44,7 +44,21 @@ describe('the command line', () => {
       batch: 1000,
       cap: 20_000,
       halfWidth: 2,
+      duels: { batch: 500, cap: 20_000, halfWidth: 0.02 },
     });
+  });
+
+  it('effect <mode>: the Magister with the standings against himself without, until ±1%, cap 50,000', () => {
+    expect(parseArgs(['effect', 'color'])).toEqual({
+      command: 'effect',
+      mode: 'color',
+      workers: null,
+      runSeed: 2026,
+      batch: 1000,
+      cap: 50_000,
+      halfWidth: 0.01,
+    });
+    expect(parseArgs(['effect', 'classic', '--cap', '2000'])).toMatchObject({ cap: 2000 });
   });
 
   it('combos: §12’s 200,000 turns a box', () => {

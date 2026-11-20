@@ -10,6 +10,7 @@ function stubMode() {
   const built: { seed: number; seats: number; rounds: number }[] = [];
   const mode: ModeRules = {
     allows: () => true,
+    opponentsAtRoundStart: false,
     dice: (seed, seats, rounds) => {
       built.push({ seed, seats, rounds });
       return { sourceFor: (seat, round) => ({ seat, round, dieFor: () => ({ face: 1, color: 0 }) }) as DiceSource };
@@ -157,5 +158,48 @@ describe('Match — standings', () => {
       { seat: 0, grand: 10, place: 2 },
       { seat: 2, grand: 10, place: 2 },
     ]);
+  });
+});
+
+describe('Match — what a seat sees of the others (§8.7)', () => {
+  const playRound = (m: Match) => {
+    for (let i = 0; i < m.seats.length; i++) {
+      writeBox(m);
+      m.advance();
+    }
+  };
+
+  it('Free game and Battle: the others’ cards as they stand, this round’s turns included', () => {
+    const free = new Match({ rules: classicRules, mode: freeGame, lineUp: ['bot', 'human', 'bot'], seed: 1 });
+    expect(free.opponentsOf(1)).toEqual([free.seats[0]?.card, free.seats[2]?.card]);
+    const b = new Match({ rules: classicRules, mode: battle, lineUp: ['human', 'bot'], seed: 1 });
+    writeBox(b); // the person's round 1
+    b.advance();
+    expect(b.opponentsOf(1)).toHaveLength(1);
+    expect(b.opponentsOf(1)[0]?.filled).toBe(1);
+  });
+
+  it('Duplicate: as they stood when the round began — the person’s round-t box not yet in it', () => {
+    const d = new Match({ rules: classicRules, mode: duplicate, lineUp: ['human', 'bot'], seed: 1 });
+    writeBox(d);
+    d.advance(); // the person has played round 1; the bot is on turn
+    expect(d.opponentsOf(1)[0]?.filled).toBe(0);
+    writeBox(d);
+    d.advance(); // round 2 begins
+    expect(d.opponentsOf(1)[0]?.filled).toBe(1);
+    writeBox(d);
+    d.advance(); // the person has played round 2
+    expect(d.opponentsOf(1)[0]?.filled).toBe(1);
+    // and the bot's own card is not among them
+    expect(d.opponentsOf(0)[0]?.filled).toBe(1);
+  });
+
+  it('the round-start cards are copies: writing a seat’s card does not reach them', () => {
+    const d = new Match({ rules: classicRules, mode: duplicate, lineUp: ['human', 'bot'], seed: 1 });
+    playRound(d);
+    const seen = d.opponentsOf(1)[0];
+    expect(seen).not.toBe(d.seats[0]?.card);
+    writeBox(d);
+    expect(seen?.filled).toBe(1);
   });
 });

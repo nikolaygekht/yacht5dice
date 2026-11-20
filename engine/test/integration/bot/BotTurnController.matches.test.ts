@@ -3,10 +3,17 @@
 // under instrumentation they time out rather than tell which mutant they caught.
 import { describe, expect, it } from 'vitest';
 import type { Profile } from '../../../src/bot/profile';
-import { magistr, roster, tema } from '../../../src/bot/roster';
+import { magistr, margo, roster, tema } from '../../../src/bot/roster';
+import { Bot } from '../../../src/bot/Bot';
+import { viewFor } from '../../../src/bot/BotView';
+import { DIE_INDEXES } from '../../../src/dice/DiceSet';
+import { BotTurnController } from '../../../src/bot/BotTurnController';
+import { Match, type TurnPosition } from '../../../src/match/Match';
 import { battle, duplicate, freeGame } from '../../../src/match/modes';
-import { classicRules, colorRules } from '../../../src/rules/config';
-import { botFor, firstBox, lastBox, play } from '../../support/play';
+import { TurnController } from '../../../src/match/TurnController';
+import { legalBoxes } from '../../../src/scoring/scoring';
+import { classicRules, colorRules, type RulesConfig } from '../../../src/rules/config';
+import { botFor, play } from '../../support/play';
 
 describe('B7 — every profile plays whole matches legally', { timeout: 60_000 }, () => {
   it.each(roster.map((p) => [p.id, p] as const))('%s: Classic solo and in Battle', (_id, profile) => {
@@ -30,19 +37,77 @@ describe('B7 — every profile plays whole matches legally', { timeout: 60_000 }
   });
 });
 
-describe('B8 — fairness: in Duplicate the bot plays the same whatever the person does (§8.1)', { timeout: 60_000 }, () => {
+/** The bot's steps up to and including its box of round `round`. */
+const throughRound = (steps: readonly string[], round: number) => {
+  let scored = 0;
+  return steps.slice(0, steps.findIndex((s) => s.startsWith('scored') && ++scored === round) + 1);
+};
+
+/**
+ * A Duplicate match whose person plays well — as the Magister would, not reading the standings —
+ * so the score stays close and the bot's risk really depends on the person's card; except in round
+ * `vary`, where the person takes the last legal box after one roll. Returns the bot's steps.
+ */
+function duplicateAgainstAPlayer(rules: RulesConfig, seed: number, bot: Bot, vary: number | null): string[] {
+  const player = botFor({ ...magistr, base: { ...magistr.base, tableAwareness: 0 } }, rules);
+  const match = new Match({ rules, mode: duplicate, lineUp: ['human', 'bot'], seed });
+  const turns = new TurnController(match);
+  const bots = new BotTurnController(match, turns);
+  const steps: string[] = [];
+  while (!match.isOver) {
+    if (match.onTurn.kind === 'bot') {
+      const s = bots.step(bot);
+      steps.push(s.kind === 'scored' ? `scored ${s.box}` : `rolled ${s.dice.map((d) => `${d.face}${d.color}`).join('')}`);
+      continue;
+    }
+    const rolls = turns.begin();
+    rolls.roll();
+    if ((match.current as TurnPosition).round === vary) {
+      turns.finish(legalBoxes((rolls.dice as NonNullable<typeof rolls.dice>).values, match.onTurn.card, rules).at(-1) as never);
+      continue;
+    }
+    for (;;) {
+      const d = player.decide(viewFor(match, rolls));
+      if (d.action.kind === 'score') {
+        turns.finish(d.action.box);
+        break;
+      }
+      const mask = d.action.mask;
+      for (const i of DIE_INDEXES) {
+        const die = (rolls.dice as NonNullable<typeof rolls.dice>).get(i);
+        if ((mask >> i) & 1) die.hold();
+        else die.release();
+      }
+      rolls.roll();
+    }
+  }
+  return steps;
+}
+
+describe('B8 / T2 — fairness: in Duplicate the bot does not see how the person played its dice (§8.1, §8.7)', { timeout: 60_000 }, () => {
+  // The person plays round 7 differently, and only round 7. The bot sees the person's earlier
+  // rounds (the standings, §8.7), so its play up to round 7 must be the same — round 7 included.
   it.each([
     ['Classic, the Magister', classicRules, magistr],
+    ['Classic, Margo (tableAwareness 1)', classicRules, margo],
     ['Color, Timmy', colorRules, tema],
-    ['Color, the Magister (C5)', colorRules, magistr],
   ] as const)('%s', (_name, rules, profile) => {
     const bot = botFor(profile, rules);
-    const one = play(rules, duplicate, ['human', 'bot'], 42, bot, firstBox);
-    const other = play(rules, duplicate, ['human', 'bot'], 42, bot, lastBox);
-    // the person's cards differ…
-    expect(other.match.seats[0]?.card.totals).not.toEqual(one.match.seats[0]?.card.totals);
-    // …the bot's every step does not
-    expect(other.steps).toEqual(one.steps);
+    for (const seed of [42, 43, 44]) {
+      const same = duplicateAgainstAPlayer(rules, seed, bot, null);
+      const differs = duplicateAgainstAPlayer(rules, seed, bot, 7);
+      expect(throughRound(differs, 7)).toEqual(throughRound(same, 7));
+      expect(throughRound(same, 7).filter((s) => s.startsWith('scored'))).toHaveLength(7);
+    }
+  });
+
+  it('…and the test is not vacuous: against this player the bot’s play does follow the standings', () => {
+    // after round 7 the person's different box is visible, and Margo's play changes somewhere
+    const bot = botFor(margo, classicRules);
+    const changed = [42, 43, 44].some(
+      (seed) => duplicateAgainstAPlayer(classicRules, seed, bot, 7).join() !== duplicateAgainstAPlayer(classicRules, seed, bot, null).join(),
+    );
+    expect(changed).toBe(true);
   });
 });
 
@@ -77,5 +142,35 @@ describe('B10 — sense: the model bot beats the rookie', { timeout: 60_000 }, (
     };
     const magisterH1: Profile = { ...magistr, base: { ...magistr.base, horizon: 1 } };
     expect(mean(magisterH1)).toBeGreaterThan(mean(tema) + 30);
+  });
+});
+
+/** A Free game of bots, one per seat; checks every box against the legal ones. Returns the match and its steps. */
+function playBots(rules: RulesConfig, seed: number, bots: readonly Bot[]) {
+  const match = new Match({ rules, mode: freeGame, lineUp: bots.map(() => 'bot' as const), seed });
+  const turns = new TurnController(match);
+  const controller = new BotTurnController(match, turns);
+  const steps: string[] = [];
+  while (!match.isOver) {
+    const seat = (match.current as TurnPosition).seat;
+    const before = turns.turn?.dice ? legalBoxes(turns.turn.dice.values, match.onTurn.card, rules) : null;
+    const s = controller.step(bots[seat] as Bot);
+    steps.push(`${seat}:${s.kind === 'scored' ? s.box : s.dice.map((d) => d.face).join('')}`);
+    if (s.kind === 'scored') expect(before).toContain(s.box);
+  }
+  return { match, steps };
+}
+
+describe('T6 — every profile plays whole matches against the Magister, both reading the standings', { timeout: 60_000 }, () => {
+  it.each(roster.map((p) => [p.id, p] as const))('%s: Classic, a Free game of two bots', (_id, profile) => {
+    const { match } = playBots(classicRules, 2026, [botFor(profile, classicRules), botFor(magistr, classicRules)]);
+    expect(match.seats.every((s) => s.card.isComplete)).toBe(true);
+  });
+
+  it('a two-bot match replays from its seed; three bots play too', () => {
+    const bots = [botFor(magistr, classicRules), botFor(roster[4] as Profile, classicRules)];
+    expect(playBots(classicRules, 9, bots).steps).toEqual(playBots(classicRules, 9, bots).steps);
+    const three = playBots(classicRules, 9, [...bots, botFor(roster[5] as Profile, classicRules)]);
+    expect(three.match.seats.every((s) => s.card.isComplete)).toBe(true);
   });
 });

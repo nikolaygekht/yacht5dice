@@ -1,11 +1,11 @@
 // Controller: report each profile's play (GAME-DESIGN §10.2) with the measured tables — solo matches
 // in batches until the mean's 95% half-width is within the one asked for, or the cap; then each
-// profile against the one before it, on the same seeds (until 007 the bot sees no opponent, so a
-// 1-on-1 match is two solo matches compared).
+// profile against the one before it in real duels (D-016), until the win share is as precise.
 import { classicTables, colorTables, type Profile, type RulesMode } from '@yacht/engine';
 import { rulesOf, type MatchResult } from './playMatch';
 import type { MatchRunner } from './runner';
-import { headToHead, profileStats, type ProfileStats } from './stats';
+import { runDuels } from './runDuels';
+import { profileStats, type ProfileStats } from './stats';
 
 export interface ReportOptions {
   readonly mode: RulesMode;
@@ -16,6 +16,8 @@ export interface ReportOptions {
   readonly cap: number;
   /** Points: the mean's 95% half-width to reach. */
   readonly halfWidth: number;
+  /** The head-to-head duels: batch, cap, and the win share's half-width to reach. */
+  readonly duels: { readonly batch: number; readonly cap: number; readonly halfWidth: number };
 }
 
 export interface ProfileReport {
@@ -26,8 +28,8 @@ export interface ProfileReport {
 
 export interface Report {
   readonly profiles: readonly ProfileReport[];
-  /** `share`: how often pair[0] beats pair[1], a tie half. */
-  readonly headToHead: readonly { readonly pair: readonly [string, string]; readonly share: number }[];
+  /** `share`: how often pair[0] beats pair[1] in duels, a tie half, ± `halfWidth` at 95%. */
+  readonly headToHead: readonly { readonly pair: readonly [string, string]; readonly share: number; readonly halfWidth: number; readonly duels: number }[];
 }
 
 /** Called after each batch: the profile, its matches so far, the mean's half-width now. */
@@ -36,7 +38,6 @@ export type ReportProgress = (id: string, matches: number, halfWidth: number) =>
 export async function runReport(runner: MatchRunner, o: ReportOptions, progress?: ReportProgress): Promise<Report> {
   const rules = rulesOf(o.mode);
   const tables = o.mode === 'color' ? colorTables : classicTables;
-  const played: MatchResult[][] = [];
   const profiles: ProfileReport[] = [];
   for (const profile of o.profiles) {
     const results: MatchResult[] = [];
@@ -47,12 +48,13 @@ export async function runReport(runner: MatchRunner, o: ReportOptions, progress?
       stats = profileStats(rules, results);
       progress?.(profile.id, results.length, stats.halfWidth);
     } while (stats.halfWidth > o.halfWidth && results.length < o.cap);
-    played.push(results);
     profiles.push({ id: profile.id, stats, precise: stats.halfWidth <= o.halfWidth });
   }
-  const headToHeads = o.profiles.slice(1).map((p, i) => ({
-    pair: [p.id, (o.profiles[i] as Profile).id] as const,
-    share: headToHead(played[i + 1] as MatchResult[], played[i] as MatchResult[]),
-  }));
-  return { profiles, headToHead: headToHeads };
+  const headToHead: Report['headToHead'][number][] = [];
+  for (let i = 1; i < o.profiles.length; i++) {
+    const [a, b] = [o.profiles[i] as Profile, o.profiles[i - 1] as Profile];
+    const { result } = await runDuels(runner, { ...o.duels, job: { mode: o.mode, profiles: [a, b], tables, runSeed: o.runSeed } });
+    headToHead.push({ pair: [a.id, b.id], share: result.share, halfWidth: result.halfWidth, duels: result.duels });
+  }
+  return { profiles, headToHead };
 }

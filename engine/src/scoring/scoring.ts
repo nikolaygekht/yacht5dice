@@ -13,7 +13,7 @@ import {
   maxFaceCount,
   sum,
 } from '../dice/combinations';
-import { isUpperBox, upperBoxFor, type BoxId } from '../rules/boxes';
+import { isUpperBox, UPPER_BOXES, upperBoxFor, type BoxId } from '../rules/boxes';
 import type { RulesConfig } from '../rules/config';
 import type { CardView } from '../result/CardView';
 
@@ -67,6 +67,30 @@ export function scoreFor(box: BoxId, roll: Roll, card: CardView, rules: RulesCon
       return isFlush(roll, 2) || joker ? p.flush : 0;
     case 'colorFullHouse':
       return isColorFullHouse(roll) || joker ? p.colorFullHouse : 0;
+  }
+}
+
+/** The most `box` can score (§8.7): an upper box five of its face; the sum boxes 30; the fixed ones their points. */
+export function maxScoreFor(box: BoxId, rules: RulesConfig): number {
+  const p = rules.points;
+  if (isUpperBox(box)) return 5 * (UPPER_BOXES.indexOf(box) + 1);
+  switch (box) {
+    case 'threeOfAKind':
+    case 'fourOfAKind':
+    case 'chance':
+      return 30;
+    case 'fullHouse':
+      return p.fullHouse;
+    case 'smallStraight':
+      return p.smallStraight;
+    case 'largeStraight':
+      return p.largeStraight;
+    case 'yacht':
+      return p.yacht;
+    case 'colorFullHouse':
+      return p.colorFullHouse;
+    default:
+      return p.flush;
   }
 }
 

@@ -36,7 +36,9 @@ describe('the roster (§9, §9.1)', () => {
       impatience: number,
       stopValue: number | null,
       tieBreak: ProfileParams['tieBreak'],
-    ): ProfileParams => ({ horizon, reserveW, bonusW, risk, boxW, colorAwareness, impatience, stopValue, tieBreak });
+    ): ProfileParams => ({ horizon, reserveW, bonusW, risk, boxW, colorAwareness, impatience, stopValue, tieBreak, tableAwareness: NaN, riskMax: NaN });
+    // §9.1's standings rows: tableAwareness by character, riskMax 0.5 for all until calibration
+    const standings = (r: ProfileParams, i: number): ProfileParams => ({ ...r, tableAwareness: [0, 0, 0, 0.3, 0.3, 1, 0.5][i] ?? NaN, riskMax: 0.5 });
     expect(roster.map((p) => resolve(p, classicRules))).toEqual([
       // Timmy: upper bottom-up, then lower in order
       row(0, 0, 0, 0, {}, 1, 10, 20, [
@@ -59,6 +61,6 @@ describe('the roster (§9, §9.1)', () => {
       row(2, 1, 1, 0, {}, 0.9, 0, null, 'lowestReserve'),
       // The Magister
       row(2, 1, 1, 0, {}, 1, 0, null, 'lowestReserve'),
-    ]);
+    ].map(standings));
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOWER_BOXES } from '../../../src/rules/boxes';
 import { classicRules, colorRules, type RulesConfig } from '../../../src/rules/config';
-import { bonusesFor, legalBoxes, scoreFor } from '../../../src/scoring/scoring';
+import { bonusesFor, legalBoxes, maxScoreFor, scoreFor } from '../../../src/scoring/scoring';
 import { card } from '../../support/card';
 import { roll } from '../../support/dice';
 
@@ -189,5 +189,24 @@ describe('R6 — point values come from the config (§6.2, §10.3)', () => {
       yacht: 1,
       colorYacht: 0,
     });
+  });
+});
+
+describe('the most a box can score (§8.7: a player’s maximum possible)', () => {
+  it('upper: five of its face; Three/Four of a Kind and Chance: 30; the fixed boxes: their points', () => {
+    expect(maxScoreFor('aces', colorRules)).toBe(5);
+    expect(maxScoreFor('sixes', colorRules)).toBe(30);
+    for (const box of ['threeOfAKind', 'fourOfAKind', 'chance'] as const) expect(maxScoreFor(box, colorRules)).toBe(30);
+    expect(maxScoreFor('fullHouse', colorRules)).toBe(25);
+    expect(maxScoreFor('smallStraight', colorRules)).toBe(30);
+    expect(maxScoreFor('largeStraight', colorRules)).toBe(40);
+    expect(maxScoreFor('yacht', colorRules)).toBe(50);
+    expect(maxScoreFor('blueFlush', colorRules)).toBe(35);
+    expect(maxScoreFor('colorFullHouse', colorRules)).toBe(15);
+  });
+
+  it('the fixed boxes’ points come from the rules config', () => {
+    const rules: RulesConfig = { ...classicRules, points: { ...classicRules.points, fullHouse: 30 } };
+    expect(maxScoreFor('fullHouse', rules)).toBe(30);
   });
 });

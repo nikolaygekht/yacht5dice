@@ -3,6 +3,7 @@
 // the mode; the turn passes on only after the seat on turn has written its box for the round; and
 // nothing moves once every card is full. It plays no turn itself — that is TurnController's.
 import type { DiceSource } from '../dice/DiceSource';
+import type { CardView } from '../result/CardView';
 import { Scorecard } from '../result/Scorecard';
 import type { RulesConfig } from '../rules/config';
 import { RuleViolation } from '../rules/RuleViolation';
@@ -34,6 +35,9 @@ export class Match {
   readonly rules: RulesConfig;
   readonly seats: readonly Seat[];
   readonly #dice: DiceSupply;
+  readonly #atRoundStart: boolean;
+  /** Each card as it stood when the round began. */
+  #roundStart: readonly CardView[];
   #current: TurnPosition | null = { round: 1, seat: 0 };
 
   constructor({ rules, mode, lineUp, seed }: MatchSetup) {
@@ -43,6 +47,8 @@ export class Match {
     this.rules = rules;
     this.seats = lineUp.map((kind) => ({ kind, card: new Scorecard(rules) }));
     this.#dice = mode.dice(seed, lineUp.length, rules.boxes.length);
+    this.#atRoundStart = mode.opponentsAtRoundStart;
+    this.#roundStart = this.seats.map((s) => s.card.copy());
   }
 
   /** The turn that is due; none once the match is over. */
@@ -74,6 +80,13 @@ export class Match {
     }
     const next = seat + 1 < this.seats.length ? { round, seat: seat + 1 } : { round: round + 1, seat: 0 };
     this.#current = next.round <= this.rules.boxes.length ? next : null;
+    if (next.round > round) this.#roundStart = this.seats.map((s) => s.card.copy());
+  }
+
+  /** The other seats' cards, in seat order, as the mode lets `seat` see them (§8.7). */
+  opponentsOf(seat: number): readonly CardView[] {
+    const cards = this.#atRoundStart ? this.#roundStart : this.seats.map((s) => s.card);
+    return cards.filter((_, i) => i !== seat);
   }
 
   /** Places by grand total so far; final once the match is over. */

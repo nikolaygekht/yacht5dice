@@ -1,7 +1,8 @@
 // Entity (thing): one opponent in a match — its profile resolved for the rules, and the tables it
 // reads. Its question is decide(view): what to do with the dice on the table, by the one evaluation
 // model of GAME-DESIGN §8.3–8.5, in Classic and Color alike: the mode only chooses the dice space
-// (6 faces or 18). It guards its parameters (§8.6).
+// (6 faces or 18); and reads the standings (§8.7) as far as its tableAwareness and riskMax let it.
+// It guards its parameters (§8.6).
 import type { Roll } from '../dice/Die';
 import type { BoxId } from '../rules/boxes';
 import type { RulesConfig } from '../rules/config';
@@ -13,6 +14,7 @@ import { holdOptions } from './expectation';
 import { contributing } from './naiveHold';
 import { checkParams, modeOf, resolve, type Profile, type ProfileParams } from './profile';
 import { scoreNow } from './scoreNow';
+import { deficit, effectiveRisk, lossCertain, winningBoxes } from './standings';
 import type { BotTables } from './tables';
 import { boxValue, type ValueContext } from './value';
 
@@ -47,7 +49,23 @@ export class Bot {
     const rollsLeft = 3 - view.rollsUsed;
     if (rollsLeft === 0) return scoreBest;
 
-    const { horizon, impatience, stopValue, risk } = this.params;
+    // the standings (§8.7), for a bot that reads them; with no opponent they change nothing
+    let risk = this.params.risk;
+    if (this.params.tableAwareness > 0) {
+      if (view.turnsLeft === 1) {
+        const winners = winningBoxes(view);
+        // of the boxes that win outright, the best by V — no reroll; on the last turn one box is
+        // open, so there is no other to offer
+        const win = boxes.find((r) => winners.includes(r.box));
+        if (win) return { ...score(win), alternatives: [] };
+      }
+      risk =
+        view.turnsLeft === 1 && lossCertain(view)
+          ? this.params.riskMax // playing for a miracle
+          : effectiveRisk(this.params, deficit(view, this.tables));
+    }
+
+    const { horizon, impatience, stopValue } = this.params;
     if (horizon === 0) {
       const mask = contributing(best.box, view.dice);
       const stop = stopValue !== null && best.value + impatience >= stopValue;

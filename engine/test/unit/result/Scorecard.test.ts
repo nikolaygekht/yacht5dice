@@ -100,3 +100,26 @@ describe('totals (§4.5, §5.2)', () => {
     expect(c.totals.grand).toBe(495);
   });
 });
+
+describe('Scorecard — a copy (§8.7: the cards as they stood at the start of a round)', () => {
+  it('has the same scores and bonuses, and stays as it was when the card goes on', () => {
+    const c = new Scorecard(colorRules);
+    c.write('yacht', 50);
+    c.addYachtBonus();
+    c.addColorYachtBonus();
+    c.write('sixes', 24);
+    const before = c.copy();
+    c.write('chance', 22);
+    c.addYachtBonus();
+    expect(before.score('sixes')).toBe(24);
+    expect(before.score('chance')).toBe(null);
+    expect(before.filled).toBe(2);
+    expect(before.yachtBonuses).toBe(1);
+    expect(before.colorYachtBonuses).toBe(1);
+    expect(before.totals.grand).toBe(50 + 24 + 100 + 100);
+    expect(before.rules).toBe(colorRules);
+    // and writing the copy leaves the card alone
+    before.write('aces', 3);
+    expect(c.score('aces')).toBe(null);
+  });
+});

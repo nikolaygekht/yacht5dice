@@ -22,6 +22,8 @@ const plain: ProfileParams = {
   impatience: 0,
   stopValue: null,
   tieBreak: [],
+  tableAwareness: 0,
+  riskMax: 0.5,
 };
 const zero: BotTables = { reserve: () => 0, pBonus: () => 0 };
 
@@ -34,6 +36,7 @@ const view = (dice: string, rollsUsed: RollNumber, c: CardView = card(classicRul
   rollsUsed,
   card: c,
   turnsLeft: 13 - c.filled,
+  opponents: [],
 });
 
 /** A Classic card with every box written 0 except `open`. */
@@ -196,7 +199,7 @@ describe('B5 — horizon (§8.5)', () => {
 describe('C3 — the bot in Color, horizons 1 and 2 (§5, §8.4)', () => {
   // only Red Flush open; four reds and a green
   const c = card(colorRules, Object.fromEntries(colorRules.boxes.filter((b) => b !== 'redFlush').map((b) => [b, 0])));
-  const v = (rollsUsed: RollNumber): BotView => ({ rules: colorRules, dice: roll('1r 2r 3r 4r 5g'), rollsUsed, card: c, turnsLeft: 1 });
+  const v = (rollsUsed: RollNumber): BotView => ({ rules: colorRules, dice: roll('1r 2r 3r 4r 5g'), rollsUsed, card: c, turnsLeft: 1, opponents: [] });
 
   it('horizon 1, one roll left: hold the four reds, worth 35/3', () => {
     const d = bot({ horizon: 1 }, zero, colorRules).decide(v(2));
@@ -252,5 +255,76 @@ describe('Bot — refusals', () => {
       expect(() => new Bot(p, classicRules, zero)).not.toThrow();
       expect(() => new Bot(p, colorRules, zero)).not.toThrow();
     }
+  });
+});
+
+describe('T4, T5 — the bot reads the standings (§8.7, D-016)', () => {
+  /** A view with opponents; the zero tables make a projection the grand total. */
+  const withOpponents = (dice: string, rollsUsed: RollNumber, c: CardView, opponents: CardView[], turnsLeft = 13 - c.filled): BotView => ({
+    rules: c.rules,
+    dice: roll(dice),
+    rollsUsed,
+    card: c,
+    turnsLeft,
+    opponents,
+  });
+
+  it('λ_eff throughout the decision: 20 behind, tableAwareness 1 — λ 0 becomes 0.2', () => {
+    // Yacht and Chance open, 6 6 6 6 5, one roll left (B4): hold the sixes, μ = 185/6
+    const mine = onlyOpen('yacht', 'chance');
+    const rival = card(classicRules, { ...Object.fromEntries(classicRules.boxes.filter((b) => b !== 'yacht' && b !== 'chance').map((b) => [b, 0])), chance: 20 });
+    const outcomes = [50, 25, 26, 27, 28, 29];
+    const mu = 185 / 6;
+    const sigma = Math.sqrt(outcomes.reduce((s, v) => s + (v - mu) ** 2, 0) / 6);
+    const d = bot({ tableAwareness: 1 }).decide(withOpponents('6 6 6 6 5', 2, mine, [rival]));
+    expect(d.action).toEqual({ kind: 'hold', mask: 0b01111 });
+    expect(d.value).toBeCloseTo(mu + 0.2 * sigma, 12);
+    // tableAwareness 0: the standings change nothing
+    expect(bot({ tableAwareness: 0 }).decide(withOpponents('6 6 6 6 5', 2, mine, [rival])).value).toBeCloseTo(mu, 12);
+  });
+
+  // my last turn: every box but Chance written 10 — 120
+  const lastTurn = () => card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'chance').map((b) => [b, 10])));
+  const finished140 = () => card(classicRules, Object.fromEntries(classicRules.boxes.map((b) => [b, b === 'chance' ? 20 : 10])));
+
+  it('a guaranteed win on the last turn: scored at once, no reroll', () => {
+    // Chance 6 6 6 6 1 = 25: 145 > the opponent's 140. Alone, the bot would reroll the 1.
+    expect(bot({ tableAwareness: 1 }).decide(withOpponents('6 6 6 6 1', 1, lastTurn(), [finished140()], 1))).toEqual({
+      action: { kind: 'score', box: 'chance' },
+      value: 25,
+      alternatives: [],
+    });
+    expect(bot({ tableAwareness: 1 }).decide(withOpponents('6 6 6 6 1', 1, lastTurn(), [], 1)).action.kind).toBe('hold');
+    expect(bot({ tableAwareness: 0 }).decide(withOpponents('6 6 6 6 1', 1, lastTurn(), [finished140()], 1)).action.kind).toBe('hold');
+  });
+
+  it('not before the last turn — neither the sure win nor the miracle', () => {
+    const twoLeft = card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'chance' && b !== 'yacht').map((b) => [b, 10])));
+    // an opponent finished at 91: Chance 25 now would leave me at 135 — a win, but not on my last turn
+    const done91 = card(classicRules, Object.fromEntries(classicRules.boxes.map((b) => [b, 7])));
+    expect(bot({ tableAwareness: 1 }).decide(withOpponents('6 6 6 6 1', 1, twoLeft, [done91], 2)).action.kind).toBe('hold');
+    // an opponent at 191: my most is 110 + 30 + 50 = 190 — lost, but not my last turn: λ by the deficit
+    // (81 behind, so −0.5 + 0.4 = −0.1), not riskMax 0.3. Hold the sixes: Yacht 50 on a six, else Chance.
+    const at191 = card(classicRules, Object.fromEntries(classicRules.boxes.map((b) => [b, 12])));
+    const outcomes = [50, 25, 26, 27, 28, 29];
+    const mu = 185 / 6;
+    const sigma = Math.sqrt(outcomes.reduce((s, v) => s + (v - mu) ** 2, 0) / 6);
+    const d = bot({ tableAwareness: 1, risk: -0.5, riskMax: 0.3 }).decide(withOpponents('6 6 6 6 1', 2, twoLeft, [at191], 2));
+    expect(d.action).toEqual({ kind: 'hold', mask: 0b01111 });
+    expect(d.value).toBeCloseTo(mu - 0.1 * sigma, 12);
+  });
+
+  it('a guaranteed loss on the last turn: plays for a miracle at riskMax', () => {
+    // only Yacht open, 6 6 6 6 1, one roll left: hold the sixes, μ = 50/6, σ = 50·√5/6
+    const yachtLast = card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'yacht').map((b) => [b, 10])));
+    const far = card(classicRules, Object.fromEntries(classicRules.boxes.map((b) => [b, 12]))); // 191 > my 120 + 50
+    const cautious = bot({ tableAwareness: 1, risk: -0.5, riskMax: 0.3 });
+    const d = cautious.decide(withOpponents('6 6 6 6 1', 2, yachtLast, [far], 1));
+    expect(d.action).toEqual({ kind: 'hold', mask: 0b01111 });
+    expect(d.value).toBeCloseTo(50 / 6 + 0.3 * ((50 * Math.sqrt(5)) / 6), 12);
+    // an opponent still to play, Yacht open: 84 now, 134 at most — no sure win (my 120 + 0), no loss;
+    // 36 behind me, so λ −0.5 − 0.36 clamps at −0.5: μ − σ/2 < 0, the cautious bot takes the zero now
+    const toPlay = card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'yacht').map((b) => [b, 7])));
+    expect(cautious.decide(withOpponents('6 6 6 6 1', 2, yachtLast, [toPlay], 1)).action).toEqual({ kind: 'score', box: 'yacht' });
   });
 });

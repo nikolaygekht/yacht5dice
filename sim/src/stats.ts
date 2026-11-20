@@ -47,14 +47,27 @@ export function profileStats(rules: RulesConfig, results: readonly MatchResult[]
   };
 }
 
-/** The share of the indexes both played where `a` scored more than `b`, a tie counting half. */
-export function headToHead(a: readonly MatchResult[], b: readonly MatchResult[]): number {
-  const n = Math.min(a.length, b.length);
-  let wins = 0;
-  for (let i = 0; i < n; i++) {
-    const x = (a[i] as MatchResult).grand;
-    const y = (b[i] as MatchResult).grand;
-    wins += x > y ? 1 : x === y ? 0.5 : 0;
-  }
-  return wins / n;
+export interface WinShare {
+  readonly duels: number;
+  /** How often A wins, a tie counting half. */
+  readonly share: number;
+  /** 1.96 × the sample σ of the duels' 1, ½, 0 / √duels. */
+  readonly halfWidth: number;
+  readonly meanA: number;
+  readonly meanB: number;
+}
+
+/** Over duels between A (grands[0]) and B (grands[1]). */
+export function winShare(duels: readonly { readonly grands: readonly [number, number] }[]): WinShare {
+  const n = duels.length;
+  const outcome = duels.map(({ grands: [a, b] }): number => (a > b ? 1 : a === b ? 0.5 : 0));
+  const share = outcome.reduce((s, x) => s + x, 0) / n;
+  const variance = outcome.reduce((s, x) => s + (x - share) * (x - share), 0) / (n - 1);
+  return {
+    duels: n,
+    share,
+    halfWidth: (1.96 * Math.sqrt(variance)) / Math.sqrt(n),
+    meanA: duels.reduce((s, d) => s + d.grands[0], 0) / n,
+    meanB: duels.reduce((s, d) => s + d.grands[1], 0) / n,
+  };
 }

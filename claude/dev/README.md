@@ -21,3 +21,4 @@ capability (an audit, a spike) still takes the next number.
 | [004-bot-core](004-bot-core/) | `BOT-CORE` (part) | done | The bot decides and plays: box value, hold evaluation, horizon, profiles — Classic; Color at horizon 0 |
 | [005-bot-color](005-bot-color/) | `BOT-CORE` (part) | done | Color at horizons 1 and 2: one exact search for both modes over the dice space (D-012) |
 | [006-sim](006-sim/) | `SIM` (part) | done | The simulator: the Magister's tables by precision (D-014), reports, §12 |
+| [007-bot-table](007-bot-table/) | `BOT-CORE` (part) | done | The standings: opponents in view, projection, dynamic risk within `riskMax`, closing out; duels in the simulator (D-016) |

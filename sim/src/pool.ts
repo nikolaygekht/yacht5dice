@@ -3,18 +3,18 @@
 // returned, so the run adds them exactly as the in-process runner would. Workers run `worker.ts`
 // under tsx (DECISIONS.md D-015).
 import { Worker } from 'node:worker_threads';
+import type { DuelJob, DuelResult } from './playDuel';
 import type { Job, MatchResult } from './playMatch';
 import type { MatchRunner } from './runner';
 
-interface Request {
-  readonly job: Job;
-  readonly from: number;
-  readonly to: number;
-}
+/** What a worker is asked: solo matches or duels, indexes from…to−1. */
+export type Request =
+  | { readonly kind: 'matches'; readonly job: Job; readonly from: number; readonly to: number }
+  | { readonly kind: 'duels'; readonly job: DuelJob; readonly from: number; readonly to: number };
 
 interface Pending {
   readonly request: Request;
-  readonly done: (results: MatchResult[]) => void;
+  readonly done: (results: unknown[]) => void;
   readonly fail: (error: Error) => void;
 }
 
@@ -36,12 +36,21 @@ export class WorkerPoolRunner implements MatchRunner {
     }
   }
 
-  async run(job: Job, from: number, to: number): Promise<MatchResult[]> {
+  run(job: Job, from: number, to: number): Promise<MatchResult[]> {
+    return this.#spread(from, to, (a, b) => ({ kind: 'matches', job, from: a, to: b })) as Promise<MatchResult[]>;
+  }
+
+  duels(job: DuelJob, from: number, to: number): Promise<DuelResult[]> {
+    return this.#spread(from, to, (a, b) => ({ kind: 'duels', job, from: a, to: b })) as Promise<DuelResult[]>;
+  }
+
+  /** from…to−1 cut into chunks, each to the next free worker; the results back in index order. */
+  async #spread(from: number, to: number, request: (from: number, to: number) => Request): Promise<unknown[]> {
     const chunk = Math.max(1, Math.ceil((to - from) / (this.size * CHUNKS_PER_WORKER)));
-    const parts: Promise<MatchResult[]>[] = [];
+    const parts: Promise<unknown[]>[] = [];
     for (let start = from; start < to; start += chunk) {
-      const request = { job, from: start, to: Math.min(start + chunk, to) };
-      parts.push(new Promise((done, fail) => this.#submit({ request, done, fail })));
+      const r = request(start, Math.min(start + chunk, to));
+      parts.push(new Promise((done, fail) => this.#submit({ request: r, done, fail })));
     }
     // the chunks are in index order, and each chunk's results are
     return (await Promise.all(parts)).flat();
@@ -60,7 +69,7 @@ export class WorkerPoolRunner implements MatchRunner {
     while (this.#idle.length > 0 && this.#queue.length > 0) {
       const worker = this.#idle.pop() as Worker;
       const pending = this.#queue.shift() as Pending;
-      const onMessage = (results: MatchResult[]) => {
+      const onMessage = (results: unknown[]) => {
         worker.off('error', onError);
         this.#idle.push(worker);
         pending.done(results);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classicRules, colorRules, magistr, tablesFromData, tema, type Profile } from '@yacht/engine';
+import type { DuelJob } from '../../src/playDuel';
 import { playMatch, type Job, type MatchResult } from '../../src/playMatch';
 import { InProcessRunner, type MatchRunner } from '../../src/runner';
 import { runTables, type TableRunOptions } from '../../src/runTables';
@@ -12,6 +13,9 @@ class Recording implements MatchRunner {
     const results = await this.#inner.run(job, from, to);
     this.calls.push({ job, results });
     return results;
+  }
+  duels(job: DuelJob, from: number, to: number) {
+    return this.#inner.duels(job, from, to);
   }
 }
 

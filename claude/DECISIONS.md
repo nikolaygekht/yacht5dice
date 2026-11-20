@@ -283,6 +283,62 @@ engine import, or a resolver setting, for a tool.
 
 ---
 
+### D-016 · How the bot reads the standings
+*2026-11-19*
+
+**Context.** `GAME-DESIGN.md` §8.7 left open how far the standings may push risk, what the bot sees
+of opponents outside Duplicate, and what "maximum possible" and "guaranteed loss" mean.
+
+**Decision.** The user's: (1) a per-character ceiling `riskMax` (default 0.5) — `λ_eff` stays in
+`[−0.5, riskMax]`, and "playing for a miracle" is `riskMax`; (2) the bot sees opponents' cards as
+they stand, except in Duplicate, where it sees them as at the start of the round; (3) a player's
+maximum possible counts the open boxes and a reachable upper bonus, not future Yacht bonuses;
+(4) the simulator plays real bot-against-bot matches, and measures what the standings are worth.
+Also corrected: the projection counted the upper bonus twice once it was earned.
+
+**Rejected.** *A fixed cap of ±0.5* — one ceiling for every character, though a cautious one
+should stay cautious when behind. *Round-start cards in every mode* — the bot would know less than
+a person in its seat. *Yacht bonuses in the maximum* — a looser bound that would almost never let
+the bot close out, against a rare miss. *Head-to-head from solo matches* — it cannot show the
+standings at all.
+
+---
+
+### D-017 · The standings are for a livelier game, not a stronger bot
+*2026-11-20*
+
+**Context.** Step 007 measured §8.7's dynamic risk: the Magister reading the standings beats
+himself not reading them in 48.6% ± 1.0% (Classic) and 48.8% ± 1.0% (Color) of duels, about 9
+points a match lower — the leader's caution costs more mean than it saves in spread.
+
+**Decision.** The user's: the goal is a game that is interesting for a person, not an unbeatable
+opponent; an opponent who gambles when behind and tightens up when ahead is more interesting. The
+dynamic risk stays, as §8.7 writes it, for every character that has it. The Magister reads the
+standings less — `tableAwareness` 1 → 0.5, a starting value for calibration — and Margo, whose
+character is the standings, keeps 1. Calibration (009) measures strength with the standings on.
+
+**Rejected.** *Switching the dynamic risk off* — the strongest bot, and a duller one. *Changing
+§8.7 until it adds strength* ("only when behind", "only late") — optimizes the wrong goal; it may
+still come back in calibration as a character trait, not a fix.
+
+---
+
+### D-018 · Mutation testing runs periodically, in one pass
+*2026-11-20*
+
+**Context.** `DEV_APPROACH.md` ran StrykerJS before every step closed, and steps 005–007 re-ran
+the whole set after each round of new tests — a few minutes a run, many runs a step.
+
+**Decision.** The user's: for this project, mutation testing runs periodically — before a
+milestone, or after a few steps that change logic — not at every step. A run is worked through in
+one pass; after fixes only the touched files are re-run (`--mutate <file>`). `npm run verify` and
+the planned breaks stay at every step close: they are the gate.
+
+**Rejected.** *Every step, re-run until clean* — minutes per run, and most of each re-run confirms
+what the last one said.
+
+---
+
 ## Proposed (from the sketches, awaiting confirmation)
 
 | # | Proposal |

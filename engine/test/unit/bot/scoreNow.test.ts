@@ -19,6 +19,8 @@ const params: ProfileParams = {
   impatience: 0,
   stopValue: null,
   tieBreak: 'lowestReserve',
+  tableAwareness: 0,
+  riskMax: 0.5,
 };
 
 /** Every five-dice multiset where the table and the direct best V over the legal boxes differ. */

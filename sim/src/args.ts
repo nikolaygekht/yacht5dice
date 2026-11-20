@@ -1,10 +1,14 @@
-// Entity (rule): the simulator's command line, parsed once where it enters. Three commands with
+// Entity (rule): the simulator's command line, parsed once where it enters. Four commands with
 // GAME-DESIGN §10.1–10.2 and §12's defaults; flags override them. Anything else is refused with what
 // was wrong.
 //   tables <mode>   the measured tables (§10.1)
 //   report <mode>   each profile's play (§10.2): until the mean is within ±2 points — a first look
 //                   before calibration; §10.3's levels are 10 and more points apart
 //   combos          §12's chance to make a box in a turn, 200,000 turns each
+//   effect <mode>   the Magister reading the standings against himself not reading them (D-016), in
+//                   duels until the win share is within ±1% — the effect is expected to be a few
+//                   points of share, so ±1% tells it from none
+// Report head-to-heads: duels until ±2% — enough to tell §10.3's 60% from 56% or 64%.
 import type { RulesMode } from '@yacht/engine';
 import type { TableRunOptions } from './runTables';
 
@@ -25,6 +29,18 @@ export interface ReportCommand {
   readonly cap: number;
   /** Points. */
   readonly halfWidth: number;
+  readonly duels: { readonly batch: number; readonly cap: number; readonly halfWidth: number };
+}
+
+export interface EffectCommand {
+  readonly command: 'effect';
+  readonly mode: RulesMode;
+  readonly workers: number | null;
+  readonly runSeed: number;
+  readonly batch: number;
+  readonly cap: number;
+  /** A share. */
+  readonly halfWidth: number;
 }
 
 export interface CombosCommand {
@@ -33,7 +49,7 @@ export interface CombosCommand {
   readonly turns: number;
 }
 
-export type Command = TablesCommand | ReportCommand | CombosCommand;
+export type Command = TablesCommand | ReportCommand | EffectCommand | CombosCommand;
 
 const MODES: readonly RulesMode[] = ['classic', 'color'];
 const FLAGS = ['--seed', '--batch', '--cap', '--workers', '--turns'] as const;
@@ -46,8 +62,8 @@ export function parseArgs(argv: readonly string[]): Command {
     const flags = flagsOf(rest);
     return { command, seed: flags.get('--seed') ?? SEED, turns: flags.get('--turns') ?? 200_000 };
   }
-  if (command !== 'tables' && command !== 'report') {
-    throw new Error(`a command is needed: tables <mode>, report <mode> or combos — not "${command ?? ''}"`);
+  if (command !== 'tables' && command !== 'report' && command !== 'effect') {
+    throw new Error(`a command is needed: tables <mode>, report <mode>, effect <mode> or combos — not "${command ?? ''}"`);
   }
   const [mode, ...more] = rest;
   if (!MODES.includes(mode as RulesMode)) throw new Error(`a mode is needed: classic or color — not "${mode ?? ''}"`);
@@ -56,7 +72,19 @@ export function parseArgs(argv: readonly string[]): Command {
   const workers = flags.get('--workers') ?? null;
   const runSeed = flags.get('--seed') ?? SEED;
   if (command === 'report') {
-    return { command, mode: m, workers, runSeed, batch: flags.get('--batch') ?? 1000, cap: flags.get('--cap') ?? 20_000, halfWidth: 2 };
+    return {
+      command,
+      mode: m,
+      workers,
+      runSeed,
+      batch: flags.get('--batch') ?? 1000,
+      cap: flags.get('--cap') ?? 20_000,
+      halfWidth: 2,
+      duels: { batch: 500, cap: 20_000, halfWidth: 0.02 },
+    };
+  }
+  if (command === 'effect') {
+    return { command, mode: m, workers, runSeed, batch: flags.get('--batch') ?? 1000, cap: flags.get('--cap') ?? 50_000, halfWidth: 0.01 };
   }
   return {
     command,

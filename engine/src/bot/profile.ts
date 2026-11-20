@@ -26,6 +26,10 @@ export interface ProfileParams {
   readonly stopValue: number | null;
   /** On equal values: boxes in this order first, the rest in scorecard order — or the lowest reserve first. */
   readonly tieBreak: readonly BoxId[] | 'lowestReserve';
+  /** 0…1: how much the standings move its risk (§8.7). */
+  readonly tableAwareness: number;
+  /** risk…0.5: the most risk the standings can push it to (§8.7). */
+  readonly riskMax: number;
 }
 
 export interface Profile {
@@ -58,6 +62,8 @@ export function checkParams(params: ProfileParams): void {
   inRange(params.risk, -0.5, 0.5, 'risk');
   inRange(params.colorAwareness, 0, 1, 'colorAwareness');
   inRange(params.impatience, 0, 15, 'impatience');
+  inRange(params.tableAwareness, 0, 1, 'tableAwareness');
+  inRange(params.riskMax, params.risk, 0.5, 'riskMax');
   for (const [box, w] of Object.entries(params.boxW)) inRange(w, 0, Number.MAX_VALUE, `boxW.${box}`);
   if (params.stopValue !== null) inRange(params.stopValue, 0, Number.MAX_VALUE, 'stopValue');
   const order = params.tieBreak;

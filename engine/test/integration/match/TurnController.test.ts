@@ -13,9 +13,13 @@ import { violation } from '../../support/violation';
 
 const show = (roll: Roll) => roll.map(text).join(' ');
 
-/** `base`'s line-up rule, with scripted dice: `dice(seat, round)` is what that turn brings. */
+/** `base`'s line-up rule and view of the others, with scripted dice: `dice(seat, round)` is what that turn brings. */
 function scripted(base: ModeRules, dice: (seat: number, round: number) => string): ModeRules {
-  return { allows: base.allows, dice: () => ({ sourceFor: (seat, round) => scriptedSource(dice(seat, round)) }) };
+  return {
+    allows: base.allows,
+    opponentsAtRoundStart: base.opponentsAtRoundStart,
+    dice: () => ({ sourceFor: (seat, round) => scriptedSource(dice(seat, round)) }),
+  };
 }
 
 /** Plays one turn as `plan` says, through the controller. */

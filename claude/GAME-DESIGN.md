@@ -476,6 +476,7 @@ profile:
     reserveW: 0..1              # how much it values boxes' future (0 — greedy)
     bonusW: 0..1.5              # how much it values the upper bonus
     risk: -0.5..+0.5            # λ in μ + λσ
+    riskMax: risk..+0.5         # the most risk the standings can push λ to (§8.7); default 0.5
     boxW:                       # box weights, default 1.0
       Yacht: 1.0
       ...
@@ -506,17 +507,40 @@ when they fall into its lap, but doesn't spend rerolls on them.
 
 ### 8.7 Standings and reproducibility
 
-**Projection.** `Proj(p) = p's current score + Σ_open Reserve[b][turnsLeft] + 35 × P_bonus`.
-Deficit `D = max_opponents Proj − Proj(me)`.
+**What the bot sees of its opponents.** Their cards as they stand — in Free game and Battle
+including the turns already played this round, as a person at the table would see them. In
+**Duplicate**, as they stood at the start of the round: the person plays the round first, and the
+bot must not see how they played the same dice (§8.1).
 
-**Dynamic risk.** `λ_eff = λ + tableAwareness × clamp(D / 40, −1, 1) × 0.4`.
-The one behind takes risks, the leader plays safe. With `tableAwareness = 0` behavior does
-not depend on opponents.
+**Projection.** `Proj(p) = p's grand total + Σ_open Reserve[b][n] + B × P_bonus(open upper,
+upper total)`, where `n` is p's turns still to play, this one included, and `B` the upper bonus
+(35, from the rules config) — the last term only while p has not yet earned the bonus (once earned
+it is in the grand total). Deficit `D = max_opponents Proj − Proj(me)`; with no opponent, `D = 0`.
 
-**Closing out.** In the last round, if scoring a box now guarantees a win (my total > every
-opponent's maximum possible), the bot scores it without rerolling. If a loss is guaranteed
-whatever happens — `λ_eff = +0.5` (playing for a miracle). Applies only when
-`tableAwareness > 0`.
+**Dynamic risk.** `λ_eff = clamp(λ + tableAwareness × clamp(D / 40, −1, 1) × 0.4, −0.5, riskMax)`.
+The one behind takes risks, the leader plays safe — each character only as far as its own
+`riskMax` (default 0.5). With `tableAwareness = 0` behavior does not depend on opponents. `λ_eff`
+replaces `λ` everywhere in the decision (§8.4), the choices inside the search included.
+
+**Livelier, not stronger.** Reading the standings makes a bot more human — the one behind gambles,
+the one ahead plays safe — and that is why it is there; it does not make the bot stronger. Measured
+(step 007): the Magister with `tableAwareness` 1 beats himself without it in only 48.6% ± 1.0%
+(Classic) and 48.8% ± 1.0% (Color), about 9 points a match lower. That cost is accepted: the
+Magister reads the standings less (0.5, §9.1) — then 49.3% ± 1.0% (Classic) and 49.9% ± 1.0%
+(Color), about 5 points a match — and Margo, whose character it is, fully; calibration (§10.3) sets
+strength with the standings on, as the bots play (`DECISIONS.md` D-017).
+
+**Closing out** — on the bot's last turn, only when `tableAwareness > 0`:
+- **A player's maximum possible** is their grand total + the most each open box can score (an
+  upper box five of its face; Three/Four of a Kind and Chance 30; the fixed boxes their points)
+  + the upper bonus if not yet earned and still reachable. Future Yacht and Color Yacht bonuses
+  are **not** counted: the bound is what the boxes can give.
+- **A guaranteed win:** scoring some legal box now leaves the bot's total (with the bonuses that
+  scoring earns) strictly above every opponent's maximum possible. The bot scores it without
+  rerolling — of such boxes, the one with the highest `V`. (An opponent's later Yacht bonus can
+  still beat it: a rare, accepted miss.)
+- **A guaranteed loss:** the bot's own maximum possible is below some opponent's grand total. Then
+  `λ_eff = riskMax` — playing for a miracle.
 
 **Reproducibility.** Every random choice the bot makes (§8.8 layers, tie-breaks) draws from
 `rng = hash(matchSeed, playerId, turn, rollsUsed, purpose)`.
@@ -647,7 +671,8 @@ names are for the Russian localization (D-003). Level is a guideline from 1 (wea
 | colorAwareness | 1 | 0.3 | 1 | 1 | 0.2 | 0.9 | 1 |
 | impatience | 10 | 3 | 0 | 0 | 0 | 0 | 0 |
 | stopValue (horizon 0) | 20 | — | — | — | — | — | — |
-| tableAwareness | 0 | 0 | 0 | 0.3 | 0.3 | 1 | 1 |
+| tableAwareness | 0 | 0 | 0 | 0.3 | 0.3 | 1 | 0.5 |
+| riskMax (§8.7) | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 |
 | tieBreak (where the 0 goes) | upper bottom-up, then lower in order | Chance, Yacht, 4K, … | Aces, Twos, Threes, Chance, … | as Magister | as Magister | as Magister | by lowest Reserve |
 | temperature T | 4 | 2 | 3 | 1.5 | 1 | 0.8 | 0.5 |
 | mood: risk / boxW / bonusW | 0.1 / 0.15 / 0 | 0.1 / 0.1 / 0.2 | 0.2 / 0.15 / 0.1 | 0.1 / 0.1 / 0.2 | 0.1 / 0.1 / 0.2 | 0.1 / 0.1 / 0.2 | 0.05 / 0.05 / 0.1 |

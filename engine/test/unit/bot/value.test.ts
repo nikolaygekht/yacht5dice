@@ -19,6 +19,8 @@ const plain: ProfileParams = {
   impatience: 0,
   stopValue: null,
   tieBreak: 'lowestReserve',
+  tableAwareness: 0,
+  riskMax: 0.5,
 };
 
 /**

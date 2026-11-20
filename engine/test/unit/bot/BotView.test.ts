@@ -29,11 +29,22 @@ describe('BotView — what the bot may see (§8.1)', () => {
     expect(view.turnsLeft).toBe(13);
   });
 
-  it('nothing else: exactly these five fields', () => {
+  it('the opponents’ cards, as the match lets this seat see them (§8.7)', () => {
+    const { match: m, turns } = match(['human', 'bot'], '1 2 3 4 6  5 5 5 5 5  5 5 5 5 5');
+    turns.begin().roll();
+    turns.finish('chance');
+    const rolls = turns.begin();
+    rolls.roll();
+    // Free game: the person's card as it stands — this round's Chance in it
+    expect(viewFor(m, rolls).opponents).toEqual(m.opponentsOf(1));
+    expect(viewFor(m, rolls).opponents[0]?.score('chance')).toBe(16);
+  });
+
+  it('nothing else: exactly these six fields — the opponents added by §8.7', () => {
     const { match: m, turns } = match(['bot'], '1 2 3 4 6');
     const rolls = turns.begin();
     rolls.roll();
-    expect(Object.keys(viewFor(m, rolls)).sort()).toEqual(['card', 'dice', 'rollsUsed', 'rules', 'turnsLeft']);
+    expect(Object.keys(viewFor(m, rolls)).sort()).toEqual(['card', 'dice', 'opponents', 'rollsUsed', 'rules', 'turnsLeft']);
   });
 
   it('turns left counts this one: 1 on the last turn', () => {

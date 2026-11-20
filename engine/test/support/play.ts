@@ -4,7 +4,7 @@ import { Bot } from '../../src/bot/Bot';
 import { BotTurnController, type BotStep } from '../../src/bot/BotTurnController';
 import type { Profile } from '../../src/bot/profile';
 import { startingTables } from '../../src/bot/tables';
-import { Match } from '../../src/match/Match';
+import { Match, type TurnPosition } from '../../src/match/Match';
 import type { ModeRules, SeatKind } from '../../src/match/modes';
 import { TurnController } from '../../src/match/TurnController';
 import type { RulesConfig } from '../../src/rules/config';
@@ -18,8 +18,8 @@ const show = (s: BotStep) =>
     ? `rolled ${s.dice.map(text).join(' ')}${s.decision ? ` after holding ${s.decision.action.kind === 'hold' ? s.decision.action.mask : '?'}` : ''}`
     : `scored ${s.box} (${s.decision.value.toFixed(6)})`;
 
-/** The person's way to play: one roll, then a box chosen by `pick` among the legal ones. */
-export type Person = (legal: readonly string[]) => string;
+/** The person's way to play: one roll, then a box chosen among the legal ones — maybe by round. */
+export type Person = (legal: readonly string[], round: number) => string;
 export const firstBox: Person = (legal) => legal[0] ?? '';
 export const lastBox: Person = (legal) => legal[legal.length - 1] ?? '';
 
@@ -39,7 +39,8 @@ export function play(rules: RulesConfig, mode: ModeRules, lineUp: SeatKind[], se
       rolls.roll();
       const dice = rolls.dice?.values;
       if (!dice) throw new Error('no dice');
-      turns.finish(person(scoring.options(dice, match.onTurn.card).map((o) => o.box)) as never);
+      const round = (match.current as TurnPosition).round;
+      turns.finish(person(scoring.options(dice, match.onTurn.card).map((o) => o.box), round) as never);
       continue;
     }
     let rolled = 0;

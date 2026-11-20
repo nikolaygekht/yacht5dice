@@ -12,6 +12,8 @@ const base: ProfileParams = {
   impatience: 0,
   stopValue: null,
   tieBreak: 'lowestReserve',
+  tableAwareness: 0,
+  riskMax: 0.5,
 };
 
 describe('profiles (§8.6)', () => {
@@ -42,8 +44,8 @@ describe('profiles (§8.6)', () => {
 
   it('accepts the ends of every range', () => {
     for (const p of [
-      { horizon: 0, reserveW: 0, bonusW: 0, risk: -0.5, colorAwareness: 0, impatience: 0 },
-      { horizon: 2, reserveW: 1, bonusW: 1.5, risk: 0.5, colorAwareness: 1, impatience: 15 },
+      { horizon: 0, reserveW: 0, bonusW: 0, risk: -0.5, colorAwareness: 0, impatience: 0, tableAwareness: 0, riskMax: -0.5 },
+      { horizon: 2, reserveW: 1, bonusW: 1.5, risk: 0.5, colorAwareness: 1, impatience: 15, tableAwareness: 1, riskMax: 0.5 },
     ] as const) {
       expect(() => checkParams({ ...base, ...p })).not.toThrow();
     }
@@ -58,6 +60,11 @@ describe('profiles (§8.6)', () => {
     ['risk', { risk: 0.6 }],
     ['colorAwareness', { colorAwareness: 1.5 }],
     ['impatience', { impatience: 16 }],
+    ['tableAwareness', { tableAwareness: -0.1 }],
+    ['tableAwareness', { tableAwareness: 1.1 }],
+    ['riskMax', { riskMax: 0.6 }],
+    // a ceiling below the bot's own appetite (§8.6: riskMax is risk…0.5)
+    ['riskMax', { risk: 0.2, riskMax: 0.1 }],
     ['impatience', { impatience: Number.NaN }],
     ['boxW', { boxW: { yacht: -1 } }],
     ['stopValue', { stopValue: -5 }],
