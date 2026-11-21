@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { magistr, tema } from '@yacht/engine';
-import { playDuel, type DuelJob } from '../../src/playDuel';
+import { playDuel, type DuelJob, type DuelResult } from '../../src/playDuel';
 import { WorkerPoolRunner } from '../../src/pool';
-import { InProcessRunner } from '../../src/runner';
+import { InProcessRunner, type MatchRunner } from '../../src/runner';
 import { runDuels } from '../../src/runDuels';
 
 const job: DuelJob = { mode: 'classic', profiles: [magistr, tema], tables: null, runSeed: 4 };
@@ -38,5 +38,40 @@ describe('T7 — duels: two bots, one match, the standings between them (§8.7)'
     } finally {
       await pool.close();
     }
+  });
+});
+
+/** Duels scripted by index: A wins where `wins(i)`. */
+const scripted = (wins: (i: number) => boolean): MatchRunner => ({
+  run: () => Promise.reject(new Error('no solo matches here')),
+  duels: (_, from, to) =>
+    Promise.resolve(
+      Array.from({ length: to - from }, (_, k): DuelResult => {
+        const i = from + k;
+        return { index: i, first: (i % 2) as 0 | 1, grands: wins(i) ? [1, 0] : [0, 1] };
+      }),
+    ),
+});
+
+describe('K3 — duels decided where they can be (D-020)', () => {
+  // a half-width of −1 is never reached: only the threshold or the cap can stop these
+  const o = { job, batch: 4, cap: 40, halfWidth: -1 };
+
+  it('stops once the interval lies wholly above the threshold — or wholly below', async () => {
+    expect((await runDuels(scripted(() => true), { ...o, threshold: 0.6 })).result.duels).toBe(4);
+    expect((await runDuels(scripted(() => false), { ...o, threshold: 0.6 })).result.duels).toBe(4);
+  });
+
+  it('runs on while the interval still holds it', async () => {
+    // half and half: after 4 the interval is 0.5 ± 0.57 and holds 0.9; after 8, 0.5 ± 0.37 and does not
+    expect((await runDuels(scripted((i) => i % 2 === 0), { ...o, threshold: 0.9 })).result.duels).toBe(8);
+    // an interval that only touches the threshold does not clear it: four wins, 100% ± 0, against 100%
+    expect((await runDuels(scripted(() => true), { ...o, threshold: 1 })).result.duels).toBe(40);
+    // at the threshold itself it never clears: the cap
+    expect((await runDuels(scripted((i) => i % 2 === 0), { ...o, threshold: 0.5 })).result).toMatchObject({ duels: 40, share: 0.5 });
+  });
+
+  it('without a threshold, only the half-width or the cap', async () => {
+    expect((await runDuels(scripted(() => true), o)).result.duels).toBe(40);
   });
 });

@@ -71,3 +71,14 @@ describe('C2 — E_0 for every five dice: the best V over the legal boxes (§8.3
     expect(mismatches(classic, classicRules, card(classicRules, { yacht: 50, fives: 15 }))).toEqual([]);
   });
 });
+
+describe('R6 — the best box of each five dice, for the explanation (§8.9)', () => {
+  it('on a tie the first: the first empty value box, before any colour box; none below five dice', () => {
+    const color = buildSpace('color');
+    const c = card(colorRules, { aces: 0 });
+    const { best } = scoreNow(color, c, colorRules, () => 10);
+    const fives = Array.from(color.full).filter((k) => !color.isYacht(k));
+    expect(new Set(fives.map((k) => best[k]))).toEqual(new Set(['twos']));
+    expect(best[0]).toBeUndefined();
+  });
+});

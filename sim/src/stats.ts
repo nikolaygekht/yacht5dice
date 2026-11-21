@@ -1,6 +1,7 @@
 // Entity (rule): a profile's report from its solo matches (GAME-DESIGN §10.2) — how much it scores
 // and how sure we are of it, how often it makes the upper bonus and Yachts, how many boxes it zeros,
-// how much it uses the colour boxes, how long it thinks; and a head-to-head between two profiles.
+// how much it uses the colour boxes, how long it thinks; a head-to-head between two profiles; and two
+// profiles over the same seeds, match by match.
 import { COLOR_BOXES, type BoxId, type RulesConfig } from '@yacht/engine';
 import type { MatchResult } from './playMatch';
 
@@ -70,4 +71,21 @@ export function winShare(duels: readonly { readonly grands: readonly [number, nu
     meanA: duels.reduce((s, d) => s + d.grands[0], 0) / n,
     meanB: duels.reduce((s, d) => s + d.grands[1], 0) / n,
   };
+}
+
+export interface Paired {
+  readonly n: number;
+  /** The mean of a[i] − b[i]. */
+  readonly mean: number;
+  /** 1.96 × the sample σ of the differences / √n. */
+  readonly halfWidth: number;
+}
+
+/** Two profiles over the same match seeds: their differences, match by match. */
+export function paired(a: readonly number[], b: readonly number[]): Paired {
+  const n = a.length;
+  const d = a.map((x, i) => x - (b[i] as number));
+  const mean = d.reduce((s, x) => s + x, 0) / n;
+  const variance = d.reduce((s, x) => s + (x - mean) * (x - mean), 0) / (n - 1);
+  return { n, mean, halfWidth: (1.96 * Math.sqrt(variance)) / Math.sqrt(n) };
 }

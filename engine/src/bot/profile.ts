@@ -28,6 +28,13 @@ export interface MoodAmplitudes {
   readonly bonusW: number;
 }
 export type RulesMode = 'classic' | 'color';
+const MODES: readonly RulesMode[] = ['classic', 'color'];
+
+/** How strong a profile plays in a mode (D-020): basic, strong, or the top — the Magister. */
+export type Tier = 'basic' | 'strong' | 'top';
+
+/** §10.3: a strong or top bot never loses more than this to layer 1 in one decision. */
+export const GROSS_REGRET = 10;
 
 export interface ProfileParams {
   /** How many rolls ahead the bot sees (§8.5). */
@@ -66,6 +73,7 @@ export interface ProfileParams {
 export interface Profile {
   readonly id: string;
   readonly homeMode: RulesMode | null;
+  readonly tier: Readonly<Record<RulesMode, Tier>>;
   readonly base: ProfileParams;
   readonly classic?: Partial<ProfileParams>;
   readonly color?: Partial<ProfileParams>;
@@ -77,8 +85,28 @@ export function modeOf(rules: RulesConfig): RulesMode {
 
 /** The profile's parameters for a match under `rules`: the base, with that mode's overrides. */
 export function resolve(profile: Profile, rules: RulesConfig): ProfileParams {
-  const override = profile[modeOf(rules)] ?? {};
+  return paramsFor(profile, modeOf(rules));
+}
+
+function paramsFor(profile: Profile, mode: RulesMode): ProfileParams {
+  const override = profile[mode] ?? {};
   return { ...profile.base, ...override, boxW: { ...profile.base.boxW, ...override.boxW } };
+}
+
+/**
+ * Refuses a profile whose parameters in either mode are out of range — or that is strong or top
+ * in a mode where it could make a gross error: layer 1 never chooses beyond cutoffK × T (§8.8),
+ * so that is the most it can lose in a decision (§10.3).
+ */
+export function checkProfile(profile: Profile): void {
+  for (const mode of MODES) {
+    const params = paramsFor(profile, mode);
+    checkParams(params);
+    const cutoff = params.cutoffK * params.temperature;
+    if (profile.tier[mode] !== 'basic' && cutoff > GROSS_REGRET) {
+      throw new RangeError(`${profile.id} is ${profile.tier[mode]} in ${mode}: cutoffK × T is at most ${GROSS_REGRET}, not ${cutoff}`);
+    }
+  }
 }
 
 function inRange(value: number, min: number, max: number, name: string): void {

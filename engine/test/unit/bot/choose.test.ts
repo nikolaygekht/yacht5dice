@@ -39,3 +39,18 @@ describe('R4 — layer 1: choosing among near-equals (§8.8)', () => {
     expect(drawn).toBe(0);
   });
 });
+
+describe('R4 — layer 1 at its edges', () => {
+  it('T = 0 with a tie: the first, no draw', () => {
+    let drawn = 0;
+    const counting: Rng = { nextUint32: () => (drawn++, 0xffff_ffff) };
+    expect(choose(opts(10, 10), 0, 3, counting)).toEqual({ index: 0, regret: 0 });
+    expect(drawn).toBe(0);
+  });
+
+  it('weights by the difference from the best, not the values: scores in the hundreds do not overflow', () => {
+    // 400 and 399 at T 1: weights 1 and e⁻¹, as for 10 and 9 — a draw at 0.1 the first, at 0.9 the second
+    expect(choose(opts(400, 399), 1, 3, words(0.1))).toEqual({ index: 0, regret: 0 });
+    expect(choose(opts(400, 399), 1, 3, words(0.9))).toEqual({ index: 1, regret: 1 });
+  });
+});

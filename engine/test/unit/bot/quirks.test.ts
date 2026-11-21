@@ -69,11 +69,28 @@ describe('R5 — the in-character mistakes of §9.2, as DESIGN.md makes them exa
     expect(fires('iris.colourOverNumbers', view('4r 4g 4b 2r 6r', 1))).toEqual({ kind: 'hold', mask: 0b11001 });
     expect(fires('iris.colourOverNumbers', view('4r 4g 1b 2r 6r', 1))).toBeNull(); // two fours
     expect(fires('iris.colourOverNumbers', view('4r 4g 4b 2g 6b', 1))).toBeNull(); // two of each colour
+    expect(fires('iris.colourOverNumbers', view('4r 4g 4b 2r 6r', 3))).toBeNull(); // no rolls left
+    expect(fires('iris.colourOverNumbers', view('4r 4r 4r 2r 6r', 1))).toBeNull(); // a flush: nothing to roll for
+    expect(fires('iris.colourOverNumbers', view('4r 4g 4b 2r 6r', 1, card(classicRules)))).toBeNull(); // Classic
   });
 
   it('Old Frank, “didn’t notice the flush”: Color, 4+ of a colour → colour awareness 0 for this decision', () => {
     expect(fires('fedor.missedFlush', view('1b 2b 3b 4b 6g', 1))).toEqual({ kind: 'params', params: { colorAwareness: 0 } });
     expect(fires('fedor.missedFlush', view('1b 2b 3b 4r 6g', 1))).toBeNull();
     expect(fires('fedor.missedFlush', view('1b 2b 3b 4b 6g', 1, card(classicRules)))).toBeNull();
+  });
+});
+
+describe('R5 — the quirks read the bot’s V, not the score', () => {
+  it('Timmy’s Chance: below 15 strictly — a best V of exactly 15 is not', () => {
+    const v = view('1 1 2 3 5', 1);
+    expect(triggered('tema.chanceJustInCase', v, () => 15)).toBeNull();
+    expect(triggered('tema.chanceJustInCase', v, () => 14.99)).toEqual({ kind: 'score', box: 'chance' });
+  });
+
+  it('Mrs. Pemberton’s box: the face’s box when its V is higher, and on a tie', () => {
+    const v = view('5 5 5 5 2', 2);
+    expect(triggered('zina.yachtFrivolous', v, (box) => (box === 'fives' ? 30 : 22))).toEqual({ kind: 'score', box: 'fives' });
+    expect(triggered('zina.yachtFrivolous', v, () => 22)).toEqual({ kind: 'score', box: 'fives' });
   });
 });

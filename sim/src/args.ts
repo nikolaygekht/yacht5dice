@@ -8,8 +8,13 @@
 //   effect <mode>   the Magister reading the standings against himself not reading them (D-016), in
 //                   duels until the win share is within ±1% — the effect is expected to be a few
 //                   points of share, so ±1% tells it from none
+//   check <mode>    §10.3's verdicts (D-020): solo to ±2 points (the tiers are ≈ 20 apart); each
+//                   duel until its interval clears 60% (or 50%), or to ±1% — a pair at 61% is told
+//                   from one at 59%; the Magister's cost of randomness until it clears 3 points, or to
+//                   ±0.5
 // Report head-to-heads: duels until ±2% — enough to tell §10.3's 60% from 56% or 64%.
 import type { RulesMode } from '@yacht/engine';
+import type { CheckOptions } from './runCheck';
 import type { TableRunOptions } from './runTables';
 
 export interface TablesCommand {
@@ -49,7 +54,15 @@ export interface CombosCommand {
   readonly turns: number;
 }
 
-export type Command = TablesCommand | ReportCommand | EffectCommand | CombosCommand;
+export interface CheckCommand {
+  readonly command: 'check';
+  readonly mode: RulesMode;
+  readonly workers: number | null;
+  /** The profiles are the roster's. */
+  readonly options: Omit<CheckOptions, 'profiles'>;
+}
+
+export type Command = TablesCommand | ReportCommand | EffectCommand | CheckCommand | CombosCommand;
 
 const MODES: readonly RulesMode[] = ['classic', 'color'];
 const FLAGS = ['--seed', '--batch', '--cap', '--workers', '--turns'] as const;
@@ -62,8 +75,8 @@ export function parseArgs(argv: readonly string[]): Command {
     const flags = flagsOf(rest);
     return { command, seed: flags.get('--seed') ?? SEED, turns: flags.get('--turns') ?? 200_000 };
   }
-  if (command !== 'tables' && command !== 'report' && command !== 'effect') {
-    throw new Error(`a command is needed: tables <mode>, report <mode>, effect <mode> or combos — not "${command ?? ''}"`);
+  if (command !== 'tables' && command !== 'report' && command !== 'effect' && command !== 'check') {
+    throw new Error(`a command is needed: tables <mode>, report <mode>, effect <mode>, check <mode> or combos — not "${command ?? ''}"`);
   }
   const [mode, ...more] = rest;
   if (!MODES.includes(mode as RulesMode)) throw new Error(`a mode is needed: classic or color — not "${mode ?? ''}"`);
@@ -81,6 +94,21 @@ export function parseArgs(argv: readonly string[]): Command {
       cap: flags.get('--cap') ?? 20_000,
       halfWidth: 2,
       duels: { batch: 500, cap: 20_000, halfWidth: 0.02 },
+    };
+  }
+  if (command === 'check') {
+    return {
+      command,
+      mode: m,
+      workers,
+      options: {
+        mode: m,
+        runSeed,
+        solo: { batch: 1000, cap: 20_000, halfWidth: 2 },
+        duels: { batch: 500, cap: 50_000, halfWidth: 0.01 },
+        cost: { batch: 1000, cap: 50_000, halfWidth: 0.5, limit: 3 },
+        budgetMs: 100,
+      },
     };
   }
   if (command === 'effect') {

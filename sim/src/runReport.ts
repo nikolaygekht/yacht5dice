@@ -35,21 +35,29 @@ export interface Report {
 /** Called after each batch: the profile, its matches so far, the mean's half-width now. */
 export type ReportProgress = (id: string, matches: number, halfWidth: number) => void;
 
-export async function runReport(runner: MatchRunner, o: ReportOptions, progress?: ReportProgress): Promise<Report> {
+/** One profile's solo matches, in batches until its mean is within `halfWidth`, or the cap. */
+export async function solo(
+  runner: MatchRunner,
+  o: Pick<ReportOptions, 'mode' | 'runSeed' | 'batch' | 'cap' | 'halfWidth'> & { readonly profile: Profile },
+  progress?: ReportProgress,
+): Promise<{ readonly report: ProfileReport; readonly results: readonly MatchResult[] }> {
   const rules = rulesOf(o.mode);
   const tables = o.mode === 'color' ? colorTables : classicTables;
+  const results: MatchResult[] = [];
+  let stats: ProfileStats;
+  do {
+    const from = results.length;
+    results.push(...(await runner.run({ mode: o.mode, profile: o.profile, tables, runSeed: o.runSeed }, from, Math.min(from + o.batch, o.cap))));
+    stats = profileStats(rules, results);
+    progress?.(o.profile.id, results.length, stats.halfWidth);
+  } while (stats.halfWidth > o.halfWidth && results.length < o.cap);
+  return { report: { id: o.profile.id, stats, precise: stats.halfWidth <= o.halfWidth }, results };
+}
+
+export async function runReport(runner: MatchRunner, o: ReportOptions, progress?: ReportProgress): Promise<Report> {
+  const tables = o.mode === 'color' ? colorTables : classicTables;
   const profiles: ProfileReport[] = [];
-  for (const profile of o.profiles) {
-    const results: MatchResult[] = [];
-    let stats: ProfileStats;
-    do {
-      const from = results.length;
-      results.push(...(await runner.run({ mode: o.mode, profile, tables, runSeed: o.runSeed }, from, Math.min(from + o.batch, o.cap))));
-      stats = profileStats(rules, results);
-      progress?.(profile.id, results.length, stats.halfWidth);
-    } while (stats.halfWidth > o.halfWidth && results.length < o.cap);
-    profiles.push({ id: profile.id, stats, precise: stats.halfWidth <= o.halfWidth });
-  }
+  for (const profile of o.profiles) profiles.push((await solo(runner, { ...o, profile }, progress)).report);
   const headToHead: Report['headToHead'][number][] = [];
   for (let i = 1; i < o.profiles.length; i++) {
     const [a, b] = [o.profiles[i] as Profile, o.profiles[i - 1] as Profile];

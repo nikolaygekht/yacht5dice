@@ -196,3 +196,27 @@ describe('R8 — every profile with every layer on (mood, choice, quirks): legal
     expect(characterMatch(classicRules, 5, calm, magistr).steps).not.toEqual(lively);
   });
 });
+
+describe('K6 — configurability (§10.3): Full House = 30 needs no change of logic', { timeout: 120_000 }, () => {
+  const thirty = (rules: RulesConfig): RulesConfig => ({ ...rules, points: { ...rules.points, fullHouse: 30 } });
+
+  it('the tables are computed from the rules: a Full House is worth more open', () => {
+    for (const rules of [classicRules, colorRules]) {
+      expect(startingTables(thirty(rules)).reserve('fullHouse', 13)).toBeGreaterThan(startingTables(rules).reserve('fullHouse', 13));
+    }
+  });
+
+  it('every profile, every layer on, plays a legal match against the Magister — and a Full House scores 30', () => {
+    const scored: number[] = [];
+    for (const rules of [thirty(classicRules), thirty(colorRules)]) {
+      for (const profile of roster) {
+        const bots = [profile, magistr].map((p, seat) => new Bot(p, rules, startingTables(rules), moodStream(2026, seat)));
+        const { match } = playBots(rules, 2026, bots);
+        expect(match.seats.every((s) => s.card.isComplete)).toBe(true);
+        scored.push(...match.seats.map((s) => s.card.score('fullHouse') as number));
+      }
+    }
+    expect(scored.every((x) => x === 0 || x === 30)).toBe(true);
+    expect(scored).toContain(30);
+  });
+});

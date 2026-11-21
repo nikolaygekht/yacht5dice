@@ -1,18 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { checkParams, resolve, type Horizon, type ProfileParams } from '../../../src/bot/profile';
+import { checkProfile, resolve, type Horizon, type ProfileParams } from '../../../src/bot/profile';
 import { roster } from '../../../src/bot/roster';
 import { classicRules, colorRules } from '../../../src/rules/config';
 
 describe('the roster (§9, §9.1)', () => {
-  it('seven opponents, weakest first', () => {
+  it("seven opponents, in §9's order", () => {
     expect(roster.map((p) => p.id)).toEqual(['tema', 'zina', 'lekha', 'iris', 'fedor', 'margo', 'magistr']);
   });
 
-  it('every profile is valid in both modes', () => {
-    for (const p of roster) {
-      expect(() => checkParams(resolve(p, classicRules))).not.toThrow();
-      expect(() => checkParams(resolve(p, colorRules))).not.toThrow();
-    }
+  it('every profile is valid in both modes — and no strong or top one can make a gross error (K2)', () => {
+    for (const p of roster) expect(() => checkProfile(p)).not.toThrow();
+  });
+
+  it('K1 — the tiers per mode (D-020): Frank and Iris swap between them, the Magister alone on top', () => {
+    expect(roster.map((p) => `${p.id} ${p.tier.classic}/${p.tier.color}`)).toEqual([
+      'tema basic/basic',
+      'zina basic/basic',
+      'lekha basic/basic',
+      'iris basic/strong',
+      'fedor strong/basic',
+      'margo strong/strong',
+      'magistr top/top',
+    ]);
   });
 
   it('horizons per mode as §9.1 sets them (classic / color)', () => {
@@ -40,12 +49,13 @@ describe('the roster (§9, §9.1)', () => {
     // §9.1's standings rows: tableAwareness by character, riskMax 0.5 for all until calibration
     const standings = (r: ProfileParams, i: number): ProfileParams => ({ ...r, tableAwareness: [0, 0, 0, 0.3, 0.3, 1, 0.5][i] ?? NaN, riskMax: 0.5 });
     // §9.1's randomness rows and §9.2's quirks; cutoffK 3 and endgameT 0.3 for all (§8.6)
-    const T = [4, 2, 3, 1.5, 1, 0.8, 0.5];
+    // calibrated in Classic (009): Iris and Frank by their Classic overrides
+    const T = [4, 0.8, 4, 2, 0.7, 0.6, 0.3];
     const MOOD = [[0.1, 0.15, 0], [0.1, 0.1, 0.2], [0.2, 0.15, 0.1], [0.1, 0.1, 0.2], [0.1, 0.1, 0.2], [0.1, 0.1, 0.2], [0.05, 0.05, 0.1]];
     const QUIRKS: ProfileParams['quirks'][] = [
       [{ id: 'tema.colourful', p: 0.3 }, { id: 'tema.chanceJustInCase', p: 0.4 }],
       [{ id: 'zina.yachtFrivolous', p: 0.5 }],
-      [{ id: 'lekha.bigOrNothing', p: 0.6 }, { id: 'lekha.luckySixes', p: 0.4 }],
+      [{ id: 'lekha.bigOrNothing', p: 1 }, { id: 'lekha.luckySixes', p: 0.9 }],
       [{ id: 'iris.colourOverNumbers', p: 0.3 }],
       [{ id: 'fedor.missedFlush', p: 0.5 }],
       [],
@@ -62,13 +72,13 @@ describe('the roster (§9, §9.1)', () => {
         'threeOfAKind', 'fourOfAKind', 'fullHouse', 'smallStraight', 'largeStraight', 'yacht', 'chance',
       ]),
       // Mrs. Pemberton
-      row(1, 0.8, 1.5, -0.4, { yacht: 0.5, largeStraight: 0.8, aces: 1.3, twos: 1.3, chance: 1.2 }, 0.3, 3, null, [
+      row(1, 0.8, 1.5, -0.4, { yacht: 0.5, largeStraight: 0.8, chance: 1.2, aces: 1.6, twos: 1.6, threes: 1.6, fours: 1.6, fives: 1.6, sixes: 1.6 }, 0.3, 0, null, [
         'chance', 'yacht', 'fourOfAKind',
       ]),
       // Lenny All-In
       row(
-        1, 0.4, 0.5, 0.5,
-        { yacht: 1.6, largeStraight: 1.3, aces: 0.6, twos: 0.6, chance: 0.7, ...flushes(1.3) },
+        1, 0, 0.5, 0.5,
+        { yacht: 3.5, largeStraight: 1.3, aces: 0.3, twos: 0.3, chance: 0.4, ...flushes(1.3) },
         1, 0, null, ['aces', 'twos', 'threes', 'chance'],
       ),
       // Iris, Old Frank, Margo: tie-break as the Magister's

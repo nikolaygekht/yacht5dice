@@ -356,6 +356,44 @@ one step (008). The bot gets its random streams from its controller, never the m
 *A uniform mood* — as likely at the edge as at the character. *Splitting 008* (randomness, then
 quirks) — the user preferred one step.
 
+### D-020 · Three tiers of strength, per mode; the characters are not levels
+*2026-11-20*
+
+**Context.** §10.3 asked each of seven levels to beat the one before in ≥ 60% of duels. At the
+spread of a match (σ ≈ 55 in Classic) 60% needs a gap of about 20 points in the mean — 54.3% is
+what the measured 8.4 points between Margo and the Magister give — while §10.3's own targets put
+Frank, Margo and the Magister within 230–250. The ladder cannot be built as written, and the
+characters already differ by how they play, not only by how well.
+
+**Decision.** The user's: three tiers of strength, set **per mode** — *basic*, *strong* and the
+Magister (*top*). Classic: basic — Timmy, Mrs. Pemberton, Lenny, Iris; strong — Frank, Margo.
+Color: basic — Timmy, Mrs. Pemberton, Frank, Lenny; strong — Iris, Margo. Every strong bot beats
+every basic one in ≥ 60% of duels; the Magister beats every strong one by a margin beyond the
+noise (the 95% interval above 50%). Within a tier no order is asked for — the characters differ by
+style. Frank and Iris's specialization is the tiers: each is strong at home, basic away.
+
+**Rejected.** *Seven levels at ≥ 60%* — impossible within the targets. *Seven levels, each
+merely beating the one before* — a step of 52% is not felt in play. *Every tier gap at ≥ 60%* —
+there is no room for 20 points between a strong bot and the Magister below the optimum (≈ 254) without
+pushing the strong ones down to ≈ 220 and the basic to ≈ 200. *One set of tiers for both modes* —
+Frank would have to be pulled up in Color against his "doesn't believe in colors".
+
+### D-021 · Lenny's style: the spread against his mean, the zeros against all but Timmy
+*2026-11-20*
+
+**Context.** §10.3 asked Lenny, at home in Color, for the most Yachts, the most zeros and the
+largest σ. Calibrating him (009) showed two of these cannot be his: σ grows with the mean, so the
+strong bots (Margo 69.7, the Magister 68.4) stay level with a gambler of the basic tier (70.5);
+and Timmy writes more zeros than anyone (29.3%) because he does not know better — chasing harder
+to pass him makes Lenny stronger in Color (a Color Yacht pays +200), out of his tier.
+
+**Decision.** The user's: Lenny's spread is judged as **σ / mean** (his 0.29, the next 0.22); his
+zeros against everyone **but Timmy**.
+
+**Rejected.** *Raw σ* — a tie with the strongest bots, not a style. *Dropping the zeros* — a gambler's
+zeros are part of his look. *Zeros against everyone, Timmy too* — only by pushing Lenny out of the
+basic tier.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

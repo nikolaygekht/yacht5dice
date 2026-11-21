@@ -24,3 +24,19 @@ describe('R6 — what a hold aims at: the best boxes one roll from it, by probab
     expect(targetBoxes(classic, roll('6 1 2 3 4'), 0b00001, best)).toEqual(['chance']);
   });
 });
+
+describe('R6 — targets in order of probability, whatever order they were found in', () => {
+  it('the same split with the names swapped: the likelier first either way', () => {
+    // two sixes held: three or more sixes 42.1%, fewer 57.9% — named the other way round
+    const swapped: BoxId[] = [];
+    for (const k of classic.full) swapped[k] = faceCount(classic.roll(k), 6) >= 3 ? 'chance' : 'sixes';
+    expect(targetBoxes(classic, roll('6 6 1 2 3'), 0b00011, swapped)).toEqual(['sixes', 'chance']);
+  });
+
+  it('found least likely first, listed most likely first', () => {
+    // three sixes held, two rolled: an ace among them 1 − (5/6)² = 30.6% (the outcomes met first), none 69.4%
+    const byAce: BoxId[] = [];
+    for (const k of classic.full) byAce[k] = faceCount(classic.roll(k), 1) >= 1 ? 'aces' : 'chance';
+    expect(targetBoxes(classic, roll('6 6 6 2 3'), 0b00111, byAce)).toEqual(['chance', 'aces']);
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkParams, modeOf, resolve, type Profile, type ProfileParams } from '../../../src/bot/profile';
+import { checkParams, checkProfile, modeOf, resolve, type Profile, type ProfileParams } from '../../../src/bot/profile';
 import { classicRules, colorRules } from '../../../src/rules/config';
 
 const base: ProfileParams = {
@@ -21,6 +21,8 @@ const base: ProfileParams = {
   quirks: [],
 };
 
+const BASIC = { classic: 'basic', color: 'basic' } as const;
+
 describe('profiles (§8.6)', () => {
   it('the mode of a rules config', () => {
     expect(modeOf(classicRules)).toBe('classic');
@@ -28,13 +30,14 @@ describe('profiles (§8.6)', () => {
   });
 
   it('resolves to the base where the mode has no overrides', () => {
-    expect(resolve({ id: 'x', homeMode: null, base }, colorRules)).toEqual(base);
+    expect(resolve({ id: 'x', homeMode: null, tier: BASIC, base }, colorRules)).toEqual(base);
   });
 
   it("resolves to the base with the mode's overrides — box weights merged box by box", () => {
     const p: Profile = {
       id: 'x',
       homeMode: 'classic',
+      tier: BASIC,
       base,
       classic: { horizon: 2, boxW: { chance: 1.2, aces: 0.8 } },
       color: { horizon: 0 },
@@ -89,5 +92,29 @@ describe('profiles (§8.6)', () => {
     ['tieBreak', { tieBreak: ['chance', 'chance'] }],
   ] as const)('refuses %s out of range: %j', (name, bad) => {
     expect(() => checkParams({ ...base, ...bad } as ProfileParams)).toThrow(new RegExp(name));
+  });
+});
+
+describe('K2 — no gross errors for a strong or top bot (§10.3, D-020)', () => {
+  // T 4 with cutoffK 3: layer 1 may choose 12 points below the best
+  const loose: Profile = { id: 'loose', homeMode: null, tier: BASIC, base: { ...base, temperature: 4 } };
+
+  it('a basic bot may choose beyond 10 points from the best', () => {
+    expect(() => checkProfile(loose)).not.toThrow();
+  });
+
+  it('a strong or top one may not — in the mode where it is', () => {
+    expect(() => checkProfile({ ...loose, tier: { classic: 'basic', color: 'strong' } })).toThrow(/loose is strong in color: cutoffK × T is at most 10, not 12/);
+    expect(() => checkProfile({ ...loose, tier: { classic: 'top', color: 'basic' } })).toThrow(/top in classic/);
+  });
+
+  it('exactly 10 is allowed; a mode override counts', () => {
+    expect(() => checkProfile({ ...loose, tier: { classic: 'strong', color: 'strong' }, base: { ...base, temperature: 2, cutoffK: 5 } })).not.toThrow();
+    expect(() => checkProfile({ ...loose, tier: { classic: 'strong', color: 'basic' }, classic: { temperature: 1 } })).not.toThrow();
+    expect(() => checkProfile({ ...loose, tier: { classic: 'basic', color: 'strong' }, classic: { temperature: 1 } })).toThrow(/strong in color/);
+  });
+
+  it('out-of-range parameters in either mode are refused', () => {
+    expect(() => checkProfile({ ...loose, color: { horizon: 3 as never } })).toThrow(/horizon/);
   });
 });

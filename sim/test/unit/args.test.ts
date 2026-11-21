@@ -61,6 +61,23 @@ describe('the command line', () => {
     expect(parseArgs(['effect', 'classic', '--cap', '2000'])).toMatchObject({ cap: 2000 });
   });
 
+  it('check <mode>: solo to ±2 points, duels to their threshold or ±1%, the cost to 3 points or ±0.5, §8.10’s 100 ms', () => {
+    expect(parseArgs(['check', 'color'])).toEqual({
+      command: 'check',
+      mode: 'color',
+      workers: null,
+      options: {
+        mode: 'color',
+        runSeed: 2026,
+        solo: { batch: 1000, cap: 20_000, halfWidth: 2 },
+        duels: { batch: 500, cap: 50_000, halfWidth: 0.01 },
+        cost: { batch: 1000, cap: 50_000, halfWidth: 0.5, limit: 3 },
+        budgetMs: 100,
+      },
+    });
+    expect(parseArgs(['check', 'classic', '--seed', '7', '--workers', '4'])).toMatchObject({ workers: 4, options: { runSeed: 7 } });
+  });
+
   it('combos: §12’s 200,000 turns a box', () => {
     expect(parseArgs(['combos'])).toEqual({ command: 'combos', seed: 2026, turns: 200_000 });
     expect(parseArgs(['combos', '--turns', '5000', '--seed', '4'])).toEqual({ command: 'combos', seed: 4, turns: 5000 });

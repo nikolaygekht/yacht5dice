@@ -1,12 +1,13 @@
-// Boundary: the simulator's command line — `npm run sim -- <tables|report> <classic|color> [flags]`
+// Boundary: the simulator's command line — `npm run sim -- <tables|report|effect|check> <classic|color> [flags]`
 // or `npm run sim -- combos [flags]`. Reads the arguments, owns the clock, the worker threads, the
 // console and the files; everything else is the controllers' and the rules'.
 import { availableParallelism } from 'node:os';
 import { writeFileSync } from 'node:fs';
 import { classicRules, classicTables, colorRules, colorTables, magistr, roster } from '@yacht/engine';
-import { parseArgs, type EffectCommand, type ReportCommand, type TablesCommand } from './args';
+import { parseArgs, type CheckCommand, type EffectCommand, type ReportCommand, type TablesCommand } from './args';
 import { makeChance } from './combos';
 import { WorkerPoolRunner } from './pool';
+import { runCheck } from './runCheck';
 import { runDuels } from './runDuels';
 import { runReport } from './runReport';
 import { runTables } from './runTables';
@@ -59,6 +60,23 @@ async function effect(command: EffectCommand, pool: WorkerPoolRunner): Promise<v
   console.log(`means: ${r.meanA.toFixed(1)} reading, ${r.meanB.toFixed(1)} not (${elapsed()})`);
 }
 
+async function check(command: CheckCommand, pool: WorkerPoolRunner): Promise<void> {
+  const c = await runCheck(pool, { ...command.options, profiles: roster }, (line) => console.log(`  ${line} (${elapsed()})`));
+  console.log('| profile | tier | matches | mean ± 95% | σ | upper bonus | Yachts/match | zeros | decision p95 ms |');
+  console.log('|---|---|---|---|---|---|---|---|---|');
+  for (const { id, stats: s } of c.profiles) {
+    const tier = roster.find((p) => p.id === id)?.tier[command.mode] ?? '';
+    console.log(
+      `| ${id} | ${tier} | ${s.matches} | ${s.mean.toFixed(1)} ± ${s.halfWidth.toFixed(1)} | ${s.sigma.toFixed(1)} | ` +
+        `${percent(s.upperBonus)} | ${s.yachtsPerMatch.toFixed(3)} | ${percent(s.zeroShare)} | ${s.decisionP95.toFixed(1)} |`,
+    );
+  }
+  for (const v of c.verdicts) console.log(`${v.pass ? 'PASS' : 'FAIL'}  ${v.criterion}: ${v.measured}`);
+  const failed = c.verdicts.filter((v) => !v.pass).length;
+  console.log(`${failed === 0 ? 'every criterion passes' : `${failed} of ${c.verdicts.length} fail`}; ${c.matches} matches, every one legal (${elapsed()})`);
+  if (failed > 0) process.exitCode = 1;
+}
+
 function combos(seed: number, turns: number): void {
   for (const [rules, box] of [
     [colorRules, 'redFlush'],
@@ -81,6 +99,7 @@ async function main(argv: readonly string[]): Promise<void> {
   try {
     if (command.command === 'tables') await tables(command, pool);
     else if (command.command === 'report') await report(command, pool);
+    else if (command.command === 'check') await check(command, pool);
     else await effect(command, pool);
   } finally {
     await pool.close();

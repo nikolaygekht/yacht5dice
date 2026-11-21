@@ -23,6 +23,9 @@ describe('R1 — our own exp: + − × / only, the same bits in every engine (D-
     expect(exp(-1000)).toBe(0);
     expect(exp(1000)).toBe(Number.POSITIVE_INFINITY);
     expect(exp(-700)).toBeGreaterThan(0);
+    // the last finite stretch is computed, not cut off
+    expect(exp(709.78)).toBe(Math.exp(709.78));
+    expect(Number.isFinite(exp(709.78))).toBe(true);
   });
 
   it('non-decreasing over a fine grid near 0, where layer 1 uses it', () => {
@@ -60,6 +63,14 @@ describe('R1 — draws from a stream', () => {
     expect(Math.abs(mean)).toBeLessThan(0.01);
     // a normal truncated at ±2σ keeps σ × 0.880
     expect(sd / 0.5).toBeCloseTo(0.88, 1);
+  });
+
+  it('the truncation’s edges belong to the normal: z = −2 and z = +2 exactly are kept', () => {
+    const half = TWO_POW_32 / 2;
+    const threeQuarters = (TWO_POW_32 / 4) * 3;
+    // eight halves and four zeros sum to 4: z = 4 − 6 = −2; four halves and eight ¾ sum to 8: z = +2
+    expect(truncatedNormal(scripted(...Array<number>(8).fill(half), 0, 0, 0, 0), 0.5)).toBe(-1);
+    expect(truncatedNormal(scripted(...Array<number>(4).fill(half), ...Array<number>(8).fill(threeQuarters)), 0.5)).toBe(1);
   });
 
   it('the same stream, the same draws', () => {

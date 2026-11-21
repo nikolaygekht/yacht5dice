@@ -96,9 +96,9 @@ describe('runTables — batches until the precision, iterations until the tables
     const run = await runTables(runner, base);
     const [first, second] = runner.calls;
     expect(first?.job).toMatchObject({ mode: 'classic', tables: null, runSeed: 11 });
-    // the Magister without randomness (§10.1): T 0, no mood, no quirks — otherwise himself
-    expect(first?.job.profile.id).toBe(magistr.id);
-    expect(first?.job.profile.base).toEqual({ ...magistr.base, temperature: 0, mood: { risk: 0, boxW: 0, bonusW: 0 }, quirks: [] });
+    // the Magister without randomness (§10.1): T 0, no mood, no quirks, in either mode — otherwise himself
+    const still = { temperature: 0, mood: { risk: 0, boxW: 0, bonusW: 0 }, quirks: [] };
+    expect(first?.job.profile).toEqual({ ...magistr, id: 'magistr calm', base: { ...magistr.base, ...still }, classic: still, color: still });
     expect(second?.job.tables).not.toBeNull();
     expect(() => tablesFromData(classicRules, second?.job.tables ?? run.data)).not.toThrow();
     runner.calls.forEach((call, i) => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classicRules, colorRules } from '@yacht/engine';
 import type { MatchResult } from '../../src/playMatch';
-import { profileStats, winShare } from '../../src/stats';
+import { paired, profileStats, winShare } from '../../src/stats';
 
 /** A Classic match result with the given grand total, Yacht box, Yacht bonus and zeros. */
 function result(index: number, grand: number, opts: { yacht?: number; yachtBonus?: number; upperBonus?: number; zeros?: number; ms?: number[] } = {}): MatchResult {
@@ -69,5 +69,20 @@ describe('T7 — a duel’s win share (§10.3: “beats … in ≥ 60% of 1-on-1
     // and each side's mean
     expect(w.meanA).toBe((200 + 100 + 120 + 300 + 80) / 5);
     expect(w.meanB).toBe((190 + 150 + 120 + 10 + 90) / 5);
+  });
+});
+
+describe('K4 — two profiles over the same seeds, match by match (§10.3: the Magister’s cost of randomness)', () => {
+  it('the mean of the differences and its 95% half-width from their own σ', () => {
+    // differences 2, 0, 3, 5: mean 2.5; sample variance (0.25 + 6.25 + 0.25 + 6.25) / 3 = 13 / 3
+    const d = paired([10, 12, 14, 20], [8, 12, 11, 15]);
+    expect(d.n).toBe(4);
+    expect(d.mean).toBe(2.5);
+    expect(d.halfWidth).toBeCloseTo((1.96 * Math.sqrt(13 / 3)) / 2, 12);
+  });
+
+  it('a constant difference is exact, however far apart the matches are', () => {
+    // unpaired, these two would have a σ of about 80 each; paired, none
+    expect(paired([100, 300, 150], [97, 297, 147])).toEqual({ n: 3, mean: 3, halfWidth: 0 });
   });
 });

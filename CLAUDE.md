@@ -102,7 +102,7 @@ Tests live in each workspace's `test/unit/` and `test/integration/`, mirroring `
 | `npm run coverage` | unit + integration with v8 coverage |
 | `npm run verify` | **all of the above in order — run before a step closes** |
 | `npm run mutation` | StrykerJS on the files named in `stryker.config.json`, with the engine's and the simulator's tests minus `*.matches.test.ts` (`vitest.mutation.config.ts`, D-013) — periodically, not every step (D-018); not part of `verify` |
-| `npm run sim -- tables <classic\|color>` | the simulator recomputes a mode's tables into `engine/src/bot/data/` (§10.1); `report <mode>` and `combos` print §10.2's reports and §12's chances |
+| `npm run sim -- tables <classic\|color>` | the simulator recomputes a mode's tables into `engine/src/bot/data/` (§10.1); `report <mode>` and `combos` print §10.2's reports and §12's chances; `check <mode>` judges §10.3 (the tiers, D-020) |
 
 From Git Bash, pass URL paths to tools with `MSYS_NO_PATHCONV=1`, or Bash rewrites `/games/…` into a
 Windows path.

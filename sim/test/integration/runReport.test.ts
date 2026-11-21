@@ -54,8 +54,9 @@ describe('S7 — runReport: each profile until its mean is as precise as asked',
     expect(r.profiles[0]).toMatchObject({ precise: true, stats: { matches: 4 } });
   });
 
-  it('Color: with Color’s tables', async () => {
-    const r = await runReport(new InProcessRunner(), { mode: 'color', runSeed: 3, profiles: [tema], batch: 2, cap: 2, halfWidth: 1000, duels: DUELS });
+  it('Color: with Color’s tables, solo and in duels', async () => {
+    const r = await runReport(new InProcessRunner(), { mode: 'color', runSeed: 3, profiles: [tema, tema], batch: 2, cap: 2, halfWidth: 1000, duels: DUELS });
+    expect(r.headToHead[0]?.duels).toBe(4);
     expect(r.profiles[0]?.stats.matches).toBe(2);
     expect(r.profiles[0]?.stats.colourScored).not.toBeNaN();
   });

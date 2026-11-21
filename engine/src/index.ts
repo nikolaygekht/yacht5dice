@@ -45,7 +45,7 @@ export { Match, type MatchSetup, type Seat, type TurnPosition } from './match/Ma
 export { TurnController } from './match/TurnController';
 
 // Bots
-export { checkParams, modeOf, resolve, type Horizon, type Profile, type ProfileParams, type RulesMode } from './bot/profile';
+export { checkParams, checkProfile, GROSS_REGRET, modeOf, resolve, type Horizon, type Profile, type ProfileParams, type RulesMode, type Tier } from './bot/profile';
 export { fedor, iris, lekha, magistr, margo, roster, tema, zina } from './bot/roster';
 export { startingTables, tablesFromData, type BotTables, type TableData } from './bot/tables';
 export { classicTables } from './bot/data/classic';

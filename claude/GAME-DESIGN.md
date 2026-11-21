@@ -650,8 +650,9 @@ time in a browser and on a phone is measured when the bot runs in its Web Worker
 
 Names are our own; they can be replaced without changes to the logic. The game's primary
 language is English (`DECISIONS.md` D-001), every character has an English name; the Russian
-names are for the Russian localization (D-003). Level is a guideline from 1 (weak) to 7
-(strongest); actual strength is calibrated (§10).
+names are for the Russian localization (D-003). The characters are not levels: strength is one
+of three **tiers**, set per mode — *basic*, *strong*, and the Magister on *top* (D-020); within a
+tier they differ by how they play, not by how well. Actual strength is calibrated (§10.3).
 
 | # | id | Name (en) | Name (ru) |
 |---|----|-----------|-----------|
@@ -663,48 +664,52 @@ names are for the Russian localization (D-003). Level is a guideline from 1 (wea
 | 6 | `margo` | Margo | Марго |
 | 7 | `magistr` | The Magister | Магистр |
 
-| # | Name | Character | Classic | Color | Home |
+| # | Name | Character | Classic tier | Color tier | Home |
 |---|------|-----------|---------|-------|------|
-| 1 | **Timmy** | schoolkid rookie: keeps "whatever looks pretty", doesn't think ahead, loves colors in Color | 1 | 1 | color |
-| 2 | **Mrs. Pemberton** | accountant: upper section, the bonus, no risk at all; colors are "silly" | 3 | 2 | classic |
-| 3 | **Lenny All-In** | gambler: chases Yachts, straights and flushes; lots of zeros, high variance | 3 | 4 | color |
-| 4 | **Iris** | artist: Color specialist, average at Classic | 3 | 5 | color |
-| 5 | **Old Frank** | veteran: strong at Classic, doesn't "believe in" colors | 5 | 3 | classic |
-| 6 | **Margo** | strategist: watches the standings, takes risks when behind, plays it tight when ahead | 6 | 6 | classic |
-| 7 | **The Magister** | the strongest: full calculation in both modes, cold, keeps the standings in mind | 7 | 7 | — |
+| 1 | **Timmy** | schoolkid rookie: keeps "whatever looks pretty", doesn't think ahead, loves colors in Color | basic | basic | color |
+| 2 | **Mrs. Pemberton** | accountant: upper section, the bonus, no risk at all; colors are "silly" | basic | basic | classic |
+| 3 | **Lenny All-In** | gambler: chases Yachts, straights and flushes; lots of zeros, high variance | basic | basic | color |
+| 4 | **Iris** | artist: Color specialist, average at Classic | basic | strong | color |
+| 5 | **Old Frank** | veteran: strong at Classic, doesn't "believe in" colors | strong | basic | classic |
+| 6 | **Margo** | strategist: watches the standings, takes risks when behind, plays it tight when ahead | strong | strong | classic |
+| 7 | **The Magister** | the strongest: full calculation in both modes, cold, keeps the standings in mind | top | top | — |
 
-### 9.1 Parameters (starting values, before calibration)
+### 9.1 Parameters (calibrated, step 009)
+
+Calibrated to §10.3 with every layer of randomness on; where two values are given, Classic /
+Color. What moved from the starting values, and why, is in `claude/dev/009-calibration/`.
 
 | Parameter | Timmy | Mrs. P. | Lenny | Iris | Frank | Margo | Magister |
 |-----------|-------|---------|-------|------|-------|-------|----------|
 | horizon classic / color | 0 / 0 | 1 / 1 | 1 / 2 | 1 / 2 | 2 / 1 | 2 / 2 | 2 / 2 |
-| reserveW | 0 | 0.8 | 0.4 | 0.9 | 1.0 | 1.0 | 1.0 |
+| reserveW | 0 | 0.8 | 0 | 0.9 | 1.0 | 1.0 | 1.0 |
 | bonusW | 0 | 1.5 | 0.5 | 0.9 | 1.1 | 1.0 | 1.0 |
 | risk λ | 0 | −0.4 | +0.5 | +0.1 | −0.1 | 0 (dynamic) | 0 (dynamic) |
-| boxW: Yacht | 1 | 0.5 | 1.6 | 1 | 1 | 1 | 1 |
+| boxW: Yacht | 1 | 0.5 | 3.5 | 1 | 1 | 1 | 1 |
 | boxW: Large Straight | 1 | 0.8 | 1.3 | 1 | 1 | 1 | 1 |
-| boxW: Aces/Twos | 1 | 1.3 | 0.6 | 1 | 1 | 1 | 1 |
-| boxW: Chance | 1 | 1.2 | 0.7 | 1 | 1 | 1 | 1 |
+| boxW: Aces/Twos | 1 | 1.6 | 0.3 | 1 | 1 | 1 | 1 |
+| boxW: Threes … Sixes | 1 | 1.6 | 1 | 1 | 1 | 1 | 1 |
+| boxW: Chance | 1 | 1.2 | 0.4 | 1 | 1 | 1 | 1 |
 | boxW: Flush ×3 / CFH | 1 | 1 | 1.3 | 1.3 | 1 | 1 | 1 |
 | colorAwareness | 1 | 0.3 | 1 | 1 | 0.2 | 0.9 | 1 |
-| impatience | 10 | 3 | 0 | 0 | 0 | 0 | 0 |
+| impatience | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
 | stopValue (horizon 0) | 20 | — | — | — | — | — | — |
 | tableAwareness | 0 | 0 | 0 | 0.3 | 0.3 | 1 | 0.5 |
 | riskMax (§8.7) | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 |
 | tieBreak (where the 0 goes) | upper bottom-up, then lower in order | Chance, Yacht, 4K, … | Aces, Twos, Threes, Chance, … | as Magister | as Magister | as Magister | by lowest Reserve |
-| temperature T | 4 | 2 | 3 | 1.5 | 1 | 0.8 | 0.5 |
+| temperature T | 4 | 0.8 | 4 | 2 / 1.5 | 0.7 / 1 | 0.6 | 0.3 |
 | mood: risk / boxW / bonusW | 0.1 / 0.15 / 0 | 0.1 / 0.1 / 0.2 | 0.2 / 0.15 / 0.1 | 0.1 / 0.1 / 0.2 | 0.1 / 0.1 / 0.2 | 0.1 / 0.1 / 0.2 | 0.05 / 0.05 / 0.1 |
 | quirks | yes | yes | yes | yes | yes (Color) | — | — |
 
-### 9.2 In-character mistakes (starting values)
+### 9.2 In-character mistakes (calibrated, step 009)
 
 | Character | Quirk | Trigger | Effect | p |
 |-----------|-------|---------|--------|---|
 | Timmy | "colorful means good" | Color: ≥ 3 dice of one color, rolls left | holds dice of that color instead of his target | 0.3 |
 | Timmy | "Chance, just in case" | best `V` < 15, Chance empty | scores in Chance | 0.4 |
 | Mrs. Pemberton | "Yacht is frivolous" | 4 of a kind after roll 2, Yacht empty | doesn't roll again, scores in an upper box or Four of a Kind | 0.5 |
-| Lenny | "big or nothing" | made Small Straight, Large Straight empty, rolls left | rolls on for the Large Straight | 0.6 |
-| Lenny | "sixes are lucky" | a pair of sixes on roll 1 | holds the sixes, goes for a Yacht | 0.4 |
+| Lenny | "big or nothing" | made Small Straight, Large Straight empty, rolls left | rolls on for the Large Straight | 1 |
+| Lenny | "sixes are lucky" | a pair of sixes on roll 1 | holds the sixes, goes for a Yacht | 0.9 |
 | Iris | "color beats numbers" | Color: ≥ 3 of one color and three of one value | chooses the hold by color | 0.3 |
 | Old Frank | "didn't notice the flush" | Color: 4 of one color | evaluates color boxes with `colorAwareness = 0` | 0.5 |
 
@@ -714,7 +719,7 @@ How they differ in play:
   Aces, the bonus doesn't exist for him. Sometimes he lands a flush by accident and is
   delighted.
 - **Mrs. Pemberton** methodically goes for 63: three fives go in Fives, even with a straight
-  in sight. A Yacht for her is "if it comes on its own". A steady ~190, rarely below 160.
+  in sight. A Yacht for her is "if it comes on its own". A steady ~210 in Classic, rarely below 170.
 - **Lenny All-In** with a pair of sixes on the first roll goes for a Yacht, chases a gapped
   straight to the very end, loves a flush in Color. Huge spread: 280 one time, 140 the next.
 - **Iris** in Color thinks two rolls ahead and carefully collects the color boxes; in Classic
@@ -771,24 +776,27 @@ frequency, share of zeros, color box usage, decision time.
 
 ### 10.3 Acceptance criteria
 
-- **Level monotonicity** in the home mode: each next level has a higher mean score and beats
-  the previous one in ≥ 60% of 1-on-1 matches (10,000+ matches). Exception — Lenny: his place
-  is set by the mean, and his variance must be noticeably higher than everyone else's.
-- **Classic targets (solo, mean)** **[proposal]**: Timmy 140–160, Mrs. Pemberton 185–200,
-  Lenny 180–200 (σ > 45), Iris 195–210, Frank 230–245, Margo 230–245, Magister 240–250
-  (theoretical solo optimum ≈ 254).
-- **Color targets** — from the Magister's first runs: with the measured tables and no randomness
-  he averages **333 ± 2** (σ ≈ 71) in Color, and 243.6 ± 1.8 in Classic (step 006). The other
-  profiles' Color targets are set from this in calibration (009).
-- **Specialization:** Frank beats Iris in Classic, Iris beats Frank in Color (≥ 60%).
-- **Distinct styles:** Mrs. Pemberton gets the upper bonus more often than anyone but the
-  Magister; Lenny has the most Yachts and the most zeros.
+- **Tiers** (§9, D-020), in each mode, with every layer of randomness on: every strong bot beats
+  every basic one in **≥ 60%** of duels; the Magister beats every strong one beyond the noise (the
+  win share's 95% interval above 50%). Within a tier no order is asked for. A pair is measured
+  until its interval clears the threshold, or to ±1% — then judged by its estimate.
+- **What that means in points.** At a match's spread (σ ≈ 55 in Classic, 55–70 in Color) 60%
+  needs a gap of about 20 points in the mean, and 55% about 10. With the measured tables and no
+  randomness the Magister averages **243.6 ± 1.8** in Classic and **333 ± 2** (σ ≈ 71) in Color
+  (step 006); the theoretical solo optimum in Classic is ≈ 254. So, as guides: Classic — basic
+  ≤ ≈ 205, strong ≥ ≈ 225; Color — basic ≤ ≈ 265, strong ≥ ≈ 285.
+- **Specialization** is the tiers: Frank is strong in Classic and basic in Color, Iris the other
+  way round — so each beats the other at home in ≥ 60%.
+- **Distinct styles**, in the character's home mode: Mrs. Pemberton gets the upper bonus more
+  often than anyone but the Magister; Lenny has the most Yachts, the most zeros but Timmy's (his
+  come from not knowing better), and the largest spread for his mean, σ / mean (D-021).
 - **Reproducibility:** same state + seed → same decision (test on fixed positions).
 - **Variety:** in the same position with different seeds the bot chooses different moves
   only among options within the `cutoffK × T` cutoff.
-- **No gross errors:** for profiles 5–7 the share of decisions with `regret > 10` points
-  without a fired quirk is 0; the Magister loses ≤ 3 points per match on average to
-  randomness **[proposal]**.
+- **No gross errors:** a strong or top bot never makes a decision with `regret > 10` points
+  without a fired quirk — by construction, `cutoffK × T ≤ 10` for them (layer 1 never chooses
+  beyond the cutoff); the Magister loses ≤ 3 points per match on average to randomness
+  **[proposal]** (paired against his calm self on the same seeds).
 - **Legality:** all moves from `legalBoxes`, including Joker, over 100,000 matches.
 - **Configurability:** changing point values in the rules config requires no logic changes
   (test: Full House = 30 → profiles play, tables are recomputed).

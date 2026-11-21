@@ -23,3 +23,4 @@ capability (an audit, a spike) still takes the next number.
 | [006-sim](006-sim/) | `SIM` (part) | done | The simulator: the Magister's tables by precision (D-014), reports, §12 |
 | [007-bot-table](007-bot-table/) | `BOT-CORE` (part) | done | The standings: opponents in view, projection, dynamic risk within `riskMax`, closing out; duels in the simulator (D-016) |
 | [008-bot-character](008-bot-character/) | `BOT-CHARACTER` | done | Randomness layers 1–3, mood, quirks, explanations; the cross-engine replay (D-019) |
+| [009-calibration](009-calibration/) | `SIM` (calibration) | done | The seven profiles in three tiers per mode (D-020), judged by `sim check` |

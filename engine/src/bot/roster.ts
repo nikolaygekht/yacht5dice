@@ -1,6 +1,6 @@
-// Entity (rule): the seven opponents' starting profiles (GAME-DESIGN §9, §9.1) — data, before
-// calibration (§10). Where §9.1 lists a tie-break order with "…", the boxes named come first and the
-// rest follow in scorecard order (profile.ts). Names and looks live in the string table and UI.md.
+// Entity (rule): the seven opponents' profiles (GAME-DESIGN §9, §9.1) — data: each one's tier per
+// mode (D-020) and the values calibrated to it (§10.3). Where §9.1 lists a tie-break order with "…",
+// the boxes named come first and the rest follow in scorecard order (profile.ts). Names and looks live in the string table and UI.md.
 import type { Profile, ProfileParams } from './profile';
 
 /** §9.1 defaults: every weight 1, full colour and table awareness, no impatience, no stop value. */
@@ -29,6 +29,7 @@ const colourBoxes = (w: number) => ({ redFlush: w, greenFlush: w, blueFlush: w, 
 export const tema: Profile = {
   id: 'tema',
   homeMode: 'color',
+  tier: { classic: 'basic', color: 'basic' },
   base: {
     ...plain,
     horizon: 0,
@@ -54,17 +55,20 @@ export const tema: Profile = {
 export const zina: Profile = {
   id: 'zina',
   homeMode: 'classic',
+  tier: { classic: 'basic', color: 'basic' },
   base: {
     ...plain,
     horizon: 1,
     reserveW: 0.8,
     bonusW: 1.5,
     risk: -0.4,
-    boxW: { yacht: 0.5, largeStraight: 0.8, aces: 1.3, twos: 1.3, chance: 1.2 },
+    // the upper section first (§10.3: the bonus more often than anyone but the Magister)
+    boxW: { yacht: 0.5, largeStraight: 0.8, chance: 1.2, aces: 1.6, twos: 1.6, threes: 1.6, fours: 1.6, fives: 1.6, sixes: 1.6 },
     colorAwareness: 0.3,
-    impatience: 3,
+    // no impatience: with risk −0.4 it scored after the first roll (009)
+    impatience: 0,
     tableAwareness: 0,
-    temperature: 2,
+    temperature: 0.8,
     quirks: [{ id: 'zina.yachtFrivolous', p: 0.5 }],
     tieBreak: ['chance', 'yacht', 'fourOfAKind'],
   },
@@ -74,19 +78,22 @@ export const zina: Profile = {
 export const lekha: Profile = {
   id: 'lekha',
   homeMode: 'color',
+  tier: { classic: 'basic', color: 'basic' },
   base: {
     ...plain,
     horizon: 1,
-    reserveW: 0.4,
+    // no thought for the boxes' future, everything on the Yacht (009: §10.3's style, D-021) — in
+    // Color the chase pays (a Color Yacht is +200), so the blur and the quirks keep him basic
+    reserveW: 0,
     bonusW: 0.5,
     risk: 0.5,
-    boxW: { yacht: 1.6, largeStraight: 1.3, aces: 0.6, twos: 0.6, chance: 0.7, ...colourBoxes(1.3) },
+    boxW: { yacht: 3.5, largeStraight: 1.3, aces: 0.3, twos: 0.3, chance: 0.4, ...colourBoxes(1.3) },
     tableAwareness: 0,
-    temperature: 3,
+    temperature: 4,
     mood: { risk: 0.2, boxW: 0.15, bonusW: 0.1 },
     quirks: [
-      { id: 'lekha.bigOrNothing', p: 0.6 },
-      { id: 'lekha.luckySixes', p: 0.4 },
+      { id: 'lekha.bigOrNothing', p: 1 },
+      { id: 'lekha.luckySixes', p: 0.9 },
     ],
     tieBreak: ['aces', 'twos', 'threes', 'chance'],
   },
@@ -97,6 +104,7 @@ export const lekha: Profile = {
 export const iris: Profile = {
   id: 'iris',
   homeMode: 'color',
+  tier: { classic: 'basic', color: 'strong' },
   base: {
     ...plain,
     horizon: 1,
@@ -108,6 +116,8 @@ export const iris: Profile = {
     temperature: 1.5,
     quirks: [{ id: 'iris.colourOverNumbers', p: 0.3 }],
   },
+  // basic in Classic (D-020): her choices blurrier away from colour
+  classic: { temperature: 2 },
   color: { horizon: 2 },
 };
 
@@ -115,6 +125,7 @@ export const iris: Profile = {
 export const fedor: Profile = {
   id: 'fedor',
   homeMode: 'classic',
+  tier: { classic: 'strong', color: 'basic' },
   base: {
     ...plain,
     horizon: 2,
@@ -125,6 +136,8 @@ export const fedor: Profile = {
     temperature: 1,
     quirks: [{ id: 'fedor.missedFlush', p: 0.5 }],
   },
+  // strong at home (D-020)
+  classic: { temperature: 0.7 },
   color: { horizon: 1 },
 };
 
@@ -132,16 +145,19 @@ export const fedor: Profile = {
 export const margo: Profile = {
   id: 'margo',
   homeMode: 'classic',
-  base: { ...plain, colorAwareness: 0.9, temperature: 0.8 },
+  tier: { classic: 'strong', color: 'strong' },
+  base: { ...plain, colorAwareness: 0.9, temperature: 0.6 },
 };
 
 /** The Magister — the model at its maximum: the benchmark for calibrating everyone else. */
 export const magistr: Profile = {
   id: 'magistr',
   homeMode: null,
+  tier: { classic: 'top', color: 'top' },
   // reads the standings, but less than Margo: livelier, at a measured cost in strength (D-017)
-  base: { ...plain, tableAwareness: 0.5, mood: { risk: 0.05, boxW: 0.05, bonusW: 0.1 } },
+  // T 0.3: randomness costs him ≤ 3 points (§10.3; at 0.5 it cost 5)
+  base: { ...plain, tableAwareness: 0.5, temperature: 0.3, mood: { risk: 0.05, boxW: 0.05, bonusW: 0.1 } },
 };
 
-/** In order of level, weakest first (§9). */
+/** In §9's order; strength is the tiers (D-020), not the place in the list. */
 export const roster: readonly Profile[] = [tema, zina, lekha, iris, fedor, margo, magistr];

@@ -45,11 +45,19 @@ export interface TableRun {
 /** Called after each batch: the iteration (from 1), its matches so far, its cells still over target. */
 export type Progress = (iteration: number, matches: number, unmet: number) => void;
 
-/** The Magister without randomness (§10.1): the tables are his best play, not his character's. */
-const calmMagister: Profile = {
-  ...magistr,
-  base: { ...magistr.base, temperature: 0, mood: { risk: 0, boxW: 0, bonusW: 0 }, quirks: [] },
-};
+const STILL = { temperature: 0, mood: { risk: 0, boxW: 0, bonusW: 0 }, quirks: [] };
+
+/** A profile without randomness in either mode (§10.1): its best play, not its character's — named apart. */
+export const calm = (p: Profile): Profile => ({
+  ...p,
+  id: `${p.id} calm`,
+  base: { ...p.base, ...STILL },
+  classic: { ...p.classic, ...STILL },
+  color: { ...p.color, ...STILL },
+});
+
+/** The tables are the Magister's best play. */
+const calmMagister = calm(magistr);
 
 export async function runTables(runner: MatchRunner, o: TableRunOptions, progress?: Progress): Promise<TableRun> {
   const rules = o.mode === 'color' ? colorRules : classicRules;
