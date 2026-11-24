@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import { Match, TurnController, classicRules, colorRules, type BoxId, type RulesConfig } from '@yacht/engine';
+import { matchView, type BoxView, type MatchView } from '../../../src/match/matchView';
+import { dice, scriptedMode, type Script } from '../../support/scripted';
+
+function start(rules: RulesConfig, script: Script) {
+  const match = new Match({ rules, mode: scriptedMode(script), lineUp: ['human'], seed: 1 });
+  return { match, turns: new TurnController(match) };
+}
+
+function box(view: MatchView, id: BoxId): BoxView {
+  const found = view.sections.flatMap((s) => s.boxes).find((b) => b.box === id);
+  if (!found) throw new Error(`no box ${id} in the view`);
+  return found;
+}
+
+/** Every turn of a Classic match rolls 33355 once. */
+const classicScript: Script = Array.from({ length: 13 }, () => [dice('33355')]);
+
+describe('matchView — before the first roll', () => {
+  it('shows turn 1 of 13, no dice, every box closed, and lets the player roll', () => {
+    const { match, turns } = start(classicRules, classicScript);
+    const view = matchView(match, turns.turn, 'classic');
+
+    expect(view).toMatchObject({ rules: 'classic', round: 1, rounds: 13, rollsUsed: 0, dice: null, canRoll: true, isOver: false });
+    expect(view.sections.map((s) => s.section)).toEqual(['upper', 'lower']);
+    expect(view.sections.flatMap((s) => s.boxes).every((b) => b.state.kind === 'closed')).toBe(true);
+    expect(view.best).toEqual([]);
+    expect(view.upperThreshold).toBe(63);
+  });
+});
+
+describe('matchView — a roll on the table (P-3)', () => {
+  it('shows what 33355 scores in every Classic box (GAME-DESIGN §3–4, §6.2)', () => {
+    const { match, turns } = start(classicRules, classicScript);
+    turns.begin().roll();
+    const view = matchView(match, turns.turn, 'classic');
+
+    const scores = view.sections.flatMap((s) => s.boxes).map((b) => [b.box, b.state.kind === 'open' ? b.state.score : null]);
+    expect(scores).toEqual([
+      ['aces', 0], ['twos', 0], ['threes', 9], ['fours', 0], ['fives', 10], ['sixes', 0],
+      ['threeOfAKind', 19], ['fourOfAKind', 0], ['fullHouse', 25], ['smallStraight', 0],
+      ['largeStraight', 0], ['yacht', 0], ['chance', 19],
+    ]);
+    expect(view).toMatchObject({ rollsUsed: 1, canRoll: true });
+  });
+
+  it('names the three best options, ties in scorecard order, and never a zero', () => {
+    const { match, turns } = start(classicRules, classicScript);
+    turns.begin().roll();
+
+    expect(matchView(match, turns.turn, 'classic').best).toEqual([
+      { box: 'fullHouse', score: 25 },
+      { box: 'threeOfAKind', score: 19 },
+      { box: 'chance', score: 19 },
+    ]);
+  });
+
+  it('gives fewer than three when fewer score above zero', () => {
+    // 12346 in Classic: Aces 1, Twos 2, Threes 3, Fours 4, Sixes 6, Small Straight 30, Chance 16.
+    const { match, turns } = start(classicRules, [[dice('12346')]]);
+    turns.begin().roll();
+    expect(matchView(match, turns.turn, 'classic').best).toEqual([
+      { box: 'smallStraight', score: 30 },
+      { box: 'chance', score: 16 },
+      { box: 'sixes', score: 6 },
+    ]);
+  });
+
+  it('shows the grand total each box would leave, the upper bonus included (§6.1)', () => {
+    // Twos 6, Threes 9, Fours 12, Fives 15, Sixes 18 make 60; Aces 3 from 11123 reaches 63 → +35.
+    const { match, turns } = start(classicRules, [[dice('11123')]]);
+    const card = match.seats[0]?.card;
+    for (const [b, s] of [['twos', 6], ['threes', 9], ['fours', 12], ['fives', 15], ['sixes', 18]] as const) card?.write(b, s);
+    turns.begin().roll();
+    const view = matchView(match, turns.turn, 'classic');
+
+    expect(box(view, 'aces').state).toEqual({ kind: 'open', score: 3, totalAfter: 98 });
+    expect(box(view, 'chance').state).toEqual({ kind: 'open', score: 8, totalAfter: 68 });
+    expect(box(view, 'sixes').state).toEqual({ kind: 'written', score: 18 });
+    expect(view.totals).toMatchObject({ upper: 60, upperBonus: 0, grand: 60 });
+  });
+
+  it('under the Joker, opens only the box the rule forces (§4.4)', () => {
+    // Yacht already 50, five fours, Fours empty → Fours is the only legal box.
+    const { match, turns } = start(classicRules, [[dice('44444')]]);
+    match.seats[0]?.card.write('yacht', 50);
+    turns.begin().roll();
+    const view = matchView(match, turns.turn, 'classic');
+
+    const open = view.sections.flatMap((s) => s.boxes).filter((b) => b.state.kind === 'open');
+    expect(open.map((b) => b.box)).toEqual(['fours']);
+    expect(box(view, 'fours').state).toEqual({ kind: 'open', score: 20, totalAfter: 170 });
+    expect(box(view, 'chance').state).toEqual({ kind: 'closed' });
+  });
+});
+
+describe('matchView — the dice', () => {
+  it('shows each die with its face, colour and hold; after the third roll none can be held', () => {
+    const { match, turns } = start(colorRules, [[dice('12345', 'rgbrg'), dice('66666', 'bbbbb'), dice('22222', 'ggggg')]]);
+    const roll = turns.begin();
+    roll.roll();
+    roll.dice?.get(0).hold();
+
+    const first = matchView(match, turns.turn, 'color');
+    expect(first.dice).toEqual([
+      { face: 1, color: 0, held: true, canHold: true },
+      { face: 2, color: 1, held: false, canHold: true },
+      { face: 3, color: 2, held: false, canHold: true },
+      { face: 4, color: 0, held: false, canHold: true },
+      { face: 5, color: 1, held: false, canHold: true },
+    ]);
+
+    roll.roll();
+    roll.roll();
+    const last = matchView(match, turns.turn, 'color');
+    expect(last.dice?.map((d) => [d.face, d.held, d.canHold])).toEqual([
+      [1, true, false], [2, false, false], [2, false, false], [2, false, false], [2, false, false],
+    ]);
+    expect(last).toMatchObject({ rollsUsed: 3, canRoll: false });
+  });
+
+  it('cannot roll with all five held', () => {
+    const { match, turns } = start(classicRules, classicScript);
+    const roll = turns.begin();
+    roll.roll();
+    for (const i of [0, 1, 2, 3, 4] as const) roll.dice?.get(i).hold();
+    expect(matchView(match, turns.turn, 'classic').canRoll).toBe(false);
+  });
+});
+
+describe('matchView — Color', () => {
+  it('has the color section and scores an all-red 12345 (§5, §6.2)', () => {
+    const { match, turns } = start(colorRules, [[dice('12345', 'rrrrr')]]);
+    turns.begin().roll();
+    const view = matchView(match, turns.turn, 'color');
+
+    expect(view.rounds).toBe(17);
+    expect(view.sections.map((s) => [s.section, s.boxes.map((b) => b.box)])).toContainEqual([
+      'color', ['redFlush', 'greenFlush', 'blueFlush', 'colorFullHouse'],
+    ]);
+    expect(view.best).toEqual([
+      { box: 'largeStraight', score: 40 },
+      { box: 'redFlush', score: 35 },
+      { box: 'smallStraight', score: 30 },
+    ]);
+    expect(box(view, 'colorFullHouse').state).toMatchObject({ kind: 'open', score: 0 });
+  });
+});
+
+describe('matchView — the end', () => {
+  it('after the last box: over, every box written, the last round shown, nothing to roll', () => {
+    const { match, turns } = start(classicRules, classicScript);
+    for (let round = 1; round <= 13; round += 1) {
+      turns.begin().roll();
+      const open = matchView(match, turns.turn, 'classic').sections.flatMap((s) => s.boxes).find((b) => b.state.kind === 'open');
+      if (!open) throw new Error('no open box');
+      turns.finish(open.box);
+    }
+    const view = matchView(match, turns.turn, 'classic');
+
+    expect(view).toMatchObject({ isOver: true, round: 13, rounds: 13, dice: null, canRoll: false, best: [] });
+    expect(view.sections.flatMap((s) => s.boxes).every((b) => b.state.kind === 'written')).toBe(true);
+    // In order: Aces 0, Twos 0, Threes 9, Fours 0, Fives 10, Sixes 0; 3K 19, 4K 0, FH 25, SS 0, LS 0, Yacht 0, Chance 19.
+    expect(view.totals).toMatchObject({ upper: 19, upperBonus: 0, lower: 63, grand: 82 });
+  });
+});

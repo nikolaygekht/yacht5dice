@@ -1,0 +1,55 @@
+/* The visual language (UI.md §4): paper and ink, a hard shadow with no blur. */
+:root {
+  --paper: #f4efe6;
+  --card: #fffdf8;
+  --ink: #1f2a44;
+  --ink-deep: #0f1626;
+  --muted: #5a6175;
+  --accent: #e0662b;
+  --accent-dark: #a8441a;
+  --tray: #22314f;
+  --tray-text: #c9d2e3;
+  --tray-off: #33446a;
+  --line: #e2dacb;
+  --line-strong: #cfc6b6;
+  --sum: #efe8db;
+  --chosen-row: #fbe6d8;
+  --hold: #f2a65a;
+  --die-red: #c8392f;
+  --die-green: #2e7d4f;
+  --die-blue: #2c5bb8;
+  --font: Inter, system-ui, sans-serif;
+  --font-head: Unbounded, Inter, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-text-size-adjust: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* The breakpoint between the two layouts (D-002, D-023). */
+@media (min-width: 900px) {
+  .phone-only {
+    display: none !important;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .desk-only {
+    display: none !important;
+  }
+}

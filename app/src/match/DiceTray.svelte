@@ -1,0 +1,199 @@
+<script lang="ts">
+  // Boundary: the dice tray — the rolls used, the five dice, a hint, and the buttons: Roll, and on a
+  // phone "Score…" to the card (P-1).
+  import { DIE_INDEXES } from '@yacht/engine';
+  import { t } from '../strings';
+  import Die from './Die.svelte';
+  import type { MatchView } from './matchView';
+  import type { Input, Selection } from './selection';
+
+  let { view, selection, act }: { view: MatchView; selection: Selection; act: (input: Input) => void } = $props();
+
+  const ROLLS = 3;
+  const left = $derived(ROLLS - view.rollsUsed);
+  const allHeld = $derived(view.dice?.every((d) => d.held) ?? false);
+  const hint = $derived(
+    view.dice === null
+      ? t('tray.hintStart')
+      : left === 0
+        ? t('tray.hintOut')
+        : allHeld
+          ? t('tray.hintAllHeld')
+          : t('tray.hintHold'),
+  );
+  const rollLabel = $derived(
+    view.rollsUsed === 0 ? t('tray.roll') : view.canRoll ? t('tray.rollLeft', { left }) : t('tray.noRolls'),
+  );
+</script>
+
+<div class="tray">
+  <div class="top">
+    <span class="rolls">
+      {t('tray.rolls', { used: view.rollsUsed })}
+      <span class="dots" aria-hidden="true">
+        {#each [0, 1, 2] as i (i)}<span class="dot" class:used={i < view.rollsUsed}></span>{/each}
+      </span>
+    </span>
+  </div>
+
+  <div class="dice">
+    {#if view.dice}
+      {#each view.dice as die, i (i)}
+        <Die
+          {die}
+          colored={view.rules === 'color'}
+          selected={selection.focus === 'dice' && selection.die === i}
+          ontap={() => act({ kind: 'tapDie', die: DIE_INDEXES[i] ?? 0 })}
+        />
+      {/each}
+    {:else}
+      {#each DIE_INDEXES as i (i)}<span class="empty" aria-hidden="true"></span>{/each}
+    {/if}
+  </div>
+
+  <span class="hint">{hint}</span>
+
+  <div class="buttons">
+    <button type="button" class="to-card phone-only" disabled={view.dice === null} onclick={() => act({ kind: 'showCard' })}>
+      {t('tray.toScore')}
+    </button>
+    <button type="button" class="roll" disabled={!view.canRoll} onclick={() => act({ kind: 'roll' })}>{rollLabel}</button>
+  </div>
+</div>
+
+<style>
+  .tray {
+    --die-size: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 12px 14px;
+    background: var(--tray);
+    border-radius: 22px;
+    color: var(--paper);
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+  }
+
+  .rolls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--paper);
+  }
+
+  .dot.used {
+    background: var(--paper);
+  }
+
+  .dice {
+    min-height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .empty {
+    width: var(--die-size);
+    height: var(--die-size);
+    border-radius: 12px;
+    border: 2px dashed var(--tray-text);
+    opacity: 0.5;
+    margin-bottom: 32px;
+  }
+
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--tray-text);
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 10px;
+  }
+
+  .to-card {
+    min-height: 56px;
+    border: 2px solid var(--ink-deep);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .roll {
+    min-height: 56px;
+    border-radius: 16px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 16px;
+    background: var(--accent);
+    color: var(--ink);
+    border: 2px solid var(--ink-deep);
+    box-shadow: 4px 4px 0 var(--ink-deep);
+    cursor: pointer;
+  }
+
+  .roll:disabled,
+  .to-card:disabled {
+    background: var(--tray-off);
+    color: var(--tray-text);
+    border-color: #4a5a80;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  @media (min-width: 900px) {
+    .tray {
+      --die-size: 92px;
+      flex-grow: 1;
+      gap: 16px;
+      padding: 22px;
+      border-radius: 26px;
+    }
+
+    .rolls {
+      font-size: 15px;
+    }
+
+    .dice {
+      flex-grow: 1;
+      gap: 22px;
+    }
+
+    .hint {
+      font-size: 14px;
+    }
+
+    .buttons {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .roll {
+      min-height: 64px;
+      font-size: 18px;
+      border-radius: 18px;
+    }
+  }
+</style>

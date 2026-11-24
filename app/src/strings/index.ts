@@ -1,9 +1,49 @@
+import type { BoxId, RulesConfig } from '@yacht/engine';
 import { en } from './en';
 
 /** A key of the string table. Another language is a table typed `Record<StringKey, string>`. */
 export type StringKey = keyof typeof en;
 
-/** The interface text for a key. The one place a language will be chosen. */
-export function t(key: StringKey): string {
-  return en[key];
+export type Params = Readonly<Record<string, string | number>>;
+
+/** The interface text for a key, `{name}` filled from `params`. The one place a language will be chosen. */
+export function t(key: StringKey, params: Params = {}): string {
+  return en[key].replace(/\{(\w+)\}/g, (whole, name: string) => String(params[name] ?? whole));
 }
+
+/** A box's name. Does not compile while any box lacks one. */
+export function boxName(box: BoxId): string {
+  return t(`box.${box}`);
+}
+
+/** What a box asks for, with its points from the rules (GAME-DESIGN §6.2). */
+export function boxHint(box: BoxId, rules: RulesConfig): string {
+  const p = rules.points;
+  switch (box) {
+    case 'aces':
+    case 'twos':
+    case 'threes':
+    case 'fours':
+    case 'fives':
+    case 'sixes':
+      return t('hint.upper', { face: UPPER_FACE[box] });
+    case 'fullHouse':
+      return t('hint.fullHouse', { points: p.fullHouse });
+    case 'smallStraight':
+      return t('hint.smallStraight', { points: p.smallStraight });
+    case 'largeStraight':
+      return t('hint.largeStraight', { points: p.largeStraight });
+    case 'yacht':
+      return t('hint.yacht', { points: p.yacht });
+    case 'redFlush':
+    case 'greenFlush':
+    case 'blueFlush':
+      return t(`hint.${box}`, { points: p.flush });
+    case 'colorFullHouse':
+      return t('hint.colorFullHouse', { points: p.colorFullHouse });
+    default:
+      return t(`hint.${box}`);
+  }
+}
+
+const UPPER_FACE = { aces: 1, twos: 2, threes: 3, fours: 4, fives: 5, sixes: 6 } as const;

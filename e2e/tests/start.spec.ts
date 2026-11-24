@@ -1,16 +1,16 @@
 import { expect, test } from '@playwright/test';
 
-test('the start screen shows the game name', async ({ page }) => {
+test('the page opens on a Classic match, titled with the game name', async ({ page }) => {
   await page.goto('./');
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Yacht Dice Game');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn 1 / 13');
   await expect(page).toHaveTitle('Yacht Dice Game');
 });
 
 test('the engine runs in the page', async ({ page }) => {
   await page.goto('./');
 
-  await expect(page.locator('main')).toHaveAttribute('data-engine-version', '0.1.0');
+  await expect(page.locator('[data-engine-version]')).toHaveAttribute('data-engine-version', '0.1.0');
 });
 
 test('the page loads with no failed request and no error', async ({ page }) => {

@@ -122,7 +122,7 @@ what each step needs. **A capability is done when its gate passes**; when a step
 | `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | done — the decision in both modes at every horizon (004, 005), the standings (007) | R2 |
 | `SIM` | Simulator, `UpperTable` / `Reserve` tables, calibration of the seven profiles | §10 | **P1** | done — simulator, measured tables, reports and §12 (006); the seven profiles calibrated in three tiers per mode, judged by `sim check` (009, D-020) | R3 |
 | `APP-SHELL` | Svelte app, PWA manifest and service worker, install, offline | — | **P1** | in progress — build, local run and test projects (001); PWA next | — |
-| `APP-MATCH` | Screens: menu, new game, opponent, match, scorecard — both layouts | `UI.md` | **P1** | not started | — |
+| `APP-MATCH` | Screens: menu, new game, opponent, match, scorecard — both layouts | `UI.md` | **P1** | in progress — the match screen for one person, both rule sets, both layouts, the keyboard, the end (010); the bot and Battle 011, the menus 012 (D-022) | R2 |
 | `BOT-CHARACTER` | Randomness layers, mood, quirks, explainability | §8.8–8.9, §9.2 | **P2** | done in the engine (008) — layers 1–3, mood, quirks, explanations, the same decisions in every browser engine; calibration 009, display `APP-MATCH` | R1 |
 | `SAVE` | Saving mid-match, high scores, update flow | — | **P2** | not started | R4 |
 | `POLISH` | Roll animation, sound, situational bot lines, Russian localization | — | **P3** | not started | — |

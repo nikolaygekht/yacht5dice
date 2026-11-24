@@ -394,18 +394,112 @@ zeros against everyone **but Timmy**.
 zeros are part of his look. *Zeros against everyone, Timmy too* — only by pushing Lenny out of the
 basic tier.
 
+### D-022 · The screens in four steps: the match alone, the bot, the menus, the PWA
+*2026-11-24*
+
+**Context.** The bots' mechanics are done (D-011). What remains for a playable, installable game —
+`APP-MATCH` and the rest of `APP-SHELL` — is far more than one step can hold under
+`DEV_APPROACH.md` §1 (one gate, 3–8 sub-steps, one sitting's diff).
+
+**Decision.** The user's: four steps, in this order.
+
+| Step | Capability | What | Gate |
+|---|---|---|---|
+| 010-match-screen | `APP-MATCH` | The match screen for one person alone: dice, holding, rolls, the scorecard, scoring, the match's end — Classic and Color, both layouts, the keyboard (D-024), the fonts served from our own files | e2e plays a solo match to the end in both rule sets, Chromium and WebKit, both sizes |
+| 011-bot-battle | `APP-MATCH` | The bot in a Web Worker; Battle against one opponent — its turns shown, its line and the reason for its move; R2 timed on a phone | e2e plays a Battle to the end; the bot's moves match Node's for the same seed |
+| 012-menu-setup | `APP-MATCH` | Main menu, new game, choosing the opponent with portraits; Free game up to 4 seats, Duplicate | e2e walks from the menu to a match's end in each of the three modes |
+| 013-pwa | `APP-SHELL` | Manifest, service worker, install, offline | e2e: after a first visit the game opens and plays offline |
+
+Then `SAVE`. Each step gets its own design; a later one may split or merge when its design shows it
+should.
+
+**Rejected.** *The bot in the first screen step* — the screens, the engine's controllers under
+Svelte and the test seams would be proved at the same time as the worker, and a failure would not
+say which. *The PWA first* — offline on an empty screen proves little and the shell changes as the
+screens arrive.
+
+**Consequence.** Until 012 the app opens straight into a match; 010 chooses its rules by a URL
+parameter, not a menu.
+
+### D-023 · P-1, P-2 and P-3 adopted
+*2026-11-24*
+
+**Context.** The match screen (step 010) is built on three proposals from the sketches.
+
+**Decision.** The user's: adopted as written — P-1 (phone: dice and scorecard are separate screens;
+full screen: the scorecard always beside the dice; the breakpoint about 900 px), P-2 (a Color die's
+color doubled by a symbol ● ▲ ■), P-3 (empty boxes show what the roll on the table would score;
+scoring is choosing a box, then confirming with the new total).
+
+**Rejected.** Nothing was put forward against them; P-4 waits for the menus (012).
+
+### D-024 · The keyboard on full screen — replaced by D-026
+*2026-11-24*
+
+**Context.** P-6 proposed Space to roll, 1–5 to hold a die, Enter to score.
+
+**Decision.** The user's, replacing P-6. On full screen: **Space** rolls; **← / →** move the
+selection between the dice; **↑** holds the selected die, **↓** releases it; **Enter** goes to the
+scorecard, where **↑ / ↓** move between the boxes that can be written and a second **Enter** writes
+the chosen box; **Esc** goes back to the dice. On the match's end screen Enter plays again (D-025). A whole match plays without the mouse. Built in step
+010.
+
+**Rejected.** *1–5 toggling a die* (P-6) — the user's choice is a selection moved by arrows, with
+hold and release as separate keys. *Enter confirming
+a box chosen with the mouse* — the keyboard would not play a whole match. *Enter preselecting the
+best box* — the game would suggest a move, which is the hint's job, not the keyboard's.
+
+### D-025 · The match's end shows the whole card
+*2026-11-24*
+
+**Context.** The sketches had no end of match (`UI.md` §5); step 010 needs one. The first draft
+showed the phone a short breakdown — upper, bonuses, lower, total — with the card behind an icon.
+
+**Decision.** The user's: the end screen shows the **whole final scorecard** in both layouts, the
+bonuses as rows of their own; on a phone the screen scrolls rather than shortening the card, and
+Menu and "Play again" sit at the end of it, **not pinned** — a player studies the card before moving
+on. "Play again" starts the same mode, rules and opponent with a fresh seed; **Enter** plays again on
+full screen, for good, not only until the menus exist (012).
+
+**Rejected.** *A breakdown only, the card behind an icon* — it shortens what the player wants to
+read. *The buttons pinned to the bottom* — they serve a player who skips the card, and the user's
+experience is that nobody does.
+
+### D-026 · The keyboard: Space holds, Enter acts, the arrows go down to the card
+*2026-11-24*
+
+**Context.** Playing step 010's screen by hand, the user's hand kept reaching for Space to pick up a
+die, not to roll. D-024 had Space roll, ↑ hold, ↓ release, Enter go to the card.
+
+**Decision.** The user's, replacing D-024. On full screen, in the dice: **← / →** select a die;
+**Space** holds it, or releases it if held — a switch; **Enter** rolls. **↓** goes down to the card
+with the first box that can be written chosen; in the card **↓ / ↑** move between such boxes, **↑**
+from the first climbs back to the dice (so does **Esc**), and **Enter** writes the chosen box. On
+the match's end Enter plays again (D-025). Enter is the main action of where one is — roll, write,
+play again. With no roll left Enter does nothing: it never steps into the card by itself, so two
+Enters too many cannot write a box. Tab stays the browser's.
+
+**Rejected.** *Tab to switch between the dice and the card* — it takes the browser's own way through
+the buttons, which people with a screen reader need. *A letter, S for "Score"* — one has to know it.
+*Enter going to the card once no roll is left* — two Enters too many would write the first box.
+
+**Consequence.** Enter means one thing in the dice and another in the card, so where one is must
+show: the card's accent shadow and filled row, the confirm reading "Score N in X", the selected
+die's frame only while in the dice. Real browser focus following the selection (a roving tabindex,
+for screen readers) is left for later (`POLISH`).
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)
 
 | # | Proposal |
 |---|----------|
-| P-1 | Phone: dice and scorecard are separate screens. Full screen: the scorecard is always visible next to the dice. The layout breakpoint is about 900 px wide. |
-| P-2 | In Color, a die's color is doubled by a symbol: ● red, ▲ green, ■ blue — distinguishable without color vision. |
-| P-3 | Empty scorecard boxes show what the current roll would score; scoring = choose a box + confirm with the new total. |
+| P-1 | ~~Phone: dice and scorecard are separate screens. Full screen: the scorecard is always visible next to the dice. The layout breakpoint is about 900 px wide.~~ Adopted, D-023. |
+| P-2 | ~~In Color, a die's color is doubled by a symbol: ● red, ▲ green, ■ blue — distinguishable without color vision.~~ Adopted, D-023. |
+| P-3 | ~~Empty scorecard boxes show what the current roll would score; scoring = choose a box + confirm with the new total.~~ Adopted, D-023. |
 | P-4 | New game: on full screen, mode, rules and opponent are one screen; on phone, two steps (mode and rules → opponent). |
 | P-5 | ~~Working title — *Five Dice*.~~ Replaced by D-004. |
-| P-6 | Full screen: keyboard controls — Space to roll, 1–5 to hold a die, Enter to score. |
+| P-6 | ~~Full screen: keyboard controls — Space to roll, 1–5 to hold a die, Enter to score.~~ Replaced by D-024. |
 
 ---
 

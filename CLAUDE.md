@@ -79,6 +79,7 @@ Canonical list — other documents point here rather than repeat it.
 
 TypeScript 6.0 (`strict`; not 7 until `typescript-eslint` and `svelte-check` support it), **Vite**,
 **Svelte 5** (plain Svelte, no SvelteKit), **vite-plugin-pwa** (manifest + Workbox service worker),
+**@fontsource** (Inter, Unbounded — the fonts served from our own files),
 npm workspaces (`engine`, `app`, `e2e`, `sim`), Node LTS (≥ 22), **tsx** to run `sim`'s TypeScript
 in Node and its worker threads (D-015). Tests:
 **Vitest** (with v8 coverage; projects `unit` in Node and `integration` in **jsdom**),

@@ -1,6 +1,6 @@
 # Interface — sketches v1
 
-*Snapshot: 2026-11-11.*
+*Snapshot: 2026-11-11; the match's end and the keyboard added 2026-11-24.*
 
 A first pass at the interface: the player's path from the main menu to scoring, in two
 layouts, plus the looks of the seven opponents. Rules and bot logic — `GAME-DESIGN.md`;
@@ -21,9 +21,10 @@ adopted and proposed decisions — `DECISIONS.md` (not duplicated here, only ref
 | Own English character names, Russian ones for localization | D-003 |
 | Name: Yacht Dice Game | D-004 |
 | The "5 of a kind" box is Yacht | D-005 |
+| Phone: dice and scorecard on separate screens, full screen: side by side; color doubled by a symbol; empty boxes show the roll's score, scoring = choose + confirm | D-023 (P-1, P-2, P-3) |
+| The keyboard on full screen | D-026 (replaces D-024, which replaced P-6) |
 
-Everything else in the sketches is proposals P-1…P-6 from `DECISIONS.md`, awaiting
-confirmation.
+P-4 (the new-game screens) still awaits confirmation, in step 012 (D-022).
 
 ---
 
@@ -38,8 +39,9 @@ confirmation.
 | 3 | Choose opponent | `Opponent.dc.html` | a large card for the selected one: portrait, role, Classic and Color levels (1–7 scale), tags, a line; a grid of all seven with the level for the chosen rules |
 | 4 | Match: rolling | `Game.dc.html` | turn N of 13/17; both players' scores and upper section progress (x / 63); the opponent's line; dice tray, hold = tap a die; "You can score" hint (three best boxes); Roll button with rolls left |
 | 5 | Scorecard | `Scorecard.dc.html` | table Box / You / opponent by section: Upper, Lower, Color; totals; choose a box and confirm "Score N in X" with the new total |
+| 6 | Match over | `End.dc.html` | replaces the dice screen: the result (solo — your total; Battle — who won, both totals, by how much, the opponent's line); then the whole final scorecard, read only, with the bonuses as their own rows — upper bonus, Yacht bonus, Color Yacht bonus (Color only) — the screen scrolls rather than shortening the card; Menu and "Play again" (same mode, rules and opponent, a fresh seed) at the bottom. Tweaks → variant: solo / battle |
 
-On the phone, dice and scorecard are separate screens (P-1); switching is via the card icon
+On the phone, dice and scorecard are separate screens (D-023); switching is via the card icon
 in the header and the "Score…" link under the dice.
 
 ### 2.2 Full screen (tablet in landscape and PC, 1440×900)
@@ -48,7 +50,8 @@ in the header and the "Score…" link under the dice.
 |---|--------|------|----------|
 | 1 | Main menu | `DeskMenu.dc.html` | logo and menu on the left; on the right — continue game, opponents grid (Classic N · Color N), description of the three modes |
 | 2 | New game | `DeskSetup.dc.html` | one screen (P-4): 1 · Mode, 2 · Rules, 3 · Opponent (or Players in Free Play); summary and Start at the bottom |
-| 3 | Match | `DeskGame.dc.html` | three columns: players and line \| dice tray \| scorecard, always visible. The sketch is playable: rolling, holding, scoring all 17 boxes, bonus, scoring, turn change. Key hints (P-6) |
+| 3 | Match | `DeskGame.dc.html` | three columns: players and line \| dice tray \| scorecard, always visible. The sketch is playable: rolling, holding, scoring all 17 boxes, bonus, scoring, turn change. Key hints and the selected die's dashed frame (D-026) |
+| 4 | Match over | `DeskEnd.dc.html` | the same three columns: players with final places \| the tray becomes the result — verdict, breakdown, Menu and "Play again" \| the final scorecard, read only. Enter plays again. Tweaks → variant: solo / battle |
 
 ### 2.3 Opponents
 
@@ -94,22 +97,24 @@ The portraits are our own flat vector art; nothing in common with the reference 
 - Fonts: **Unbounded** for headings and the logo, **Inter** for everything else.
 - Color dice: red #C8392F ●, green #2E7D4F ▲, blue #2C5BB8 ■ — the symbol doubles the
   color (P-2).
-- A held die is raised, with an orange ring and a "hold" label.
+- A held die is raised, with an orange ring and a "hold" label. The die the keyboard has selected
+  has a dashed light frame while the keyboard is in the dice (D-026).
 - Scorecard cells: scored — bold; empty with possible points — dashed with "+N" in orange;
-  empty with zero — grey dashed; selected — filled #A8441A (P-3).
+  empty with zero — grey dashed; selected — filled #A8441A (P-3). The bonuses — upper, Yacht,
+  Color Yacht — are rows of their own, during play as at the end (D-025).
 - Bot level — a 7-segment scale: Classic in dark, Color in orange.
 
 ---
 
 ## 5. Not in the sketches
 
-- High scores, Rules, Settings screens, end of match, Duplicate mode in play.
+- High scores, Rules, Settings screens, Duplicate mode in play.
 - Roll animation, sound, situational bot lines (one static line is shown).
 - Widths between phone and full screen; phone in landscape.
 - The sketches' rendering has not been checked automatically — review by eye on the canvas.
 
 ## 6. Next steps
 
-1. Confirm or adjust P-1…P-6 (`DECISIONS.md`).
+1. Confirm or adjust P-4 (`DECISIONS.md`) — with the menus, step 012.
 2. Decide which version gets the Russian localization.
-3. The missing screens from §5 — end of match and Duplicate first.
+3. The missing screens from §5 — Duplicate first.

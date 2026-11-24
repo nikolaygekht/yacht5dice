@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-11-20 · **Steps `001-skeleton` to `009-calibration` are committed and pushed.
-The tree is clean.**
+**Updated:** 2026-11-24 · **Steps `001-skeleton` to `010-match-screen` are committed; `009` and
+earlier are pushed, `010` is not yet. The tree is clean.**
 
 ## 1. What is ready
 
@@ -11,19 +11,19 @@ The tree is clean.**
   criteria, history of the Yacht family.
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/XpUC9grhHsiokXib9qWkbg:
-  phone and full-screen paths from the main menu to scoring, seven portraits.
-- **Decisions D-001 to D-021** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+  phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
+- **Decisions D-001 to D-026** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
   screen, in six steps, an exact `E_2` in Color, mutation runs without the volume tests, and simulator runs sized by
   precision, under tsx, how the bot reads the standings, that it reads them for a livelier
-  game, not a stronger bot, mutation testing periodically, how the bots' randomness is built, three tiers of strength per mode, and how Lenny's style is judged. Proposals
-  P-1…P-6 from the sketches await confirmation.
+  game, not a stronger bot, mutation testing periodically, how the bots' randomness is built, three tiers of strength per mode, how Lenny's style is judged, the screens in four steps, P-1–P-3
+  adopted, the keyboard, and the end showing the whole card. P-4 awaits the menus (012).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
-  engine; `APP-SHELL` in progress), risks.
+  engine; `APP-SHELL` and `APP-MATCH` in progress), risks.
 - **The process** — [`claude/DEV_APPROACH.md`](claude/DEV_APPROACH.md) and
   [`claude/dev/`](claude/dev/) with the step template, adopted from Codebase.Net (D-007).
 - **The skeleton** ([`claude/dev/001-skeleton/`](claude/dev/001-skeleton/SUMMARY.md)) — workspaces
@@ -62,31 +62,34 @@ The tree is clean.**
   three tiers per mode (D-020): every strong bot beats every basic one in ≥ 60% of duels, the
   Magister every strong one beyond the noise, each character keeps its style; `npm run sim -- check
   <mode>` judges §10.3 and passes in both modes. The bots' mechanics are done.
+- **The match screen** ([`claude/dev/010-match-screen/`](claude/dev/010-match-screen/SUMMARY.md)) —
+  one person plays a whole match alone, Classic or Color (`?rules=color&seed=N`), on a phone (dice
+  and card as two panes) and on full screen (side by side), by pointer or by keyboard (D-026); the
+  end shows the whole card and plays again (D-025). Fonts served locally. e2e plays it to the end
+  in Chromium and WebKit at both sizes.
 
-## 2. Last session (2026-11-20)
+## 2. Last session (2026-11-24)
 
-- **Step `008-bot-character` closed, committed and pushed** (`135a262`): randomness layers 1–3,
-  mood, quirks, explanations; the same decisions in Node, Chromium and WebKit (D-019).
-- **Step `009-calibration` closed, committed and pushed.** The user's
-  decisions: D-020 (the characters are not levels — three tiers per mode, basic / strong / the
-  Magister; strong over basic ≥ 60% of duels, the Magister over strong beyond the noise), D-021
-  (Lenny's spread as σ / mean, his zeros against all but Timmy's).
-- Built: `Profile.tier`, `checkProfile` (no gross errors for strong and top); `npm run sim -- check
-  <mode>` — §10.3 as verdicts, each measured until its verdict is clear.
-- Calibrated: Mrs. Pemberton was broken, not weak (`impatience` 3 with `risk` −0.4 scored after one
-  roll) — now 208 Classic, the bonus in 60%; Iris basic in Classic (T 2); Frank, Margo and the
-  Magister sharper (T 0.7, 0.6, 0.3 — randomness now costs the Magister 2 points); Lenny greedy and
-  all-in on the Yacht. **`sim check` passes every criterion in both modes** (the step's `STATE.md`).
-- Full House = 30 plays with no code change (§10.3); four breaks; a mutation pass over 008–009
-  (94.0% before, the touched files 92–100% after; the rest equivalent); `npm run verify` passes
-  (unit 386, integration 122, e2e 14).
-- Earlier: 004–007 committed and pushed (`1cc1f86`, `ebedfe6`, `215f814`, `9a68b89`).
+- **The screens planned with the user**: four steps (D-022) — 010 the match alone, 011 the bot and
+  Battle, 012 the menus, 013 the PWA. P-1, P-2, P-3 adopted (D-023); the keyboard the user's own
+  (D-024), then — after playing the built screen by hand — D-026: ← → select, Space holds or
+  releases, Enter rolls (and writes in the card), ↓ down to the card, ↑ back.
+- **The end screen sketched** on the canvas (`End`, `DeskEnd`, solo and Battle variants); the user:
+  the whole card on the phone too, scrolling, buttons not pinned, Enter plays again (D-025).
+- **Step `010-match-screen` built, closed and committed** (not yet pushed): `matchView`, `selection`,
+  `MatchSession`, the Svelte screen, fonts via `@fontsource`. Five break-the-code checks; one found
+  a gap (a card total without the Yacht bonuses passed the seeded e2e) — closed by a layer 2 test.
+  The user played it by hand: the keyboard became D-026, and the card follows the chosen box.
+  `npm run verify` passes (unit 440, integration 144, e2e 26 + 6 skipped by design).
+- Earlier: 008 and 009 committed and pushed (`135a262`, `65a491d`).
 
 ## 3. Next
 
-- **The bots' mechanics are done** (D-011). Next: the screens — `APP-MATCH` and the rest of
-  `APP-SHELL` (PWA); a step to design with the user, starting from `UI.md` and the sketches.
+- **Push step 010** when the user asks. To play it: `npm run dev`, `?rules=color` for Color.
+- **Step 011-bot-battle** (D-022): the bot in a Web Worker, Battle against one opponent, its line and
+  the reason for its move; R2 timed on a phone. `MatchSession` and `matchView` are one seat today —
+  to be redesigned for two, not patched (010's `SUMMARY.md`).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
   playing once there are screens, and perhaps a notion of difficulty levels (the user, 2026-11-20:
-  the roster as is for now); the game's path on our website (`BUILD-PLAN.md` §7);
-  P-1…P-6 (`DECISIONS.md`); which localizations and from which version.
+  the roster as is for now); the game's path on our website (`BUILD-PLAN.md` §7); P-4 (012);
+  Esc = Menu on the end screen (012); which localizations and from which version.

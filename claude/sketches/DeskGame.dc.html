@@ -23,7 +23,7 @@ a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
     </a>
     <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 22px">Turn {{turn}} / 17</span>
     <span style="padding: 6px 12px; border-radius: 999px; background: #EFE8DB; font-size: 13px; font-weight: 600">Battle · Color</span>
-    <span style="margin-left: auto; font-size: 13px; color: #5A6175">Space — roll · 1–5 — hold a die · Enter — score</span>
+    <span style="margin-left: auto; font-size: 13px; color: #5A6175">← → — choose a die · Space — hold · Enter — roll · ↓ — to the card · ↑ — back</span>
     <a href="#rules" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 2px solid #1F2A44; border-radius: 12px; background: #FFFDF8; font-weight: 600">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M8 7h7M8 11h5"></path></svg>
       Rules
@@ -86,7 +86,7 @@ a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
             <button onClick="{{d.toggle}}" aria-pressed="{{d.held}}" aria-label="{{d.label}}" style="{{d.style}}">
               <sc-for list="{{d.pips}}" as="p" hint-placeholder-count="9"><span style="{{p.style}}"></span></sc-for>
             </button>
-            <span style="font-size: 14px; color: #C9D2E3">{{d.sym}} · {{d.key}}</span>
+            <span style="font-size: 14px; color: #C9D2E3">{{d.sym}}</span>
             <span style="{{d.tagStyle}}">hold</span>
           </div>
         </sc-for>
@@ -232,12 +232,13 @@ class Component extends DCLogic {
       const held = !!s.held[i];
       const col = COL[d.c];
       return {
-        held, sym: col.sym, key: String(i + 1),
+        held, sym: col.sym,
         label: 'Die ' + d.v + ', ' + col.name + (held ? ', held' : ''),
-        toggle: () => { if (!canHold) return; const h = s.held.slice(); h[i] = !h[i]; this.setState({ held: h }); },
+        toggle: () => { if (!canHold) return; const h = s.held.slice(); h[i] = !h[i]; this.setState({ held: h, selDie: i }); },
         pips: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => ({ style: PIPS[d.v].indexOf(k) >= 0 ? 'width:15px;height:15px;border-radius:50%;background:#FFFDF8;justify-self:center;align-self:center;' : 'width:15px;height:15px;' })),
         style: 'appearance:none;margin:0;padding:12px;width:92px;height:92px;box-sizing:border-box;border-radius:20px;border:2.5px solid #0F1626;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);cursor:pointer;transition:transform .15s;background:' + col.bg + ';' +
-          (held ? 'transform:translateY(-20px);box-shadow:0 0 0 4px #22314F,0 0 0 8px #F2A65A;' : 'transform:none;box-shadow:5px 5px 0 #0F1626;'),
+          (held ? 'transform:translateY(-20px);box-shadow:0 0 0 4px #22314F,0 0 0 8px #F2A65A;' : 'transform:none;box-shadow:5px 5px 0 #0F1626;') +
+          (i === (s.selDie ?? 0) ? 'outline:3px dashed #FFFDF8;outline-offset:10px;' : ''),
         tagStyle: 'padding:3px 10px;border-radius:999px;background:#F2A65A;color:#1F2A44;font-size:12px;font-weight:700;visibility:' + (held ? 'visible' : 'hidden') + ';'
       };
     });
