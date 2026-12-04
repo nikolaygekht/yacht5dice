@@ -1,6 +1,7 @@
 archive/
 node_modules/
 dist/
+dist-bench/
 coverage/
 test-results/
 playwright-report/

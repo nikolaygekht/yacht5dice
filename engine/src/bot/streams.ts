@@ -9,15 +9,40 @@ export interface BotStreams {
   readonly quirk: Rng;
 }
 
+/**
+ * The seeds of one decision's streams. Numbers cross to a worker where generators cannot; they are
+ * the match seed in another form, so only a seed-holder keeps them — the controller, the worker's
+ * decoder — and the bot is handed `streamsFrom(seeds)` (D-029).
+ */
+export interface DecisionSeeds {
+  readonly choice: number;
+  readonly quirk: number;
+}
+
+/** The seed of the mood of the bot in `seat`, for the whole match. */
+export function moodSeed(seed: number, seat: number): number {
+  return deriveSeed(seed, PURPOSE.botMood, seat);
+}
+
 /** The mood stream of the bot in `seat`, for the whole match. */
 export function moodStream(seed: number, seat: number): Rng {
-  return createRng(deriveSeed(seed, PURPOSE.botMood, seat));
+  return createRng(moodSeed(seed, seat));
+}
+
+/** The seeds of the decision of `seat` in `round` after `rollsUsed` rolls. */
+export function decisionSeeds(seed: number, seat: number, round: number, rollsUsed: number): DecisionSeeds {
+  return {
+    choice: deriveSeed(seed, PURPOSE.botChoice, seat, round, rollsUsed),
+    quirk: deriveSeed(seed, PURPOSE.botQuirk, seat, round, rollsUsed),
+  };
+}
+
+/** The streams the seeds give. */
+export function streamsFrom(seeds: DecisionSeeds): BotStreams {
+  return { choice: createRng(seeds.choice), quirk: createRng(seeds.quirk) };
 }
 
 /** The streams of the decision of `seat` in `round` after `rollsUsed` rolls. */
 export function decisionStreams(seed: number, seat: number, round: number, rollsUsed: number): BotStreams {
-  return {
-    choice: createRng(deriveSeed(seed, PURPOSE.botChoice, seat, round, rollsUsed)),
-    quirk: createRng(deriveSeed(seed, PURPOSE.botQuirk, seat, round, rollsUsed)),
-  };
+  return streamsFrom(decisionSeeds(seed, seat, round, rollsUsed));
 }

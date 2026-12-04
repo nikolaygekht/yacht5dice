@@ -15,7 +15,8 @@ export type RuleCode =
   | 'noTurn' // a turn finished that was never begun
   | 'notRolled' // a turn finished before its first roll (§2.1)
   | 'boxNotWritten' // the turn passed on before the seat on turn wrote its box (§2.1, step 4)
-  | 'notBot'; // the bot asked to play a person's turn
+  | 'notBot' // the bot asked to play a person's turn
+  | 'decisionDue'; // the bot's first roll asked for when its turn already rolled and awaits a decision
 
 export class RuleViolation extends Error {
   readonly rule: RuleCode;

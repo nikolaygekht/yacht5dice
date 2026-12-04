@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>R2 — the bot's decision time</title>
+    <style>
+      body { font: 15px/1.45 system-ui, sans-serif; margin: 16px; max-width: 40em; }
+      pre { white-space: pre-wrap; background: #f4efe6; padding: 12px; border-radius: 8px; }
+      button { font: inherit; padding: 8px 16px; }
+    </style>
+  </head>
+  <body>
+    <h1>R2 — the bot's decision time</h1>
+    <p>The Magister's horizon-2 Color decisions with two rolls left, made in the bot's Web Worker.
+      Development only: <code>npm run build</code> does not include this page.</p>
+    <button id="run" type="button">Measure</button>
+    <button id="phases" type="button">Phases</button>
+    <pre id="out">Loading…</pre>
+    <script>
+      // A plain script, before the module: on a phone there is no console, so any error — the
+      // module's own failure to load or parse included — is written on the page.
+      const show = (text) => (document.getElementById('out').textContent = text);
+      addEventListener('error', (e) => show(`Error: ${e.message} (${e.filename}:${e.lineno})`));
+      addEventListener('unhandledrejection', (e) => show(`Error: ${e.reason}`));
+    </script>
+    <script type="module" src="/src/bench/bench.ts"></script>
+  </body>
+</html>

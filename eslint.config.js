@@ -8,7 +8,7 @@ const enginePurity =
   'engine/ is pure: no clock, no Math.random, no Math.exp / Math.pow / ** (they differ between engines), no browser or Node API (CLAUDE.md).';
 
 export default defineConfig(
-  globalIgnores(['**/dist/', '**/coverage/', '**/test-results/', '**/playwright-report/']),
+  globalIgnores(['**/dist/', '**/dist-bench/', '**/coverage/', '**/test-results/', '**/playwright-report/']),
   js.configs.recommended,
   tseslint.configs.strict,
   svelte.configs.recommended,

@@ -24,7 +24,7 @@ adopted and proposed decisions — `DECISIONS.md` (not duplicated here, only ref
 | Phone: dice and scorecard on separate screens, full screen: side by side; color doubled by a symbol; empty boxes show the roll's score, scoring = choose + confirm | D-023 (P-1, P-2, P-3) |
 | The keyboard on full screen | D-026 (replaces D-024, which replaced P-6) |
 
-P-4 (the new-game screens) still awaits confirmation, in step 012 (D-022).
+P-4 (the new-game screens) still awaits confirmation, in step 013 (D-022, D-027).
 
 ---
 
@@ -115,6 +115,6 @@ The portraits are our own flat vector art; nothing in common with the reference 
 
 ## 6. Next steps
 
-1. Confirm or adjust P-4 (`DECISIONS.md`) — with the menus, step 012.
+1. Confirm or adjust P-4 (`DECISIONS.md`) — with the menus, step 013.
 2. Decide which version gets the Russian localization.
 3. The missing screens from §5 — Duplicate first.

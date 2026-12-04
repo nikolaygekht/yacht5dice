@@ -546,6 +546,10 @@ strength with the standings on, as the bots play (`DECISIONS.md` D-017).
 `rng = hash(matchSeed, playerId, turn, rollsUsed, purpose)` — one purpose per layer (the choice,
 the quirks; the mood keyed by the seat alone). The bot is handed these streams, never the match
 seed: with the seed it could derive the dice's streams too.
+Where the bot decides apart from the page (a Web Worker), its seeds cross as numbers — a
+generator cannot — and the worker's decoder turns them into streams before anything else reads
+them: the decoder holds the seeds, as the page's controller does; the bot gets only the streams
+(`DECISIONS.md` D-029).
 `matchSeed` is chosen at random when the match starts. Replaying a match with the same
 `matchSeed` and the same human decisions produces the same bot moves. The bot's generator is
 **separate** from the dice generator and the Duplicate scenario — the bot cannot learn
@@ -640,9 +644,13 @@ Needed for debugging, tests and hints to the player ("a hint from Old Frank").
 
 ### 8.10 Performance
 
-Budget: **≤ 100 ms** per decision on the target device **[proposal]**. Classic with
-`horizon 2` fits comfortably, and so does Color's exact `E_2` (§8.4) in Node on a desktop; its
-time in a browser and on a phone is measured when the bot runs in its Web Worker. The `UpperTable` and `Reserve` tables are precomputed data, not computed at runtime.
+Budget: a decision is ready within the step of the bot's turn that shows it (about 0.7 s,
+`DECISIONS.md` D-028), so the player waits only for the turn being shown; **≤ 100 ms** is the target
+for a warm decision (D-031). The worst case — a horizon-2 Color decision with two rolls left, exact
+`E_2` (§8.4) — measured in the bot's Web Worker over https (step 011; the slowest of 59, which bounds the 95th
+percentile): warm 7–19 ms in desktop Chromium and WebKit, on a Samsung Galaxy S23 and an iPhone
+17 Pro; the worker's first decision, its tables built, 64–239 ms, once a session. Classic is cheaper. The `UpperTable` and `Reserve` tables are
+precomputed data, not computed at runtime.
 
 ---
 
@@ -864,7 +872,8 @@ Yacht 4.5% ± 0.1%, matching the row above.
    bot's mood and quirks in the UI.
 6. ~~Color, second evaluation level: factorization or sampling — by measurement.~~ Resolved:
    neither — `E_2` is computed exactly (§8.4, `DECISIONS.md` D-012).
-7. Decision time budget and target platform.
+7. ~~Decision time budget and target platform.~~ Resolved: the pace of the bot's turn, 100 ms the
+   target for a warm decision, measured on desktops and phones (§8.10, `DECISIONS.md` D-031).
 8. ~~Names and looks of the seven opponents.~~ Resolved: names — `DECISIONS.md` D-003,
    portraits — `UI.md` §3.
 9. ~~Rename the Yahtzee box to Yacht.~~ Resolved: `DECISIONS.md` D-005.

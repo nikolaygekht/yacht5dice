@@ -72,6 +72,8 @@ stay in Russian.
   box is `Yacht` (D-004, D-005). It appears only where the documents discuss other games.
 - **Interface strings live in a string table** from day one (D-001).
 - **Two layouts, one game** — phone portrait 390×844 and full screen 1440×900 (D-002).
+- **Measure a phone over https.** iOS Safari ran our page about ten times slower over plain http
+  from a local address than over https (D-031); the bench takes a certificate (below).
 
 ## Technology stack
 
@@ -103,6 +105,7 @@ Tests live in each workspace's `test/unit/` and `test/integration/`, mirroring `
 | `npm run coverage` | unit + integration with v8 coverage |
 | `npm run verify` | **all of the above in order — run before a step closes** |
 | `npm run mutation` | StrykerJS on the files named in `stryker.config.json`, with the engine's and the simulator's tests minus `*.matches.test.ts` (`vitest.mutation.config.ts`, D-013) — periodically, not every step (D-018); not part of `verify` |
+| `cd app && npx vite build --config vite.bench.config.ts`, then `npx vite preview --config vite.bench.config.ts --host` | R2's bench — the bot's decision time in its worker, `/bench.html`, built into `app/dist-bench/`, never into the app; over https with `BENCH_CERT` / `BENCH_KEY` set to a certificate and its key (a self-signed one: `openssl req -x509 …`) |
 | `npm run sim -- tables <classic\|color>` | the simulator recomputes a mode's tables into `engine/src/bot/data/` (§10.1); `report <mode>` and `combos` print §10.2's reports and §12's chances; `check <mode>` judges §10.3 (the tiers, D-020) |
 
 From Git Bash, pass URL paths to tools with `MSYS_NO_PATHCONV=1`, or Bash rewrites `/games/…` into a

@@ -119,10 +119,10 @@ what each step needs. **A capability is done when its gate passes**; when a step
 |---|---|---|---|---|---|
 | `RULES` | Dice model, combinations, scoring, legal boxes, Joker, totals — Classic and Color | §1–6 | **P0** | done (002) | — |
 | `MATCH` | Turn and match flow; Free game, Battle, Duplicate | §2, §7 | **P1** | done (002, 003) — engine only; screens are `APP-MATCH` | — |
-| `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | done — the decision in both modes at every horizon (004, 005), the standings (007) | R2 |
+| `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | done — the decision in both modes at every horizon (004, 005), the standings (007); its time on phones measured (011) | — |
 | `SIM` | Simulator, `UpperTable` / `Reserve` tables, calibration of the seven profiles | §10 | **P1** | done — simulator, measured tables, reports and §12 (006); the seven profiles calibrated in three tiers per mode, judged by `sim check` (009, D-020) | R3 |
 | `APP-SHELL` | Svelte app, PWA manifest and service worker, install, offline | — | **P1** | in progress — build, local run and test projects (001); PWA next | — |
-| `APP-MATCH` | Screens: menu, new game, opponent, match, scorecard — both layouts | `UI.md` | **P1** | in progress — the match screen for one person, both rule sets, both layouts, the keyboard, the end (010); the bot and Battle 011, the menus 012 (D-022) | R2 |
+| `APP-MATCH` | Screens: menu, new game, opponent, match, scorecard — both layouts | `UI.md` | **P1** | in progress — the match screen for one person, both rule sets, both layouts, the keyboard, the end (010); the bot deciding in a Web Worker, the page as fallback (011); the Battle screen 012, the menus 013 (D-022, D-027) | — |
 | `BOT-CHARACTER` | Randomness layers, mood, quirks, explainability | §8.8–8.9, §9.2 | **P2** | done in the engine (008) — layers 1–3, mood, quirks, explanations, the same decisions in every browser engine; calibration 009, display `APP-MATCH` | R1 |
 | `SAVE` | Saving mid-match, high scores, update flow | — | **P2** | not started | R4 |
 | `POLISH` | Roll animation, sound, situational bot lines, Russian localization | — | **P3** | not started | — |
@@ -151,7 +151,7 @@ project:
 | ID | Risk | Cheapest early exposure |
 |---|---|---|
 | R1 | Bot decisions differ between browser engines, breaking replays and Duplicate fairness | Run the determinism replay in WebKit as soon as layer 1 randomness exists |
-| R2 | Color mode's second evaluation level is too slow on a phone | `E_2` is exact (D-012), timed in Node in step 005; time a horizon-2 Color decision in the worker on a mid-range phone in `APP-MATCH` |
+| R2 | ~~Color mode's second evaluation level is too slow on a phone~~ Closed (011): in the worker, over https, the slowest of 59 warm 7–19 ms, cold 64–239 ms in desktop Chromium and WebKit, on a Samsung Galaxy S23 and an iPhone 17 Pro; no mid-range phone measured (`GAME-DESIGN.md` §8.10, D-031) | — |
 | R3 | The seven profiles cannot be calibrated into monotonic levels with distinct styles | Run the simulator on two profiles before building all seven |
 | R4 | iOS clears a non-installed PWA's storage | Save format small and versioned; install hint shown early |
 

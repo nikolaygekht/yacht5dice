@@ -394,7 +394,7 @@ zeros against everyone **but Timmy**.
 zeros are part of his look. *Zeros against everyone, Timmy too* — only by pushing Lenny out of the
 basic tier.
 
-### D-022 · The screens in four steps: the match alone, the bot, the menus, the PWA
+### D-022 · The screens in four steps: the match alone, the bot, the menus, the PWA — 011 split by D-027
 *2026-11-24*
 
 **Context.** The bots' mechanics are done (D-011). What remains for a playable, installable game —
@@ -487,6 +487,112 @@ the buttons, which people with a screen reader need. *A letter, S for "Score"* �
 show: the card's accent shadow and filled row, the confirm reading "Score N in X", the selected
 die's frame only while in the dice. Real browser focus following the selection (a roving tabindex,
 for screen readers) is left for later (`POLISH`).
+
+### D-027 · Step 011 split in two: the bot in a worker, then the Battle screen
+*2026-12-03*
+
+**Context.** D-022's step 011 held the bot in a Web Worker and Battle on the screen together. Its
+design showed more than one step holds: the engine's bot turn must split into a question and its
+answer (`BotTurnController.step` decides synchronously), the question needs a plain form that
+survives `postMessage` (the `BotView`'s cards are objects with methods, its streams are generators),
+the worker itself; then the session for several seats, the opponent's panel and card column, the
+bot's turn on screen, the Battle end.
+
+**Decision.** The user's: two steps. The rest of D-022 moves down by one.
+
+| Step | Capability | What | Gate |
+|---|---|---|---|
+| 011-bot-worker | `APP-MATCH` | The bot's turn split into question and answer in the engine; the question's plain form; the bot deciding in a Web Worker, falling back to the page if the worker fails; R2 measured | e2e: in Chromium and WebKit every decision of the fixed bot matches, made in a real worker, equals Node's |
+| 012-battle-screen | `APP-MATCH` | Battle against one opponent on the match screen: the session for several seats, the opponent's panel, portrait and card column, the bot's turn shown (D-028), the Battle end | e2e plays a Battle to the end; the bot's card equals Node's for the same seed and the same human moves |
+| 013-menu-setup | `APP-MATCH` | as D-022's 012 | as D-022's 012 |
+| 014-pwa | `APP-SHELL` | as D-022's 013 | as D-022's 013 |
+
+**Rejected.** *One step, as D-022 had it* — about eight sub-steps and a diff no one reviews in one
+sitting; and a failure at its gate would not say whether the worker or the screen broke.
+
+### D-028 · The bot's turn shown step by step; its reason in detail; portraits now
+*2026-12-03*
+
+**Context.** The sketches show only the outcome of the bot's turn ("Lenny · last turn: 0 in ● Red
+Flush"); how the turn unfolds, and how much of `Decision` (§8.9) the player reads, were not settled.
+
+**Decision.** The user's, for step 012-battle-screen:
+
+- **The bot's turn plays in the tray, step by step** — its roll, the dice it holds, its next roll,
+  the box it writes — about 0.7 s a step (the pace tuned by hand). A tap or Enter skips to the end of
+  its turn; nothing else the person does acts meanwhile.
+- **The reason in detail:** what the bot aims at (`targetBoxes`), an in-character mistake when one
+  fired (in the character's words), and the alternatives it weighed with their values (the top 3
+  of `Decision`). Beside it the character's line — the static one of `UI.md` §3; situational lines
+  stay `POLISH`.
+- **The portraits are ported in 012**, not with the menus: the match screen's opponent panel shows
+  one. 013 reuses the component.
+
+The wording and layout are sketched on the canvas before code, as 010 did with its end screen.
+
+**Rejected.** *The outcome only* — the player never sees how the character plays, and the
+characters are the game's value. *No skip* — a fast player waits through every turn of a slow
+bot. *The outcome and the target only* — the user wants the alternatives too.
+
+### D-029 · The bot's seeds cross to its worker; the worker's decoder holds them, not the bot
+*2026-12-03*
+
+**Context.** In a Web Worker (011) the bot cannot be handed its streams: a generator does not
+survive `postMessage`. Numbers do — the mood's seed and each decision's seeds, `deriveSeed` of the
+match seed (§8.7). But `deriveSeed` is a bijection for a fixed purpose and keys, and those are
+known (the purpose a constant, the round from the turns left, the rolls used in the view, the seat
+one of four): a decision seed is the match seed in another form, and with it every die to come.
+
+**Decision.** The user's: the line of §8.7 stays around the bot's decision (`Bot.decide`). The
+worker's decoder (`decodeRequest`, at the worker's edge) turns the seeds into streams before
+anything else reads the request; it is a seed-holder like `BotTurnController` on the page — our code
+on the page's side of the line, not the bot's. The bot is handed what it is handed today: a view and
+streams. `GAME-DESIGN.md` §8.7 says so.
+
+**Rejected.** *Pre-drawn stream words and the mood as data* — no seed would cross at all, but a
+decision draws an unbounded number of words (rejection sampling in `uniformBelow`), and `Bot` would
+need a second constructor from a ready mood: complexity for a line the decoder already keeps.
+
+### D-030 · A failed bot worker: the page decides for the rest of the session
+*2026-12-03*
+
+**Context.** The bot decides in a Web Worker (011). A worker can fail: refused at construction, an
+error event, a malformed reply. No document said what the game does then.
+
+**Decision.** The user's: from the first failure the page decides, through the same code, for the
+rest of the session — the requests pending included. The decisions are the same (the same
+`Answerer`, the same streams); the player sees at most a page that stalls during the bot's turn,
+never a broken match. **No retry** of the worker, and **no timeout**: a slow phone is not a dead
+worker, and deciding twice only costs more.
+
+**Rejected.** *One restart of the worker, then the page* — more code and more fault tests for a
+case that should not happen twice. *An error shown, the bot's turn stopped* — the failure is
+visible, but the match is lost for something the page can do itself.
+
+### D-031 · The bot's time budget is the pace of its turn; phones are measured over https
+*2026-12-03*
+
+**Context.** §8.10 proposed ≤ 100 ms per decision. Step 011 measured the worst case — the Magister's
+horizon-2 Color decision with two rolls left — in the bot's worker (n = 59; the slowest of 59 bounds
+the 95th percentile at 95% confidence). An iPhone 17 Pro first read about 150 ms warm, ten times
+desktop WebKit, in the worker and on the page alike, a plain integer loop included; Speedometer over
+https on the same phone scored 55 against the desktop's 31. Over https the bench read 6 ms warm,
+58 ms cold: iOS Safari had run the page about ten times slower over plain http from a local address.
+
+**Decision.**
+
+- **The budget is the pace of the bot's turn** — the user's, chosen while the iPhone read 150 ms (D-028, about 0.7 s a step): a decision must be ready
+  within the step that shows it, so the player waits only for the turn being shown. 100 ms stays the
+  target for a warm decision, not a requirement. Measured over https, every device meets both: warm
+  medians 4.8–16 ms, the slowest 19 ms (desktop WebKit); cold — a new worker to its first decision —
+  medians 52–180 ms, the slowest 239 ms (the Samsung Galaxy S23), once a session.
+- **A phone is measured over https**, as the game is served (`BUILD-PLAN.md` §3.4) — never over
+  plain http from a local address. Proposed by Claude from the measurement, awaiting the user's
+  word. The cause rests on one switch (http, then https), not a repeat of http after it.
+
+**Rejected.** *Keeping 100 ms as a requirement* — a cold start on a mid-range phone exceeds it once a
+session, and nothing the player sees depends on it. *A lower horizon on slow devices* — it changes a
+character's strength, which is calibrated (§10.3).
 
 ---
 

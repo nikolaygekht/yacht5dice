@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BotTurnController, type BotStep } from '../../../src/bot/BotTurnController';
 import { viewFor } from '../../../src/bot/BotView';
-import { decisionStreams } from '../../../src/bot/streams';
+import type { Action, Decision } from '../../../src/bot/Decision';
+import type { Roll } from '../../../src/dice/Die';
+import { decisionSeeds, decisionStreams, streamsFrom } from '../../../src/bot/streams';
 import { magistr, tema } from '../../../src/bot/roster';
 import { Match } from '../../../src/match/Match';
 import { battle, freeGame } from '../../../src/match/modes';
@@ -64,6 +66,109 @@ describe('BotTurnController — one action per step', () => {
     expect(violation(() => after.step(botFor(tema, classicRules)))).toBe('matchOver');
   });
 });
+
+describe('BotTurnController — the turn as question and answer (011, D-029)', () => {
+  const start = (seed: number) => {
+    const match = new Match({ rules: classicRules, mode: freeGame, lineUp: ['bot'], seed });
+    const turns = new TurnController(match);
+    return { match, turns, bots: new BotTurnController(match, turns) };
+  };
+
+  it('no question before the first roll; the answer null rolls first', () => {
+    const { turns, bots } = start(7);
+    expect(bots.question()).toBe(null);
+    const first = bots.apply(null);
+    expect(first.kind).toBe('rolled');
+    expect(first.decision).toBe(null);
+    expect(turns.turn?.rollsUsed).toBe(1);
+  });
+
+  it('after a roll, the question is the bot’s view and its decision’s seeds — no match seed', () => {
+    const { match, turns, bots } = start(7);
+    const rolled = diceOf(bots.apply(null));
+    const q = bots.question();
+    expect(q?.view.dice).toEqual(rolled);
+    expect(q?.view.rollsUsed).toBe(1);
+    expect(q?.view.card).toBe(match.seats[0]?.card);
+    expect(q?.seeds).toEqual(decisionSeeds(7, 0, 1, 1));
+    expect(Object.keys(q ?? {}).sort()).toEqual(['seeds', 'view']);
+    expect(turns.turn?.rollsUsed).toBe(1); // asking changes nothing
+  });
+
+  it('a hold holds exactly its mask and rolls the rest', () => {
+    const { turns, bots } = start(7);
+    const before = diceOf(bots.apply(null));
+    const step = bots.apply(decision({ kind: 'hold', mask: 0b10101 }));
+    expect(step.kind).toBe('rolled');
+    expect(turns.turn?.rollsUsed).toBe(2);
+    for (const i of [0, 2, 4] as const) {
+      expect(turns.turn?.dice?.get(i).held).toBe(true);
+      expect(step.kind === 'rolled' && step.dice[i]).toEqual(before[i]);
+    }
+    for (const i of [1, 3] as const) expect(turns.turn?.dice?.get(i).held).toBe(false);
+  });
+
+  it('a score writes the box and ends the turn', () => {
+    const { match, turns, bots } = start(7);
+    bots.apply(null);
+    const step = bots.apply(decision({ kind: 'score', box: 'chance' }));
+    expect(step).toMatchObject({ kind: 'scored', box: 'chance' });
+    expect(match.seats[0]?.card.score('chance')).not.toBe(null);
+    expect(turns.turn).toBe(null);
+    expect(match.current).toEqual({ round: 2, seat: 0 });
+  });
+
+  it('refuses an answer out of turn: a decision before the first roll, the first roll twice, a person’s turn', () => {
+    const { bots } = start(7);
+    expect(violation(() => bots.apply(decision({ kind: 'score', box: 'chance' })))).toBe('notRolled');
+    bots.apply(null);
+    expect(violation(() => bots.apply(null))).toBe('decisionDue');
+    const battleMatch = new Match({ rules: classicRules, mode: battle, lineUp: ['human', 'bot'], seed: 1 });
+    const other = new BotTurnController(battleMatch, new TurnController(battleMatch));
+    expect(violation(() => other.question())).toBe('notBot');
+    expect(violation(() => other.apply(null))).toBe('notBot');
+  });
+
+  it('refuses a hold after the third roll: the dice are locked (§2.3)', () => {
+    const { turns, bots } = start(7);
+    bots.apply(null);
+    bots.apply(decision({ kind: 'hold', mask: 1 }));
+    bots.apply(decision({ kind: 'hold', mask: 1 }));
+    expect(turns.turn?.rollsUsed).toBe(3);
+    expect(violation(() => bots.apply(decision({ kind: 'hold', mask: 3 })))).toBe('dieLocked');
+  });
+
+  it('a whole match by question and answer is the match step plays', () => {
+    const bot = botFor(magistr, classicRules);
+    const byStep = start(2026);
+    const stepped: BotStep[] = [];
+    while (!byStep.match.isOver) stepped.push(byStep.bots.step(bot));
+    const byHalves = start(2026);
+    const halved: BotStep[] = [];
+    while (!byHalves.match.isOver) {
+      const q = byHalves.bots.question();
+      halved.push(byHalves.bots.apply(q && bot.decide(q.view, streamsFrom(q.seeds))));
+    }
+    expect(halved).toEqual(stepped);
+    expect(halved.length).toBeGreaterThan(13);
+  });
+});
+
+function diceOf(step: BotStep): Roll {
+  if (step.kind !== 'rolled') throw new Error(`expected a roll, got ${step.kind}`);
+  return step.dice;
+}
+
+function decision(action: Action): Decision {
+  return {
+    action,
+    value: 0,
+    alternatives: [],
+    reason: { targetBoxes: [], bonusEffect: 0, tableEffect: 0 },
+    randomness: { regret: 0 },
+    mood: { risk: 0, bonusW: 0, boxW: {} },
+  };
+}
 
 describe('B9 — determinism', { timeout: 60_000 }, () => {
   it('the same view gives the same decision', () => {
