@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-03 · **Steps `001-skeleton` to `011-bot-worker` are committed; `010` and
-earlier are pushed, `011` is not yet. The tree is clean.**
+**Updated:** 2026-12-03 · **Steps `001-skeleton` to `011-bot-worker` are committed and pushed.
+The tree is clean.**
 
 ## 1. What is ready
 
@@ -84,7 +84,7 @@ earlier are pushed, `011` is not yet. The tree is clean.**
 - **Step 011 split with the user** (D-027): `011-bot-worker`, `012-battle-screen`, the menus `013`,
   the PWA `014`. The bot's turn on screen decided for 012 (D-028): step by step in the tray, about
   0.7 s a step, a tap or Enter skips; the reason in detail; the portraits ported in 012.
-- **Step `011-bot-worker` designed, built, closed and committed** (not yet pushed). Found while designing: the
+- **Step `011-bot-worker` designed, built, closed, committed and pushed**. Found while designing: the
   decision seeds on the wire are the match seed in another form (`deriveSeed` is a bijection) — the
   worker's decoder holds them, the bot gets streams (D-029); a failed worker — the page decides
   (D-030). Five break-the-code checks redden the intended tests. `npm run verify` passes (unit 497,
@@ -98,7 +98,6 @@ earlier are pushed, `011` is not yet. The tree is clean.**
 
 ## 3. Next
 
-- **Push step 011** when the user asks.
 - **Step 012-battle-screen** (D-027, D-028): starts with the bot's turn and its reason sketched on
   the canvas. `MatchSession` and `matchView` are one seat today — to be redesigned for several, not
   patched (010's `SUMMARY.md`); the worker started with the app (011's `SUMMARY.md`).
