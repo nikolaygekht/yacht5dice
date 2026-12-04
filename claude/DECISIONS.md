@@ -587,8 +587,8 @@ https on the same phone scored 55 against the desktop's 31. Over https the bench
   medians 4.8–16 ms, the slowest 19 ms (desktop WebKit); cold — a new worker to its first decision —
   medians 52–180 ms, the slowest 239 ms (the Samsung Galaxy S23), once a session.
 - **A phone is measured over https**, as the game is served (`BUILD-PLAN.md` §3.4) — never over
-  plain http from a local address. Proposed by Claude from the measurement, awaiting the user's
-  word. The cause rests on one switch (http, then https), not a repeat of http after it.
+  plain http from a local address. Proposed by Claude from the measurement; the user's, adopted.
+  The cause rests on one switch (http, then https), not a repeat of http after it.
 
 **Rejected.** *Keeping 100 ms as a requirement* — a cold start on a mid-range phone exceeds it once a
 session, and nothing the player sees depends on it. *A lower horizon on slow devices* — it changes a

@@ -72,7 +72,7 @@ measured — the S23's slowest warm decision, 11.5 ms, is the argument that one 
   by module and inflated the cold start (114–147 ms); and over https, after an iPhone over plain
   http read ten times slower (D-031). "In the page" and "Phases" were added to diagnose that.
 - `app/src/bench/phases.ts` reaches into the engine's internals by path — a diagnosis, never built;
-  not in the design's module table at first, added there.
+  not in the design's module table at first, added there. Kept as a tool for now (the user).
 - The engine's tests declare `structuredClone` in `test/support/posted.ts` (the engine's types leave
   it out); `e2e/tsconfig.json` gained the `DOM` lib; the replay harness imports `@yacht/engine`, so
   the bundle holds one copy of the engine (rules compared by identity).

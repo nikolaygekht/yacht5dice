@@ -92,16 +92,13 @@ earlier are pushed, `011` is not yet. The tree is clean.**
 - **R2 measured** on desktops, a Samsung Galaxy S23 and an iPhone 17 Pro, finally over https from
   the user's server (`https://home.gekht.us/e/yacht-bench/`). The iPhone first read ten times slower
   — every line, a plain loop too — over plain http from a local address; over https it is the
-  fastest of all (6 ms warm, 52 ms cold). The budget is now the pace of the bot's turn,
+  fastest of all (6 ms warm, 52 ms cold). The user adopted "phones are measured over https"
+  (D-031) and kept the Phases diagnosis as a tool. The budget is now the pace of the bot's turn,
   100 ms the warm target; phones are measured over https (D-031, `CLAUDE.md`'s gotchas).
 
 ## 3. Next
 
 - **Push step 011** when the user asks.
-- **Two answers awaited from the user**: whether "a phone is measured over https" stands as a
-  decision (D-031 marks it Claude's proposal; an iPhone run over plain http again would make the
-  cause two switches, not one); whether `app/src/bench/phases.ts` and its Phases button stay as a
-  tool or go.
 - **Step 012-battle-screen** (D-027, D-028): starts with the bot's turn and its reason sketched on
   the canvas. `MatchSession` and `matchView` are one seat today — to be redesigned for several, not
   patched (010's `SUMMARY.md`); the worker started with the app (011's `SUMMARY.md`).
