@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Match, TurnController, classicRules, type BoxId, type DieIndex } from '@yacht/engine';
 import { matchView, type MatchView } from '../../../src/match/matchView';
 import { START, chosenBox, next, type Input, type Selection } from '../../../src/match/selection';
-import { dice, scriptedMode } from '../../support/scripted';
+import { dice, scriptedBattle, scriptedMode } from '../../support/scripted';
+import { solo, versus } from '../../support/views';
 
 const key = (k: 'Space' | 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'Enter' | 'Escape'): Input => ({ kind: 'key', key: k });
 const sel = (s: Partial<Selection>): Selection => ({ ...START, ...s });
@@ -14,7 +15,7 @@ function game() {
   return {
     match,
     turns,
-    view: (): MatchView => matchView(match, turns.turn, 'classic'),
+    view: (): MatchView => matchView(match, turns.turn, solo('classic')),
   };
 }
 
@@ -170,10 +171,10 @@ describe('selection — the match is over (D-025)', () => {
     const turns = new TurnController(match);
     for (let r = 0; r < 13; r += 1) {
       turns.begin().roll();
-      const open = matchView(match, turns.turn, 'classic').sections.flatMap((s) => s.boxes).find((b) => b.state.kind === 'open');
+      const open = matchView(match, turns.turn, solo('classic')).sections.flatMap((s) => s.boxes).find((b) => b.state.kind === 'open');
       if (open) turns.finish(open.box);
     }
-    return matchView(match, turns.turn, 'classic');
+    return matchView(match, turns.turn, solo('classic'));
   }
 
   it('Enter and the button play again', () => {
@@ -200,5 +201,42 @@ describe('chosenBox', () => {
   it('gives none with no box chosen, or one that cannot be written now', () => {
     expect(chosenBox(rolled(), START)).toBeNull();
     expect(chosenBox(game().view(), sel({ focus: 'card', box: 'fullHouse' }))).toBeNull();
+  });
+});
+
+describe('selection — a bot’s turn on screen (D-028)', () => {
+  /** A Battle: the person wrote, the bot's first roll is being shown. */
+  function botShown(): MatchView {
+    const script = Array.from({ length: 13 }, () => [dice('33355')]);
+    const match = new Match({ rules: classicRules, mode: scriptedBattle(script, script), lineUp: ['human', 'bot'], seed: 1 });
+    const turns = new TurnController(match);
+    turns.begin().roll();
+    turns.finish('chance');
+    turns.begin().roll();
+    const bot = { seat: 1, rollsUsed: 1 as const, dice: dice('33355'), kept: 0, decision: null, options: [] };
+    return matchView(match, turns.turn, versus('classic', 'margo'), { bot, last: [] });
+  }
+
+  it('Enter skips to the end of the bot’s turn; so does the skip button', () => {
+    const view = botShown();
+    expect(next(START, view, key('Enter'))).toEqual({ selection: START, command: { kind: 'skip' } });
+    expect(next(START, view, { kind: 'skip' })).toEqual({ selection: START, command: { kind: 'skip' } });
+  });
+
+  it.each<Input>([
+    key('Space'), key('ArrowLeft'), key('ArrowRight'), key('ArrowUp'), key('ArrowDown'), key('Escape'),
+    { kind: 'tapDie', die: 0 }, { kind: 'tapBox', box: 'chance' }, { kind: 'roll' }, { kind: 'confirm' },
+    { kind: 'showCard' }, { kind: 'showDice' }, { kind: 'again' },
+  ])('nothing else acts: %j', (input) => {
+    const selection = sel({ focus: 'card', box: 'chance', die: 2 });
+    expect(next(selection, botShown(), input)).toEqual({ selection, command: null });
+  });
+
+  it('the bot’s last write shown at the match’s end: Enter still skips, it does not play again', () => {
+    expect(next(START, { ...botShown(), isOver: true }, key('Enter')).command).toEqual({ kind: 'skip' });
+  });
+
+  it('skip does nothing when no bot’s turn is shown', () => {
+    expect(next(START, rolled(), { kind: 'skip' })).toEqual({ selection: START, command: null });
   });
 });

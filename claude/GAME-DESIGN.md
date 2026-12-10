@@ -652,6 +652,12 @@ percentile): warm 7–19 ms in desktop Chromium and WebKit, on a Samsung Galaxy 
 17 Pro; the worker's first decision, its tables built, 64–239 ms, once a session. Classic is cheaper. The `UpperTable` and `Reserve` tables are
 precomputed data, not computed at runtime.
 
+**No decision.** If the worker fails, the page decides through the same code (D-030). If even that
+refuses — a bug, never a normal match — the bot writes the dice on the table now in the open box
+that scores most for them (ties: the first in card order), through the match's own rules, and the
+match goes on; the game shows no error (D-034). Such a move is not the bot's decision and need not
+replay from the seed.
+
 ---
 
 ## 9. Roster: seven opponents

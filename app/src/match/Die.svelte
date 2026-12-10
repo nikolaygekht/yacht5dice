@@ -1,6 +1,7 @@
 <script lang="ts">
   // Boundary: one die — its pips; in Color its colour and its symbol ● ▲ ■ (P-2); held = raised,
-  // ringed and marked "hold"; the die the keyboard has selected framed (D-026, full screen only).
+  // ringed and marked "hold" (a bot's: "keeps"); the die the keyboard has selected framed (D-026,
+  // full screen only).
   import { t } from '../strings';
   import type { DieView } from './matchView';
 
@@ -9,7 +10,8 @@
     colored,
     selected,
     ontap,
-  }: { die: DieView; colored: boolean; selected: boolean; ontap: () => void } = $props();
+    tag = t('die.held'),
+  }: { die: DieView; colored: boolean; selected: boolean; ontap: () => void; tag?: string } = $props();
 
   // The nine cells of a die face that hold a pip, by face.
   const PIPS: Record<number, readonly number[]> = {
@@ -44,7 +46,7 @@
     {/each}
   </button>
   {#if colored}<span class="symbol" aria-hidden="true">{SYMBOL[die.color]}</span>{/if}
-  <span class="tag" class:shown={die.held}>{t('die.held')}</span>
+  <span class="tag" class:shown={die.held}>{tag}</span>
 </div>
 
 <style>

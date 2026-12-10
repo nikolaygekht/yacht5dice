@@ -28,7 +28,7 @@ Each document owns its subject; the others link rather than restate it. Put a fa
 `archive/` holds the source materials the game design was built from. It is **gitignored** and stays
 out of the repository.
 
-The sketch canvas is a claude.ai artifact (https://claude.ai/artifact/XpUC9grhHsiokXib9qWkbg). Its
+The sketch canvas is a claude.ai artifact (https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7). Its
 sources are `claude/sketches/`; the artifact serves each file as `project/<name>`. Change the sources
 here first, then republish.
 

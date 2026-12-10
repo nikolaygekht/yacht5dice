@@ -1,39 +1,61 @@
 <script lang="ts">
-  // Boundary: the match's layout. Full screen — the player, the tray, the card side by side; a
-  // phone — the tray or the card, as the selection's focus says (P-1, D-023); at the end, the result
-  // with the whole card (D-025). The breakpoint is CSS (app.css). Renders the view, forwards input.
-  import { t } from '../strings';
+  // Boundary: the match's layout. Full screen — the players, the tray, the card side by side; a
+  // phone — the tray or the card, as the selection's focus says (P-1, D-023), and the tray while a
+  // bot's turn is shown (step 012); at the end, the result with the whole card (D-025). The
+  // breakpoint is CSS (app.css). Renders the view, forwards input.
+  import { boxName, modeName, opponentName, t } from '../strings';
+  import BotTurn from './BotTurn.svelte';
   import type { MatchView } from './matchView';
   import type { Input, Selection } from './selection';
   import ConfirmScore from './ConfirmScore.svelte';
   import DiceTray from './DiceTray.svelte';
   import MatchEnd from './MatchEnd.svelte';
+  import OpponentPanel from './OpponentPanel.svelte';
   import PlayerPanel from './PlayerPanel.svelte';
   import ScoreCard from './ScoreCard.svelte';
   import ScoreHints from './ScoreHints.svelte';
 
   let { view, selection, act }: { view: MatchView; selection: Selection; act: (input: Input) => void } = $props();
 
-  const modeLine = $derived(t('match.modeLine', { mode: t('mode.freeGame'), rules: t(`rules.${view.rules}`) }));
+  const modeLine = $derived(t('match.modeLine', { mode: modeName(view.mode), rules: t(`rules.${view.rules}`) }));
+  /** Over, and no bot's last write still on screen. */
+  const ended = $derived(view.isOver && view.bot === null);
+  const pane = $derived(ended ? 'end' : view.bot ? 'dice' : selection.focus);
+  const bots = $derived(view.seats.flatMap((seat) => (seat.who.kind === 'bot' ? [{ seat, id: seat.who.id }] : [])));
+  const keys = $derived(
+    ended ? t('end.keys') : view.bot ? t('bot.keys', { name: opponentName(view.bot.opponent, 'short') }) : t('match.keys'),
+  );
 </script>
 
-<main class="match" data-pane={view.isOver ? 'end' : selection.focus}>
+<main class="match" data-pane={pane}>
   <header class="top">
     <div class="heading">
-      <h1>{view.isOver ? t('end.title') : t('match.turn', { round: view.round, rounds: view.rounds })}</h1>
+      <h1>{ended ? t('end.title') : t('match.turn', { round: view.round, rounds: view.rounds })}</h1>
       <span class="mode">{modeLine}</span>
     </div>
-    <span class="keys desk-only">{view.isOver ? t('end.keys') : t('match.keys')}</span>
+    <span class="keys desk-only">{keys}</span>
   </header>
 
   <div class="layout">
     <aside class="side">
-      <PlayerPanel {view} />
+      <div class="panels" class:two={bots.length > 0}>
+        <PlayerPanel {view} />
+        {#each bots as { seat, id } (id)}
+          <OpponentPanel {seat} threshold={view.upperThreshold} over={ended} />
+        {/each}
+      </div>
+      {#each bots as { seat, id } (id)}
+        {#if seat.last}
+          <span class="last">{t('seat.last', { name: opponentName(id, 'short'), score: seat.last.score, box: boxName(seat.last.box) })}</span>
+        {/if}
+      {/each}
     </aside>
 
     <section class="main">
-      {#if view.isOver}
+      {#if ended}
         <MatchEnd {view} />
+      {:else if view.bot}
+        <BotTurn bot={view.bot} colored={view.rules === 'color'} debug={view.debug} {act} />
       {:else}
         <DiceTray {view} {selection} {act} />
         <ScoreHints {view} {act} />
@@ -45,7 +67,9 @@
     </section>
 
     <div class="below">
-      {#if view.isOver}
+      {#if view.bot}
+        <!-- the skip is the bot's turn's own -->
+      {:else if ended}
         <button type="button" class="again" onclick={() => act({ kind: 'again' })}>
           <span class="again-label">{t('end.again')}</span>
           <span class="again-sub">{modeLine}</span>
@@ -109,6 +133,20 @@
 
   .side {
     grid-area: side;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panels {
+    display: grid;
+    gap: 10px;
+  }
+
+  .last {
+    padding-left: 4px;
+    font-size: 13px;
+    color: var(--muted);
   }
 
   .main {
@@ -169,6 +207,10 @@
     .match[data-pane='card'] .main,
     .match[data-pane='end'] .side {
       display: none;
+    }
+
+    .panels.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

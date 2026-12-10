@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { colorRules } from '@yacht/engine';
-import { boxHint, boxName, t } from '../../../src/strings';
+import { OPPONENTS } from '../../../src/match/lineUp';
+import { boxHint, boxName, modeName, opponentName, t } from '../../../src/strings';
 
 describe('t', () => {
   it('gives the game its name (D-004)', () => {
@@ -32,5 +33,20 @@ describe('boxName', () => {
       'Three of a Kind', 'Four of a Kind', 'Full House', 'Small Straight', 'Large Straight', 'Yacht', 'Chance',
       'Red Flush', 'Green Flush', 'Blue Flush', 'Color Full House',
     ]);
+  });
+});
+
+describe('opponentName', () => {
+  it('names every opponent by their English name, in full and short (D-003, GAME-DESIGN §9)', () => {
+    expect(OPPONENTS.map((id) => opponentName(id))).toEqual([
+      'Timmy', 'Mrs. Pemberton', 'Lenny All-In', 'Iris', 'Old Frank', 'Margo', 'The Magister',
+    ]);
+    expect(OPPONENTS.map((id) => opponentName(id, 'short'))).toEqual(['Timmy', 'Mrs. P.', 'Lenny', 'Iris', 'Frank', 'Margo', 'Magister']);
+  });
+});
+
+describe('modeName', () => {
+  it('names the modes on screen (§7)', () => {
+    expect([modeName('freeGame'), modeName('battle')]).toEqual(['Free game', 'Battle']);
   });
 });

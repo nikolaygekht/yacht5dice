@@ -36,6 +36,24 @@ export const en = {
   'hint.colorFullHouse': '3 + 2 by color · {points}',
 
   'mode.freeGame': 'Free game',
+  'mode.battle': 'Battle',
+
+  // The opponents' English names (D-003, GAME-DESIGN §9), in full and where room is short.
+  'opponent.tema': 'Timmy',
+  'opponent.zina': 'Mrs. Pemberton',
+  'opponent.lekha': 'Lenny All-In',
+  'opponent.iris': 'Iris',
+  'opponent.fedor': 'Old Frank',
+  'opponent.margo': 'Margo',
+  'opponent.magistr': 'The Magister',
+  'opponentShort.tema': 'Timmy',
+  'opponentShort.zina': 'Mrs. P.',
+  'opponentShort.lekha': 'Lenny',
+  'opponentShort.iris': 'Iris',
+  'opponentShort.fedor': 'Frank',
+  'opponentShort.margo': 'Margo',
+  'opponentShort.magistr': 'Magister',
+
   'rules.classic': 'Classic',
   'rules.color': 'Color',
   'match.modeLine': '{mode} · {rules}',
@@ -44,6 +62,10 @@ export const en = {
 
   'player.you': 'You',
   'player.toPlay': 'your turn',
+  'seat.upNext': 'up next',
+  'seat.playing': 'playing',
+  'seat.last': '{name} · last turn: {score} in {box}',
+  'portrait.label': 'Portrait: {name}',
   'player.upperLeft': 'upper {upper} / {threshold} · {left} more for the bonus',
   'player.upperEarned': 'upper {upper} · +{bonus} bonus earned',
 
@@ -53,6 +75,7 @@ export const en = {
   'die.label': 'Die {face}',
   'die.labelColor': 'Die {face}, {color}',
   'die.held': 'hold',
+  'die.kept': 'keeps',
 
   'tray.rolls': 'Roll {used} of 3',
   'tray.roll': 'Roll',
@@ -63,6 +86,24 @@ export const en = {
   'tray.hintHold': 'Tap a die to hold it · roll again or score',
   'tray.hintAllHeld': 'All dice held — time to score',
   'tray.hintOut': 'Out of rolls — pick a box to score',
+
+  // A bot's turn on screen (D-028); the characters say nothing for now (D-035).
+  'bot.rolls': '{name} · roll {used} of 3',
+  'bot.pickingUp': '{name} picks up the dice…',
+  'bot.looking': '{name} looks at the dice…',
+  'bot.move': '{name}’s move',
+  'bot.keeps': 'Keeps',
+  'bot.rollsAgain': 'and rolls {count} again',
+  'bot.rollsAll': 'Rolls all five again',
+  'bot.scores': 'Scores {score} in {box}',
+  'bot.aiming': 'Aiming at',
+  'bot.skip': 'Skip to the end of {name}’s turn',
+  'bot.keys': 'Enter — skip to the end of {name}’s turn',
+  'bot.skipKey': 'Enter',
+  'debug.quirk': 'Debug · quirk {quirk}',
+  'debug.weighed': 'Debug · weighed',
+  'debug.value': 'value',
+  'debug.keep': 'Keep',
 
   'best.title': 'You can score',
   'best.none': 'Nothing fits — you’ll have to score a 0.',
@@ -94,4 +135,9 @@ export const en = {
   'end.upper': 'Upper section',
   'end.lower': 'Lower section',
   'end.again': 'Play again',
+  'end.youWin': 'You win',
+  'end.theyWin': '{name} wins',
+  'end.draw': 'A draw',
+  'end.by': 'by {points} points',
+  'end.byOne': 'by 1 point',
 } as const;

@@ -1,36 +1,61 @@
 <script lang="ts">
-  // Boundary: the match's end (D-025) — the final total; on full screen its breakdown, where the
-  // dice tray was. The whole card stays beside it (MatchScreen), and "Play again" below it.
-  import { t } from '../strings';
+  // Boundary: the match's end (D-025) — the final total; in a Battle who won, both totals and by how
+  // much (step 012); on full screen the breakdown, a column a seat, where the dice tray was. The whole
+  // card stays beside it (MatchScreen), and "Play again" below it.
+  import type { Totals } from '@yacht/engine';
+  import { opponentName, t } from '../strings';
   import { rulesConfig } from '../launch';
   import type { MatchView } from './matchView';
 
   let { view }: { view: MatchView } = $props();
 
   const totals = $derived(view.totals);
+  const opponent = $derived(view.seats[1]);
+  const opponentId = $derived(opponent?.who.kind === 'bot' ? opponent.who.id : null);
+  const margin = $derived(opponent ? totals.grand - opponent.totals.grand : 0);
+  const verdict = $derived(
+    margin > 0 ? t('end.youWin') : margin < 0 && opponentId ? t('end.theyWin', { name: opponentName(opponentId, 'short') }) : t('end.draw'),
+  );
+  const by = $derived(Math.abs(margin) === 1 ? t('end.byOne') : t('end.by', { points: Math.abs(margin) }));
   const plus = (points: number): string => (points > 0 ? `+${points}` : '—');
-  const parts = $derived([
-    [t('end.upper'), String(totals.upper)],
-    [t('card.upperBonus'), plus(totals.upperBonus)],
-    [t('end.lower'), String(totals.lower)],
-    [t('card.yachtBonus'), plus(totals.yachtBonus)],
-    ...(rulesConfig(view.rules).colorYachtBonus !== null ? [[t('card.colorYachtBonus'), plus(totals.colorYachtBonus)]] : []),
+  const parts = $derived<[string, (x: Totals) => string][]>([
+    [t('end.upper'), (x) => String(x.upper)],
+    [t('card.upperBonus'), (x) => plus(x.upperBonus)],
+    [t('end.lower'), (x) => String(x.lower)],
+    [t('card.yachtBonus'), (x) => plus(x.yachtBonus)],
+    ...(rulesConfig(view.rules).colorYachtBonus !== null ? [[t('card.colorYachtBonus'), (x: Totals) => plus(x.colorYachtBonus)] as [string, (x: Totals) => string]] : []),
+    [t('card.grandTotal'), (x) => String(x.grand)],
   ]);
 </script>
 
-<div class="end">
-  <div class="result">
-    <span class="label">{t('end.yourTotal')}</span>
-    <span class="total" data-testid="final-total">{totals.grand}</span>
-    <span class="sub">{totals.upperBonus > 0 ? t('end.bonus') : t('end.noBonus')}</span>
-  </div>
+<div class="end" style:--seats={view.seats.length}>
+  {#if opponent && opponentId}
+    <div class="result">
+      <span class="label">{verdict}</span>
+      <span class="total versus">
+        <span data-testid="final-total">{totals.grand}</span> : <span data-testid="opponent-final-total">{opponent.totals.grand}</span>
+      </span>
+      {#if margin !== 0}<span class="sub">{by}</span>{/if}
+    </div>
+  {:else}
+    <div class="result">
+      <span class="label">{t('end.yourTotal')}</span>
+      <span class="total" data-testid="final-total">{totals.grand}</span>
+      <span class="sub">{totals.upperBonus > 0 ? t('end.bonus') : t('end.noBonus')}</span>
+    </div>
+  {/if}
 
   <div class="breakdown desk-only">
-    <div class="line head"><span>{t('end.breakdown')}</span><span>{t('player.you')}</span></div>
-    {#each parts as [name, value] (name)}
-      <div class="line"><span>{name}</span><span class="value">{value}</span></div>
+    <div class="line head">
+      <span>{t('end.breakdown')}</span><span>{t('player.you')}</span>
+      {#if opponentId}<span>{opponentName(opponentId, 'short')}</span>{/if}
+    </div>
+    {#each parts as [name, value], i (name)}
+      <div class="line" class:grand={i === parts.length - 1}>
+        <span>{name}</span>
+        {#each view.seats as seat, s (s)}<span class="value">{value(seat.totals)}</span>{/each}
+      </div>
     {/each}
-    <div class="line grand"><span>{t('card.grandTotal')}</span><span class="value">{totals.grand}</span></div>
   </div>
 </div>
 
@@ -85,7 +110,7 @@
 
   .line {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 88px;
+    grid-template-columns: minmax(0, 1fr) repeat(var(--seats, 1), 88px);
     align-items: center;
     min-height: 36px;
     padding: 0 6px 0 14px;
@@ -111,8 +136,12 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .line.head span:last-child {
+  .line.head span:not(:first-child) {
     text-align: center;
+  }
+
+  .versus {
+    font-size: 44px;
   }
 
   .grand {
@@ -144,6 +173,10 @@
 
     .total {
       font-size: 84px;
+    }
+
+    .total.versus {
+      font-size: 64px;
     }
 
     .breakdown {

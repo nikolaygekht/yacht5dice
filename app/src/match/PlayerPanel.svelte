@@ -1,11 +1,12 @@
 <script lang="ts">
   // Boundary: the person's total and the upper section's way to the bonus; the threshold and the
-  // bonus come from the rules config (GAME-DESIGN §6.1–6.2).
+  // bonus come from the rules config (GAME-DESIGN §6.1–6.2); their turn or up next (step 012).
   import { t } from '../strings';
   import type { MatchView } from './matchView';
 
   let { view }: { view: MatchView } = $props();
 
+  const mine = $derived(view.seats[0]?.onTurn ?? true);
   const upper = $derived(view.totals.upper);
   const share = $derived(Math.min(100, Math.round((upper / view.upperThreshold) * 100)));
   const progress = $derived(
@@ -15,11 +16,11 @@
   );
 </script>
 
-<div class="panel">
+<div class="panel" class:off={!mine && !view.isOver}>
   <div class="row">
     <span class="who">
       <span class="name">{t('player.you')}</span>
-      {#if !view.isOver}<span class="turn">{t('player.toPlay')}</span>{/if}
+      {#if !view.isOver}<span class="turn" class:waiting={!mine}>{mine ? t('player.toPlay') : t('seat.upNext')}</span>{/if}
     </span>
     <span class="total" data-testid="player-total">{view.totals.grand}</span>
   </div>
@@ -37,6 +38,16 @@
     border: 2.5px solid var(--ink);
     border-radius: 16px;
     box-shadow: 4px 4px 0 var(--accent);
+  }
+
+  .panel.off {
+    background: transparent;
+    border: 2px solid var(--line-strong);
+    box-shadow: none;
+  }
+
+  .turn.waiting {
+    color: var(--muted);
   }
 
   .row {

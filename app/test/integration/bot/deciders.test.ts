@@ -141,6 +141,27 @@ describe('a worker that misbehaves: the page decides from then on, the decisions
   });
 });
 
+describe('onFail: the composition root learns of the fail-over, to terminate the worker (step 012)', () => {
+  it('is called once, at the first failure, however many follow', async () => {
+    let failed = 0;
+    const port = new InProcessPort();
+    const decider = new WorkerDecider(port, new LocalDecider(), () => (failed += 1));
+    port.fail();
+    port.fail();
+    port.onmessageerror?.(new MessageEvent('messageerror'));
+    expect(failed).toBe(1);
+    expect(await decidedSteps(classicRules, lekha, SEED, decider)).toEqual(reference);
+    expect(failed).toBe(1);
+  });
+
+  it('is never called while the worker answers, nor when there was no worker to fail', async () => {
+    let failed = 0;
+    await decidedSteps(classicRules, lekha, SEED, new WorkerDecider(new InProcessPort(), new LocalDecider(), () => (failed += 1)));
+    new WorkerDecider(null, new LocalDecider(), () => (failed += 1));
+    expect(failed).toBe(0);
+  });
+});
+
 function fail(): never {
   throw new Error('a rolled turn asks a question');
 }

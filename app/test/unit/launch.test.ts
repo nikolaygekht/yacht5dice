@@ -4,12 +4,12 @@ import { parseLaunch, rulesConfig } from '../../src/launch';
 
 describe('parseLaunch', () => {
   it('reads the rules and the seed from the query', () => {
-    expect(parseLaunch('?rules=color&seed=12345')).toEqual({ rules: 'color', seed: 12345 });
-    expect(parseLaunch('?seed=7&rules=classic')).toEqual({ rules: 'classic', seed: 7 });
+    expect(parseLaunch('?rules=color&seed=12345')).toEqual({ rules: 'color', seed: 12345, opponent: null, debug: false });
+    expect(parseLaunch('?seed=7&rules=classic')).toEqual({ rules: 'classic', seed: 7, opponent: null, debug: false });
   });
 
   it('with nothing asked, plays Classic with no seed chosen', () => {
-    expect(parseLaunch('')).toEqual({ rules: 'classic', seed: null });
+    expect(parseLaunch('')).toEqual({ rules: 'classic', seed: null, opponent: null, debug: false });
   });
 
   it('accepts the whole seed range, 0 to 2^32 - 1 (Match)', () => {
@@ -26,6 +26,22 @@ describe('parseLaunch', () => {
 
   it.each(['foo', 'Color', ''])('refuses the rules %j and plays Classic', (rules) => {
     expect(parseLaunch(`?rules=${rules}`).rules).toBe('classic');
+  });
+});
+
+describe('parseLaunch — the opponent and debugging (step 012)', () => {
+  it.each(['tema', 'zina', 'lekha', 'iris', 'fedor', 'margo', 'magistr'])('reads the opponent %s', (id) => {
+    expect(parseLaunch(`?opponent=${id}`).opponent).toBe(id);
+  });
+
+  it.each(['', 'Margo', 'bob', 'margo2', 'constructor'])('refuses the opponent %j: a solo game', (id) => {
+    expect(parseLaunch(`?opponent=${id}`).opponent).toBeNull();
+  });
+
+  it('turns debugging on for ?debug, with or without a value (D-033)', () => {
+    expect(parseLaunch('?debug').debug).toBe(true);
+    expect(parseLaunch('?opponent=margo&debug=1').debug).toBe(true);
+    expect(parseLaunch('?opponent=margo').debug).toBe(false);
   });
 });
 

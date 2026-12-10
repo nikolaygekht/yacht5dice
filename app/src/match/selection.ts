@@ -1,7 +1,7 @@
 // Entity (rule): what the player has selected — the dice or the card in focus, which die, which box
 // — and the command a key or a tap asks for (D-026, P-3, D-025). The keyboard and the pointer go
 // through this one rule; a key or tap that is not allowed now does nothing. On a phone the focus
-// is also the pane on screen (P-1).
+// is also the pane on screen (P-1). While a bot's turn is shown, only skip acts (D-028).
 import { DIE_INDEXES, type BoxId, type DieIndex } from '@yacht/engine';
 import type { BoxState, MatchView } from './matchView';
 
@@ -28,14 +28,17 @@ export type Input =
   | { readonly kind: 'confirm' }
   | { readonly kind: 'showCard' }
   | { readonly kind: 'showDice' }
-  | { readonly kind: 'again' };
+  | { readonly kind: 'again' }
+  | { readonly kind: 'skip' };
 
 export type Command =
   | { readonly kind: 'roll' }
   | { readonly kind: 'hold'; readonly die: DieIndex }
   | { readonly kind: 'release'; readonly die: DieIndex }
   | { readonly kind: 'write'; readonly box: BoxId }
-  | { readonly kind: 'again' };
+  | { readonly kind: 'again' }
+  /** To the end of the bot's turn being shown. */
+  | { readonly kind: 'skip' };
 
 export interface Step {
   readonly selection: Selection;
@@ -46,6 +49,11 @@ export function next(selection: Selection, view: MatchView, input: Input): Step 
   const stay: Step = { selection, command: null };
   const to = (changes: Partial<Selection>): Step => ({ selection: { ...selection, ...changes }, command: null });
   const run = (command: Command, after: Selection = selection): Step => ({ selection: after, command });
+
+  if (view.bot) {
+    const skip = input.kind === 'skip' || (input.kind === 'key' && input.key === 'Enter');
+    return skip ? run({ kind: 'skip' }) : stay;
+  }
 
   if (view.isOver) {
     const again = input.kind === 'again' || (input.kind === 'key' && input.key === 'Enter');
@@ -73,6 +81,7 @@ export function next(selection: Selection, view: MatchView, input: Input): Step 
     case 'showDice':
       return to({ focus: 'dice', box: null });
     case 'again':
+    case 'skip':
       return stay;
     case 'tapDie': {
       const tapped = view.dice?.[input.die];

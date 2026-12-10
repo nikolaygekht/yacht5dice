@@ -1,8 +1,9 @@
-// Entity (rule): what the page was opened with — the rules and, for a known match, the seed
-// (?rules=color&seed=12345). Parsed once, here, at the edge; anything it does not recognise falls
-// back to Classic and to a seed from the seed source (DESIGN.md, step 010). The menus (step 012)
-// will choose the rules instead.
+// Entity (rule): what the page was opened with — the rules, for a known match the seed, an opponent
+// for a Battle, and debugging (?rules=color&seed=12345&opponent=margo&debug). Parsed once, here, at
+// the edge; anything it does not recognise falls back to Classic, to a seed from the seed source, to
+// the solo game (steps 010, 012). The menus (step 013) will choose instead.
 import { classicRules, colorRules, type RulesConfig } from '@yacht/engine';
+import { isOpponent, type OpponentId } from './match/lineUp';
 
 export type RulesName = 'classic' | 'color';
 
@@ -10,6 +11,10 @@ export interface Launch {
   readonly rules: RulesName;
   /** An integer in 0 … 2³² − 1, or null when none was asked for. */
   readonly seed: number | null;
+  /** A Battle against this bot; null — the solo Free game. */
+  readonly opponent: OpponentId | null;
+  /** The bot's alternatives and quirk shown (D-033, D-035). */
+  readonly debug: boolean;
 }
 
 const RULES: Record<RulesName, RulesConfig> = { classic: classicRules, color: colorRules };
@@ -21,7 +26,13 @@ export function rulesConfig(name: RulesName): RulesConfig {
 
 export function parseLaunch(query: string): Launch {
   const params = new URLSearchParams(query);
-  return { rules: parseRules(params.get('rules')), seed: parseSeed(params.get('seed')) };
+  const opponent = params.get('opponent');
+  return {
+    rules: parseRules(params.get('rules')),
+    seed: parseSeed(params.get('seed')),
+    opponent: opponent !== null && isOpponent(opponent) ? opponent : null,
+    debug: params.has('debug'),
+  };
 }
 
 function parseRules(value: string | null): RulesName {

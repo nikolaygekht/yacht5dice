@@ -1,37 +1,68 @@
-// Controller: plays one person's match (GAME-DESIGN §2, §7.1) — rolls, opening the turn when none
-// is open; holds and releases a die; writes a box; plays again with a fresh seed — and gives back
-// the screen's view. The rules are the engine's: a command they refuse throws, and the selection
-// (selection.ts) never sends one.
-import { Match, TurnController, freeGame, type ModeRules } from '@yacht/engine';
+// Controller: plays a match of the line-up (GAME-DESIGN §2, §7.1–7.2) and gives back the screen's
+// view. The person's commands as in step 010 — roll, opening the turn when none is open; hold and
+// release a die; write a box; play again with a fresh seed. After the person writes, every bot turn
+// due is played (step 012, D-028): its question goes to the Decider, the answer and a beat of the pace
+// are awaited together, the step is shown, and the listeners told; skip ends the beats for the rest of
+// that turn. A decision refused — a bug — writes the dice in the box that scores most (D-034). The
+// rules are the engine's: a command they refuse throws, and the selection never sends one.
+import {
+  BotTurnController,
+  Match,
+  ScoringController,
+  TurnController,
+  encodeRequest,
+  moodSeed,
+  type BotStep,
+  type DiceSet,
+  type Roll,
+  type ModeRules,
+  type ScoreOption,
+  type Seat,
+  type TurnPosition,
+} from '@yacht/engine';
+import type { Decider } from '../bot/Decider';
 import { rulesConfig, type RulesName } from '../launch';
 import type { SeedSource } from '../seed';
-import { matchView, type MatchView } from './matchView';
+import type { BotShown } from './botTurnView';
+import { modeRules, profileOf, seatKinds, type LineUp } from './lineUp';
+import { matchView, type MatchView, type Shown } from './matchView';
+import type { Pace } from './Pace';
 import type { Command } from './selection';
 
 export interface SessionSetup {
   readonly rules: RulesName;
+  readonly lineUp: LineUp;
+  readonly debug: boolean;
   readonly seed: number;
   /** Where the seed of the next match comes from. */
   readonly seeds: SeedSource;
-  /** Free game by default; a test gives a scripted one. */
+  /** Where the bots' decisions come from: a worker, or the page. */
+  readonly decider: Decider;
+  readonly pace: Pace;
+  /** The line-up's mode by default; a test gives a scripted one. */
   readonly mode?: ModeRules;
 }
 
 export class MatchSession {
   readonly rules: RulesName;
-  readonly #seeds: SeedSource;
-  readonly #mode: ModeRules;
+  readonly #setup: SessionSetup;
+  readonly #listeners = new Set<() => void>();
   #seed: number;
   #match: Match;
   #turns: TurnController;
+  #shown: { bot: BotShown | null; last: (ScoreOption | null)[] };
+  /** The bots' turns being played, if any. */
+  #playing: Promise<void> = Promise.resolve();
+  #skipping = false;
+  #skipped: () => void = () => {};
 
-  constructor({ rules, seed, seeds, mode = freeGame }: SessionSetup) {
-    this.rules = rules;
-    this.#seeds = seeds;
-    this.#mode = mode;
-    this.#seed = seed;
+  constructor(setup: SessionSetup) {
+    this.rules = setup.rules;
+    this.#setup = setup;
+    this.#seed = setup.seed;
     this.#match = this.#newMatch();
     this.#turns = new TurnController(this.#match);
+    this.#shown = this.#nothingShown();
   }
 
   /** The seed of the match being played. */
@@ -40,7 +71,20 @@ export class MatchSession {
   }
 
   get view(): MatchView {
-    return matchView(this.#match, this.#turns.turn, this.rules);
+    const { rules, lineUp, debug } = this.#setup;
+    const shown: Shown = { bot: this.#shown.bot, last: this.#shown.last };
+    return matchView(this.#match, this.#turns.turn, { rules, lineUp, debug }, shown);
+  }
+
+  /** `listener` is called after every change the session makes on its own; returns the unsubscribe. */
+  subscribe(listener: () => void): () => void {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
+  }
+
+  /** Resolves once no bot turn is being played. */
+  idle(): Promise<void> {
+    return this.#playing;
   }
 
   run(command: Command): MatchView {
@@ -54,20 +98,117 @@ export class MatchSession {
       case 'release':
         this.#dice().get(command.die).release();
         break;
-      case 'write':
+      case 'write': {
+        const seat = (this.#match.current as TurnPosition).seat; // a write needs an open turn
         this.#turns.finish(command.box);
+        this.#shown.last[seat] = { box: command.box, score: this.#match.seats[seat]?.card.score(command.box) ?? 0 };
+        this.#playing = this.#playBots(this.#match);
+        break;
+      }
+      case 'skip':
+        this.#skipping = true;
+        this.#skipped();
         break;
       case 'again':
-        this.#seed = this.#seeds();
+        this.#seed = this.#setup.seeds();
         this.#match = this.#newMatch();
         this.#turns = new TurnController(this.#match);
+        this.#shown = this.#nothingShown();
+        this.#endSkip();
+        this.#playing = Promise.resolve();
         break;
     }
+    this.#tell();
     return this.view;
   }
 
+  /** Every bot turn due in `match`, one after another, while it is still the match played. */
+  async #playBots(match: Match): Promise<void> {
+    while (!match.isOver && match.onTurn.kind === 'bot') {
+      if (!(await this.#playBotTurn(match))) return;
+    }
+  }
+
+  /** One bot turn, a beat a step; false if the match was replaced meanwhile. */
+  async #playBotTurn(match: Match): Promise<boolean> {
+    const live = () => this.#match === match;
+    const seat = (match.current as TurnPosition).seat;
+    const who = this.#setup.lineUp.seats[seat];
+    if (who?.kind !== 'bot') throw new Error(`seat ${seat} is the engine's bot but not the line-up's`);
+    const profile = profileOf(who.id);
+    const bots = new BotTurnController(match, this.#turns);
+    const show = (bot: BotShown | null) => {
+      this.#shown.bot = bot;
+      this.#tell();
+    };
+    const empty: BotShown = { seat, rollsUsed: 0, dice: null, kept: 0, decision: null, options: [] };
+
+    this.#endSkip();
+    show(empty);
+    let shown = empty;
+    for (;;) {
+      const question = bots.question();
+      if (question === null) {
+        await this.#beat();
+        if (!live()) return false;
+        const step = bots.apply(null); // the first roll: nothing to decide
+        shown = { ...empty, rollsUsed: 1, dice: rolled(step) };
+        show(shown);
+        continue;
+      }
+      const request = encodeRequest(question, profile.id, moodSeed(match.seed, seat));
+      const [decision] = await Promise.all([this.#setup.decider.decide(request).catch(() => null), this.#beat()]);
+      if (!live()) return false;
+      const dice = (this.#turns.turn?.dice as DiceSet).values; // a question is asked only after a roll
+      const options = new ScoringController(match.rules).options(dice, (match.seats[seat] as Seat).card);
+      if (decision === null) {
+        // D-034: the dumbest legal move — the box that scores most, ties in card order
+        const best = options.reduce((a, b) => (b.score > a.score ? b : a));
+        this.#turns.finish(best.box);
+        this.#shown.last[seat] = best;
+      } else if (decision.action.kind === 'hold') {
+        shown = { ...shown, kept: decision.action.mask, decision, options };
+        show(shown);
+        await this.#beat();
+        if (!live()) return false;
+        const step = bots.apply(decision);
+        shown = { ...shown, rollsUsed: (shown.rollsUsed + 1) as 2 | 3, dice: rolled(step) };
+        show(shown);
+        continue;
+      } else {
+        bots.apply(decision);
+        this.#shown.last[seat] = { box: decision.action.box, score: match.seats[seat]?.card.score(decision.action.box) ?? 0 };
+        show({ ...shown, kept: 0, decision, options });
+      }
+      await this.#beat();
+      if (!live()) return false;
+      show(null);
+      return true;
+    }
+  }
+
+  /** One beat of the pace — none once skip was asked for this turn. */
+  #beat(): Promise<void> {
+    if (this.#skipping) return Promise.resolve();
+    return Promise.race([this.#setup.pace.wait(), new Promise<void>((resolve) => (this.#skipped = resolve))]);
+  }
+
+  #endSkip(): void {
+    this.#skipping = false;
+    this.#skipped = () => {};
+  }
+
+  #tell(): void {
+    for (const listener of this.#listeners) listener();
+  }
+
+  #nothingShown(): { bot: BotShown | null; last: (ScoreOption | null)[] } {
+    return { bot: null, last: this.#setup.lineUp.seats.map(() => null) };
+  }
+
   #newMatch(): Match {
-    return new Match({ rules: rulesConfig(this.rules), mode: this.#mode, lineUp: ['human'], seed: this.#seed });
+    const { rules, lineUp, mode } = this.#setup;
+    return new Match({ rules: rulesConfig(rules), mode: mode ?? modeRules(lineUp.mode), lineUp: seatKinds(lineUp), seed: this.#seed });
   }
 
   #dice() {
@@ -75,4 +216,10 @@ export class MatchSession {
     if (!dice) throw new Error('no dice on the table: hold and release come after a roll');
     return dice;
   }
+}
+
+/** The dice of a step that rolled: the first roll, or a hold and roll. */
+function rolled(step: BotStep): Roll {
+  if (step.kind !== 'rolled') throw new Error('a roll was asked for and the bot scored');
+  return step.dice;
 }

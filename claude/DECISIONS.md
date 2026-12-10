@@ -9,7 +9,7 @@ one is not deleted or rewritten but marked "replaced by D-xxx". From D-007 on, a
 context, the decision, what was rejected and why, and the consequence — the part that is expensive
 to reconstruct and easy to relitigate. Do not relitigate an adopted entry without new information.
 
-Interface sketches: https://claude.ai/artifact/XpUC9grhHsiokXib9qWkbg — described in
+Interface sketches: https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7 — described in
 `UI.md`, sources in `sketches/`.
 
 ---
@@ -521,10 +521,11 @@ Flush"); how the turn unfolds, and how much of `Decision` (§8.9) the player rea
 - **The bot's turn plays in the tray, step by step** — its roll, the dice it holds, its next roll,
   the box it writes — about 0.7 s a step (the pace tuned by hand). A tap or Enter skips to the end of
   its turn; nothing else the person does acts meanwhile.
-- **The reason in detail:** what the bot aims at (`targetBoxes`), an in-character mistake when one
-  fired (in the character's words), and the alternatives it weighed with their values (the top 3
-  of `Decision`). Beside it the character's line — the static one of `UI.md` §3; situational lines
-  stay `POLISH`.
+- **The reason in detail:** what the bot aims at (`targetBoxes`), ~~an in-character mistake when
+  one fired (in the character's words), and the alternatives it weighed with their values (the top 3
+  of `Decision`). Beside it the character's line — the static one of `UI.md` §3~~; situational lines
+  stay `POLISH`. — The alternatives and the quirk are for debugging only (D-033), and the characters
+  say nothing for now (D-035).
 - **The portraits are ported in 012**, not with the menus: the match screen's opponent panel shows
   one. 013 reuses the component.
 
@@ -594,6 +595,97 @@ https on the same phone scored 55 against the desktop's 31. Over https the bench
 session, and nothing the player sees depends on it. *A lower horizon on slow devices* — it changes a
 character's strength, which is calibrated (§10.3).
 
+### D-032 · English only, for now
+*2026-12-10*
+
+**Context.** The game is English first, other languages localizations on top (D-001); which
+localizations, and from which version, was open (open question 2).
+
+**Decision.** The user's: **no localization for now** — the game ships in English only. The string
+table (D-001) stays, so a localization later needs no change to the logic; the Russian names
+(D-003) stay in the documents for when one is made.
+
+**Rejected.** *Russian from the first version* — a second language to keep true through every
+screen still being built.
+
+### D-033 · The alternatives the bot weighed are for debugging, not for the player
+*2026-12-10*
+
+**Context.** D-028 put the bot's alternatives, with their values, in the reason the player reads.
+Sketched (012), the values turned out to be the bot's own measure — `E_r` of `V` (§8.3–8.4), points
+less the reserve given up, sometimes negative — and needed explaining.
+
+**Decision.** The user's: that is too much for the player. **The player reads the move, what it aims
+at, and a quirk in the character's words.** The alternatives with their values are a **debugging**
+view, shown only when the address asks for it (`?debug`); there the raw `value` of each is shown,
+unexplained, for us. Replaces that part of D-028.
+
+**Rejected.** *The values relabelled for the player* ("worth to him"), *or as a difference from the
+best move* — either needs explaining, and the player does not need it to see how the character
+plays. *No alternatives at all* — they are how we see why a bot did what it did.
+
+### D-034 · A bot that cannot decide writes the dice it has, in the box that scores most
+*2026-12-10*
+
+**Context.** The page decides when the bot's worker fails (D-030), so a decision is refused only on
+a bug — a decision the page itself cannot make. No document said what the match does then.
+
+**Decision.** The user's: the bot still moves, the dumbest legal way. **It writes the dice on the
+table now, in the open box that scores most for them** (ties: the first in card order; all zero: the
+first open box the rules allow), through the match's own `TurnController`, so the Joker and every
+rule hold. The game shows no error; the match goes on. Such a turn is not the bot's decision: it is
+a bug's trace, and the same seed need not replay it.
+
+**Rejected.** *An error shown, the turn stopped* — the match is lost to a bug the player cannot fix.
+*Retrying the decision* — the page already failed it; a second try fails the same way. *A random
+legal move* — no simpler, and not reproducible.
+
+### D-035 · The characters play without a word, for now
+*2026-12-10*
+
+**Context.** The sketches gave each character a static line (`UI.md` §3) beside the match, and
+D-028 a quirk "in the character's words" in the bot's reason. The quirks' lines were still to be
+written.
+
+**Decision.** The user's: **no lines for now** — the characters play silently. The match shows the
+bot's move, what it aims at, and a summary of its last turn ("Lenny · last turn: 24 in Sixes"); no
+speech bubble, no static line, no quirk's words. A quirk that fired is shown only in the debugging
+view (`?debug`, D-033), by its id. The lines of `UI.md` §3 stay as drafts for when lines come back
+(`POLISH`). Replaces that part of D-028.
+
+**Rejected.** *The quirks' lines written now* — seven more texts to settle before the screen works,
+for a part of the character the user puts off.
+
+### D-036 · The bots' risk keeps a dominated hold: a step to fix it before the menus
+*2026-12-10*
+
+**Context.** Playing the Battle screen (012), the user saw Margo, on her last turn with only Fives
+open and her Yacht at 50, keep sixes. Measured in Node, that turn is most likely by design: with a
+Yacht written, any Yacht earns +100 (§4.3–4.4), and behind on her last turn she plays for it — in
+3,000 Classic matches against the Magister, 73 of the 112 last turns on which she kept dice of
+another face than her one open upper box had her Yacht at 50, 67 of them her best move by the
+model; the other 39 were layer 1's choice among near-equals (§8.8). Looking for the cause first
+turned up another flaw, real and in positions a match reaches: **leading, her risk drops (λ_eff
+down to −0.4, §8.7), and `μ + λσ` (§8.4) prefers keeping more dice** — in Battles against the
+e2e's weak policy, 885 of her 8,611 holds kept a strict superset of the dice she keeps with no
+standings (55331 three turns from the end: 5 5 3 aiming at Fives, not 5 5; 26252: 2 2 2 6 aiming at
+Twos). Mean–variance rewards a smaller spread, and keeping a die the target cannot use rolls fewer
+dice: less spread, never more of the target. It does not respect first-order stochastic dominance —
+a cautious bot keeps junk, a daring one could throw away a useful die — and every profile with a
+risk other than 0 is exposed. A bot that plays wrong is worse than one that plays weak
+(`CLAUDE.md`). Not every such superset is dominated (a kept die still counts in a sum box); 013
+measures which are.
+
+**Decision.** The user's: finish 012 first — the screen does not depend on it — then a step of its
+own, **013-bot-risk**: a risk criterion that never prefers a dominated option (proposed: the
+certainty equivalent of an exponential utility with the same λ, through the engine's own `exp`),
+`GAME-DESIGN.md` §8.4 rewritten, the seven profiles recalibrated and judged again by `sim check`
+(§10.3, D-020). The menus become **014**, the PWA **015** (D-027's 013 and 014 move down by one).
+
+**Rejected.** *Stopping 012 to fix the bot first* — the screen is nearly done and does not depend
+on how the bot weighs risk. *Recording it as a known issue for later* — every match with a leader
+shows it.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)
@@ -612,4 +704,4 @@ character's strength, which is calibrated (§10.3).
 ## Open questions
 
 1. ~~Character names in English~~ — resolved, D-003.
-2. Which localization languages, and from which version (Russian from the first?).
+2. ~~Which localization languages, and from which version~~ — none for now, D-032.

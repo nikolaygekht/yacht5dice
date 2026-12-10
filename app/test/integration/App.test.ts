@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import App from '../../src/App.svelte';
-import { MatchSession } from '../../src/match/MatchSession';
 import type { RulesName } from '../../src/launch';
 import { dice, scriptedMode, type Script } from '../support/scripted';
+import { session as newSession } from '../support/sessions';
 
 // jsdom lays nothing out and has no scrollIntoView; the browsers do (e2e).
 const scrolled = vi.fn<(this: Element) => void>(function (this: Element) {});
@@ -13,7 +13,7 @@ beforeEach(() => {
 });
 
 function play(script: Script, rules: RulesName = 'classic') {
-  const session = new MatchSession({ rules, seed: 1, seeds: () => 2, mode: scriptedMode(script) });
+  const session = newSession({ rules, mode: scriptedMode(script) });
   const view = render(App, { props: { session } });
   const pane = () => view.container.querySelector('main')?.getAttribute('data-pane');
   return { session, pane };

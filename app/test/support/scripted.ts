@@ -1,4 +1,4 @@
-// Test seam: a one-seat mode whose dice are written in the test — turn by turn, roll by roll — so
+// Test seam: modes whose dice are written in the test — turn by turn, roll by roll — so
 // a known roll gives scores worked out by hand from GAME-DESIGN.md (DESIGN.md §Seams).
 import type { DieColor, DieValue, Face, ModeRules, RollNumber, DieIndex } from '@yacht/engine';
 
@@ -19,6 +19,24 @@ export function scriptedMode(script: Script): ModeRules {
         dieFor: (roll: RollNumber, index: DieIndex): DieValue => {
           const value = script[round - 1]?.[roll - 1]?.[index];
           if (!value) throw new Error(`the script has no die for round ${round}, roll ${roll}, die ${index}`);
+          return value;
+        },
+      }),
+    }),
+    opponentsAtRoundStart: false,
+  };
+}
+
+/** A Battle whose dice are written in the test: the person's script, then the bot's — seat by seat. */
+export function scriptedBattle(person: Script, bot: Script): ModeRules {
+  const scripts = [person, bot];
+  return {
+    allows: (lineUp) => lineUp.length === 2 && lineUp[0] === 'human' && lineUp[1] === 'bot',
+    dice: () => ({
+      sourceFor: (seat: number, round: number) => ({
+        dieFor: (roll: RollNumber, index: DieIndex): DieValue => {
+          const value = scripts[seat]?.[round - 1]?.[roll - 1]?.[index];
+          if (!value) throw new Error(`the script has no die for seat ${seat}, round ${round}, roll ${roll}, die ${index}`);
           return value;
         },
       }),

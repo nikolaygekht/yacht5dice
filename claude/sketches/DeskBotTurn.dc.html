@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game — the bot's turn, full screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px">
+
+  <div style="display: flex; align-items: center; gap: 16px; min-height: 52px">
+    <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 22px">Turn 10 / 17</span>
+    <span style="padding: 6px 12px; border-radius: 999px; background: #EFE8DB; font-size: 13px; font-weight: 600">Battle · Color</span>
+    <span style="margin-left: auto; font-size: 13px; color: #5A6175">{{keys}}</span>
+  </div>
+
+  <div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: 290px minmax(0, 1fr) 470px; grid-template-rows: minmax(0, 1fr) auto; gap: 20px">
+
+    <div style="grid-row: 1 / 3; display: flex; flex-direction: column; gap: 14px">
+      <div style="{{me.style}}">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="width: 52px; height: 52px; border-radius: 50%; background: #1F2A44; color: #FFFDF8; display: flex; align-items: center; justify-content: center; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 14px; flex: none">You</span>
+          <div style="display: flex; flex-direction: column; flex-grow: 1">
+            <span style="font-weight: 700; font-size: 16px">You</span>
+            <span style="{{me.tagStyle}}">{{me.tag}}</span>
+          </div>
+          <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 30px; font-variant-numeric: tabular-nums">{{me.total}}</span>
+        </div>
+        <div style="height: 8px; border-radius: 4px; background: #E2DACB; overflow: hidden"><div style="{{me.barStyle}}"></div></div>
+        <span style="font-size: 12px; color: #5A6175">{{me.upperText}}</span>
+      </div>
+
+      <div style="{{opp.style}}">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <dc-import name="Portrait" who="lekha" size="52" shape="circle" hint-size="52px,52px"></dc-import>
+          <div style="display: flex; flex-direction: column; flex-grow: 1">
+            <span style="font-weight: 700; font-size: 16px">Lenny All-In</span>
+            <span style="{{opp.tagStyle}}">{{opp.tag}}</span>
+          </div>
+          <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 30px; font-variant-numeric: tabular-nums">{{opp.total}}</span>
+        </div>
+        <div style="height: 8px; border-radius: 4px; background: #E2DACB; overflow: hidden"><div style="{{opp.barStyle}}"></div></div>
+        <span style="font-size: 12px; color: #5A6175">{{opp.upperText}}</span>
+      </div>
+
+      <span style="font-size: 13px; color: #5A6175; padding-left: 4px">{{bubbleSub}}</span>
+
+      <div style="margin-top: auto; padding: 12px 14px; border: 2px dashed #B9AE9C; border-radius: 14px; font-size: 13px; line-height: 1.45; color: #5A6175">
+        <b style="color: #1F2A44">Battle.</b> Everyone rolls their own dice. Highest grand total after 17 turns wins.
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0">
+      <div style="{{trayStyle}}">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600">
+            {{trayTitle}}
+            <span style="display: flex; gap: 5px">
+              <sc-for list="{{rollDots}}" as="r" hint-placeholder-count="3"><span style="{{r.style}}"></span></sc-for>
+            </span>
+          </span>
+          <span style="display: flex; gap: 8px">
+            <button onClick="{{restart}}" style="min-height: 34px; padding: 0 12px; border: 1.5px solid #8A97B3; border-radius: 10px; background: transparent; color: #F4EFE6; font: inherit; font-size: 13px; cursor: pointer">Restart (demo)</button>
+            <button onClick="{{next}}" style="min-height: 34px; padding: 0 12px; border: 1.5px solid #F2A65A; border-radius: 10px; background: transparent; color: #F2A65A; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Next step (demo)</button>
+          </span>
+        </div>
+        <div style="flex-grow: 1; display: flex; justify-content: center; align-items: center; gap: 22px">
+          <sc-if value="{{noDice}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 16px; color: #C9D2E3">{{emptyText}}</span>
+          </sc-if>
+          <sc-for list="{{dice}}" as="d" hint-placeholder-count="5">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+              <div role="img" aria-label="{{d.label}}" style="{{d.style}}">
+                <sc-for list="{{d.pips}}" as="p" hint-placeholder-count="9"><span style="{{p.style}}"></span></sc-for>
+              </div>
+              <span style="font-size: 14px; color: #C9D2E3">{{d.sym}}</span>
+              <span style="{{d.tagStyle}}">keeps</span>
+            </div>
+          </sc-for>
+        </div>
+        <span style="text-align: center; font-size: 14px; color: #C9D2E3">{{trayHint}}</span>
+      </div>
+
+      <sc-if value="{{showReason}}" hint-placeholder-val="{{ true }}">
+        <div style="{{reasonGrid}} gap: 18px; padding: 14px 16px; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 18px">
+          <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">Lenny’s move</span>
+            <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 18px">{{reason.action}}</span>
+            <span style="font-size: 13px; color: #5A6175">{{reason.sub}}</span>
+            <span style="font-size: 14px; color: #5A6175">Aiming at <b style="color: #1F2A44">{{reason.targets}}</b></span>
+            <sc-if value="{{reason.showQuirk}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 13px; color: #A8441A">Debug · quirk {{reason.quirk}}</span>
+            </sc-if>
+          </div>
+          <sc-if value="{{debug}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 4px; padding-left: 16px; border-left: 1.5px dashed #B9AE9C">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">
+              <span>Debug · weighed</span><span>value</span>
+            </div>
+            <sc-for list="{{reason.rows}}" as="o" hint-placeholder-count="4">
+              <div style="{{o.style}}">
+                <span style="display: flex; align-items: center; gap: 5px; min-width: 0">
+                  <span>{{o.verb}}</span>
+                  <sc-for list="{{o.dice}}" as="m" hint-placeholder-count="3"><span style="{{m.style}}">{{m.v}}</span></sc-for>
+                  <span>{{o.box}}</span>
+                </span>
+                <span style="font-variant-numeric: tabular-nums">{{o.value}}</span>
+              </div>
+            </sc-for>
+            <span style="margin-top: 4px; font-size: 11px; line-height: 1.35; color: #5A6175">{{reason.note}}</span>
+          </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 18px; overflow: hidden; min-height: 0">
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 72px 72px; align-items: center; min-height: 40px; padding: 0 8px 0 14px; background: #1F2A44; color: #FFFDF8; font-size: 13px; font-weight: 700">
+        <span>Scorecard</span>
+        <span style="text-align: center">You</span>
+        <span style="display: flex; align-items: center; justify-content: center; gap: 5px">
+          <dc-import name="Portrait" who="lekha" size="22" shape="circle" hint-size="22px,22px"></dc-import>Lenny
+        </span>
+      </div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="24">
+        <sc-if value="{{r.isHead}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 6px 14px 2px; border-top: 1px solid #E2DACB; background: #F4EFE6; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">{{r.name}}</div>
+        </sc-if>
+        <sc-if value="{{r.isLine}}" hint-placeholder-val="{{ true }}">
+          <div style="{{r.rowStyle}}">
+            <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden">{{r.name}}</span>
+            <span style="{{r.mineStyle}}">{{r.mine}}</span>
+            <span style="{{r.oppStyle}}">{{r.opp}}</span>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+
+    <div style="grid-column: 2; grid-row: 2">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{skip}}" style="width: 100%; min-height: 64px; border-radius: 18px; border: 2px solid #1F2A44; background: #FFFDF8; color: #1F2A44; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+          <span>Skip to the end of Lenny’s turn ▸▸</span>
+          <span style="font-size: 12px; font-weight: 500; color: #5A6175">Enter</span>
+        </button>
+      </sc-if>
+      <sc-if value="{{after}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px">
+          <span style="min-height: 64px; border-radius: 18px; background: #1F2A44; color: #FFFDF8; border: 2px solid #1F2A44; box-shadow: 4px 4px 0 #E0662B; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center">Roll</span>
+          <span style="min-height: 64px; border-radius: 18px; border: 2px solid #CFC6B6; color: #5A6175; font-weight: 700; font-size: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center">Pick a box to score</span>
+        </div>
+      </sc-if>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"debug":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 2 };
+  }
+  renderVals() {
+    const s = this.state || { step: 2 };
+    const debug = !!(this.props.debug ?? false);
+    const COL = { r: { bg: '#C8392F', sym: '●', name: 'red' }, g: { bg: '#2E7D4F', sym: '▲', name: 'green' }, b: { bg: '#2C5BB8', sym: '■', name: 'blue' } };
+    const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    const D = (v, c) => ({ v, c });
+    const R1 = [D(6, 'r'), D(6, 'b'), D(2, 'g'), D(4, 'r'), D(1, 'g')];
+    const R2 = [D(6, 'r'), D(6, 'b'), D(6, 'g'), D(3, 'b'), D(5, 'r')];
+    const R3 = [D(6, 'r'), D(6, 'b'), D(6, 'g'), D(6, 'r'), D(2, 'b')];
+    const keep = (...ds) => ({ verb: 'Keep', dice: ds, box: '' });
+    const put = (pts, box) => ({ verb: pts + ' in', dice: [], box });
+    const DEC1 = {
+      action: 'Keeps two sixes', sub: 'and rolls the other three', targets: 'Sixes · Three of a Kind',
+      quirk: 'lekha.luckySixes',
+      chosen: { ...keep(D(6, 'r'), D(6, 'b')), value: 18.2 },
+      others: [{ ...keep(D(6, 'r'), D(6, 'b'), D(4, 'r')), value: 19.4 }, { ...keep(D(6, 'r'), D(4, 'r')), value: 18.9 }, { ...keep(D(2, 'g'), D(4, 'r'), D(6, 'r')), value: 18.0 }]
+    };
+    const DEC2 = {
+      action: 'Keeps three sixes', sub: 'and rolls the other two', targets: 'Sixes · Four of a Kind',
+      quirk: null,
+      chosen: { ...keep(D(6, 'r'), D(6, 'b'), D(6, 'g')), value: 23.5 },
+      others: [{ ...keep(D(6, 'r'), D(6, 'b'), D(6, 'g'), D(5, 'r')), value: 20.2 }, { ...put(18, '⚅ Sixes'), value: 17.0 }, { ...put(26, 'Three of a Kind'), value: 12.8 }]
+    };
+    const DEC3 = {
+      action: 'Scores 24 in ⚅ Sixes', sub: 'the upper bonus is made: +35', targets: 'Sixes',
+      quirk: null,
+      chosen: { ...put(24, '⚅ Sixes'), value: 21.7 },
+      others: [{ ...put(26, 'Four of a Kind'), value: 13.1 }, { ...put(26, 'Three of a Kind'), value: 11.0 }, { ...put(26, 'Chance'), value: 4.0 }]
+    };
+    const STEPS = [
+      { rolls: 0, dice: null, held: [], dec: null, hint: '' },
+      { rolls: 1, dice: R1, held: [], dec: null, hint: 'First roll — Lenny looks at the dice…' },
+      { rolls: 1, dice: R1, held: [0, 1], dec: DEC1, hint: 'Keeps two, rolls three' },
+      { rolls: 2, dice: R2, held: [0, 1], dec: DEC1, hint: 'Second roll' },
+      { rolls: 2, dice: R2, held: [0, 1, 2], dec: DEC2, hint: 'Keeps three, rolls two' },
+      { rolls: 3, dice: R3, held: [0, 1, 2], dec: DEC2, hint: 'Third roll' },
+      { rolls: 3, dice: R3, held: [], dec: DEC3, hint: 'Writes 24 in Sixes', wrote: true },
+      { after: true }
+    ];
+    const step = Math.min(s.step, STEPS.length - 1);
+    const st = STEPS[step];
+    const after = !!st.after;
+    const wrote = !!st.wrote || after;
+    const mini = (d) => ({ v: d.v, style: 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font-size:12px;font-weight:700;color:#FFFDF8;background:' + COL[d.c].bg + ';' });
+    const row = (o, chosen) => ({
+      verb: o.verb, box: o.box, dice: o.dice.map(mini), value: o.value.toFixed(1),
+      style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px;padding:1px 8px;border-radius:8px;font-size:14px;' +
+        (chosen ? 'background:#1F2A44;color:#FFFDF8;font-weight:700;' : '')
+    });
+    const dec = st.dec;
+    const reason = dec ? {
+      action: dec.action, sub: dec.sub, targets: dec.targets,
+      showQuirk: debug && !!dec.quirk, quirk: dec.quirk || '',
+      rows: [{ o: dec.chosen, c: true }].concat(dec.others.map(o => ({ o, c: false })))
+        .sort((a, b) => b.o.value - a.o.value).map(x => row(x.o, x.c)),
+      note: 'Decision.value (E_r of V, §8.3–8.4), raw; the chosen one dark. Shown with ?debug only (D-033).'
+    } : { action: '', sub: '', targets: '', showQuirk: false, quirk: '', rows: [], note: '' };
+
+    // The cards: You, and Lenny with Sixes open until he writes it.
+    const ME = { aces: 3, twos: 6, threes: null, fours: 12, fives: null, sixes: 18, k3: 16, k4: 0, fh: null, ss: 30, ls: null, yz: null, ch: 22, fr: null, fg: null, fb: 35, cfh: null };
+    const OPP = { aces: 0, twos: 4, threes: 9, fours: 8, fives: 15, sixes: wrote ? 24 : null, k3: null, k4: 25, fh: 0, ss: null, ls: 40, yz: null, ch: 21, fr: 0, fg: null, fb: null, cfh: null };
+    const UP = ['aces', 'twos', 'threes', 'fours', 'fives', 'sixes'];
+    const NAMES = { aces: '⚀ Aces', twos: '⚁ Twos', threes: '⚂ Threes', fours: '⚃ Fours', fives: '⚄ Fives', sixes: '⚅ Sixes', k3: 'Three of a Kind', k4: 'Four of a Kind', fh: 'Full House', ss: 'Small Straight', ls: 'Large Straight', yz: 'Yacht', ch: 'Chance', fr: '● Red Flush', fg: '▲ Green Flush', fb: '■ Blue Flush', cfh: 'Color Full House' };
+    const tot = (c) => {
+      let up = 0, low = 0;
+      Object.keys(c).forEach(k => { const v = c[k]; if (v === null) return; if (UP.indexOf(k) >= 0) up += v; else low += v; });
+      const bonus = up >= 63 ? 35 : 0;
+      return { up, low, bonus, total: up + bonus + low };
+    };
+    const me = tot(ME), op = tot(OPP);
+    const cell = 'text-align:center;font-size:15px;font-variant-numeric:tabular-nums;';
+    const line = (id) => {
+      const fresh = id === 'sixes' && wrote && !after;
+      return {
+        isHead: false, isLine: true, name: NAMES[id],
+        mine: ME[id] === null ? '' : String(ME[id]), opp: OPP[id] === null ? '' : String(OPP[id]),
+        rowStyle: 'display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;align-items:center;min-height:30px;padding:0 8px 0 14px;border-top:1px solid #EFE8DB;',
+        mineStyle: cell + 'font-weight:700;' + (ME[id] === 0 ? 'color:#5A6175;' : ''),
+        oppStyle: cell + 'font-weight:700;' + (OPP[id] === 0 ? 'color:#5A6175;' : '') +
+          (fresh ? 'margin:2px 6px;padding:2px 0;border-radius:8px;background:#F2A65A;color:#1F2A44;box-shadow:0 0 0 2px #A8441A;' : '')
+      };
+    };
+    const sum = (name, a, b) => ({
+      isHead: false, isLine: true, name, mine: String(a), opp: String(b),
+      rowStyle: 'display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;align-items:center;min-height:30px;padding:0 8px 0 14px;background:#1F2A44;color:#FFFDF8;',
+      mineStyle: cell + 'font-weight:700;', oppStyle: cell + 'font-weight:700;'
+    });
+    const head = (name) => ({ isHead: true, isLine: false, name });
+    const rows = [head('Upper section')].concat(UP.map(line))
+      .concat([sum('Upper bonus', me.bonus, op.bonus)])
+      .concat([head('Lower section')]).concat(['k3', 'k4', 'fh', 'ss', 'ls', 'yz', 'ch'].map(line))
+      .concat([head('Color')]).concat(['fr', 'fg', 'fb', 'cfh'].map(line))
+      .concat([sum('Grand total', me.total, op.total)]);
+
+    const tag = (on) => 'font-size:12px;font-weight:700;color:' + (on ? '#A8441A' : '#5A6175') + ';';
+    const panel = (on) => 'display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;' +
+      (on ? 'background:#FFFDF8;border:2.5px solid #1F2A44;box-shadow:4px 4px 0 #E0662B;' : 'border:2px solid #CFC6B6;');
+    const bar = (up, color) => 'height:100%;background:' + color + ';width:' + Math.min(100, Math.round(up / 63 * 100)) + '%;';
+    const upText = (t) => t.bonus ? 'upper ' + t.up + ' · +35 bonus earned' : 'upper ' + t.up + ' / 63 · ' + (63 - t.up) + ' more for the bonus';
+    const dice = (after || !st.dice) ? [] : st.dice.map((d, i) => {
+      const held = st.held.indexOf(i) >= 0;
+      const col = COL[d.c];
+      return {
+        sym: col.sym,
+        label: 'Die ' + d.v + ', ' + col.name + (held ? ', kept' : ''),
+        pips: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => ({
+          style: PIPS[d.v].indexOf(k) >= 0 ? 'width:12px;height:12px;border-radius:50%;background:#FFFDF8;justify-self:center;align-self:center;' : 'width:12px;height:12px;'
+        })),
+        style: 'padding:11px;width:84px;height:84px;box-sizing:border-box;border-radius:18px;border:2.5px solid #0F1626;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);transition:transform .15s;background:' + col.bg + ';' +
+          (held ? 'transform:translateY(-18px);box-shadow:0 0 0 3px #22314F,0 0 0 7px #F2A65A;' : 'transform:none;box-shadow:4px 4px 0 #0F1626;'),
+        tagStyle: 'padding:3px 9px;border-radius:999px;background:#F2A65A;color:#1F2A44;font-size:12px;font-weight:700;visibility:' + (held ? 'visible' : 'hidden') + ';'
+      };
+    });
+    return {
+      after, playing: !after, showReason: !after && !!dec,
+      keys: after ? '← → — choose a die · Space — hold · Enter — roll · ↓ — to the card · ↑ — back' : 'Enter — skip to the end of Lenny’s turn',
+      me: { style: panel(after), tag: after ? 'your turn' : 'up next', tagStyle: tag(after), total: me.total, barStyle: bar(me.up, '#1F2A44'), upperText: upText(me) },
+      opp: { style: panel(!after), tag: after ? 'up next' : 'playing', tagStyle: tag(!after), total: op.total, barStyle: bar(op.up, '#5A6175'), upperText: upText(op) },
+      bubbleSub: after ? 'Lenny · last turn: 24 in ⚅ Sixes' : 'Lenny · last turn: 25 in Four of a Kind',
+      trayStyle: 'flex-grow:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:22px;background:#22314F;border-radius:26px;color:#F4EFE6;' + (after ? '' : 'box-shadow:0 0 0 3px #F2A65A;'),
+      trayTitle: after ? 'Your turn' : 'Lenny All-In · roll ' + st.rolls + ' of 3',
+      rollDots: [0, 1, 2].map(i => ({ style: 'width:11px;height:11px;border-radius:50%;border:1.5px solid #F4EFE6;background:' + (!after && i < st.rolls ? '#F4EFE6' : 'transparent') + ';' })),
+      dice, noDice: dice.length === 0,
+      emptyText: after ? 'Roll the dice to start the turn' : 'Lenny picks up the dice…',
+      trayHint: after ? '' : st.hint,
+      reason, rows, debug,
+      reasonGrid: 'display:grid;grid-template-columns:' + (debug ? 'minmax(0,1fr) minmax(0,1.1fr)' : 'minmax(0,1fr)') + ';',
+      next: () => this.setState({ step: Math.min(step + 1, STEPS.length - 1) }),
+      restart: () => this.setState({ step: 0 }),
+      skip: () => this.setState({ step: STEPS.length - 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

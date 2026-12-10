@@ -1,6 +1,6 @@
 # Project state
 
-**Updated:** 2026-12-03 · **Steps `001-skeleton` to `011-bot-worker` are committed and pushed.
+**Updated:** 2026-12-10 · **Steps `001-skeleton` to `012-battle-screen` are committed and pushed.
 The tree is clean.**
 
 ## 1. What is ready
@@ -10,9 +10,9 @@ The tree is clean.**
   model, the seven-opponent roster with starting parameters and quirks, calibration and acceptance
   criteria, history of the Yacht family.
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
-  [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/XpUC9grhHsiokXib9qWkbg:
+  [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-031** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-036** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -22,11 +22,13 @@ The tree is clean.**
   adopted, the keyboard, and the end showing the whole card; 011 split in two, the bot's turn shown
   step by step with its reason in detail, the worker's decoder holding the bot's seeds, the page
   deciding if the worker fails, the bot's time budget the pace of its turn and phones measured over
-  https. P-4 awaits the menus (013).
+  https; English only for now (D-032); the bot's alternatives for debugging only (D-033); a bot that cannot decide writes
+  its dice in the box that scores most (D-034); the characters play silently for now (D-035). P-4
+  awaits the menus (014); the bots' risk to be fixed first, in 013 (D-036).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
-  engine; `APP-SHELL` and `APP-MATCH` in progress), risks (R2 closed).
+  engine; `APP-SHELL` and `APP-MATCH` in progress; `BOT-CORE` reopened for its risk, D-036), risks (R2 closed).
 - **The process** — [`claude/DEV_APPROACH.md`](claude/DEV_APPROACH.md) and
   [`claude/dev/`](claude/dev/) with the step template, adopted from Codebase.Net (D-007).
 - **The skeleton** ([`claude/dev/001-skeleton/`](claude/dev/001-skeleton/SUMMARY.md)) — workspaces
@@ -76,33 +78,36 @@ The tree is clean.**
   form whose decoder turns the seeds into streams (D-029), `Answerer`; in the app `WorkerDecider`
   over a Web Worker, the page deciding from the first failure on (D-030). A real worker decides as
   Node does in Chromium and WebKit. R2 closed: the worst decision 7–19 ms warm on desktops, a
-  Samsung Galaxy S23 and an iPhone 17 Pro, over https (D-031). Not used by the screen yet: 012.
+  Samsung Galaxy S23 and an iPhone 17 Pro, over https (D-031).
+- **The Battle screen** ([`claude/dev/012-battle-screen/`](claude/dev/012-battle-screen/SUMMARY.md))
+  — a person plays a Battle against one bot (`?opponent=margo`, `?debug` for its options): its turn
+  in the tray a beat at a time, its move and aim, Enter or the button to skip; its panel, portrait
+  and card column; the Battle end. The bot decides in the app's worker; e2e plays a Battle to the
+  end in Chromium and WebKit at both sizes, and Margo's card equals the engine's in Node.
 
-## 2. Last session (2026-12-03)
+## 2. Last session (2026-12-10)
 
-- **Step 010 pushed** (`240b8e9`).
-- **Step 011 split with the user** (D-027): `011-bot-worker`, `012-battle-screen`, the menus `013`,
-  the PWA `014`. The bot's turn on screen decided for 012 (D-028): step by step in the tray, about
-  0.7 s a step, a tap or Enter skips; the reason in detail; the portraits ported in 012.
-- **Step `011-bot-worker` designed, built, closed, committed and pushed**. Found while designing: the
-  decision seeds on the wire are the match seed in another form (`deriveSeed` is a bijection) — the
-  worker's decoder holds them, the bot gets streams (D-029); a failed worker — the page decides
-  (D-030). Five break-the-code checks redden the intended tests. `npm run verify` passes (unit 497,
-  integration 186, e2e 30 + 10 skipped by design).
-- **R2 measured** on desktops, a Samsung Galaxy S23 and an iPhone 17 Pro, finally over https from
-  the user's server (`https://home.gekht.us/e/yacht-bench/`). The iPhone first read ten times slower
-  — every line, a plain loop too — over plain http from a local address; over https it is the
-  fastest of all (6 ms warm, 52 ms cold). The user adopted "phones are measured over https"
-  (D-031) and kept the Phases diagnosis as a tool. The budget is now the pace of the bot's turn,
-  100 ms the warm target; phones are measured over https (D-031, `CLAUDE.md`'s gotchas).
+- **The canvas recreated**: the user's organization changed and the old canvas went with it; every
+  sketch republished from `claude/sketches/` to a new artifact (the link in `CLAUDE.md`).
+- **D-032**: English only for now — no localization.
+- **Step `012-battle-screen` designed, built, closed, committed and pushed**. The bot's turn sketched
+  (`BotTurn`, `DeskBotTurn`) and reviewed: the bot's options for debugging only (D-033), a bot that
+  cannot decide writes its dice in the box that scores most (D-034), the characters silent for now
+  (D-035). `npm run verify` passes (unit 547, integration 204, e2e 38 + 10 skipped by design);
+  break-the-code checks redden the intended tests.
+- **Found by the user playing**: Margo kept sixes on her last turn with only Fives open. Measured:
+  most likely by design (her Yacht was 50; a Yacht of any face earns +100). The search turned up a
+  real flaw: leading, her λ_eff drops to −0.4 and `μ + λσ` prefers keeping dice the target cannot
+  use (D-036). The user's: finish 012, then **013-bot-risk**; the menus 014, the PWA 015.
 
 ## 3. Next
 
-- **Step 012-battle-screen** (D-027, D-028): starts with the bot's turn and its reason sketched on
-  the canvas. `MatchSession` and `matchView` are one seat today — to be redesigned for several, not
-  patched (010's `SUMMARY.md`); the worker started with the app (011's `SUMMARY.md`).
-- Mutation testing — the next periodic run takes in `wire.ts` and `WorkerDecider.ts` (D-018).
+- **Step 013-bot-risk** (D-036): a risk criterion that never prefers a dominated option (proposed:
+  the certainty equivalent of an exponential utility with the same λ, through the engine's own
+  `exp`), `GAME-DESIGN.md` §8.4 rewritten, the seven profiles recalibrated and judged by `sim check`.
+- Then **014** the menus, **015** the PWA.
+- Mutation testing — the next periodic run takes in `wire.ts`, `WorkerDecider.ts` and
+  `MatchSession.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
-  playing once there are screens, and perhaps a notion of difficulty levels (the user, 2026-11-20:
-  the roster as is for now); the game's path on our website (`BUILD-PLAN.md` §7); P-4 (013);
-  Esc = Menu on the end screen (013); which localizations and from which version.
+  playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
+  (`BUILD-PLAN.md` §7); P-4 (014); Esc = Menu on the end screen (014).

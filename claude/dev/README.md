@@ -26,3 +26,4 @@ capability (an audit, a spike) still takes the next number.
 | [009-calibration](009-calibration/) | `SIM` (calibration) | done | The seven profiles in three tiers per mode (D-020), judged by `sim check` |
 | [010-match-screen](010-match-screen/) | `APP-MATCH` (part) | done | The match screen for one person alone: both rule sets, both layouts, the keyboard, the end with the whole card (D-022–D-025) |
 | [011-bot-worker](011-bot-worker/) | `APP-MATCH` (part) | done | The bot's turn as question and answer, the wire, the bot deciding in a Web Worker with the page as fallback; R2 measured and closed (D-027–D-031) |
+| [012-battle-screen](012-battle-screen/) | `APP-MATCH` (part) | done | Battle against one bot on the match screen: two seats, the opponent's panel and portrait, the bot's turn shown a beat at a time in the app's worker (D-028), the Battle end; D-032–D-036 |

@@ -1,4 +1,5 @@
 import type { BoxId, RulesConfig } from '@yacht/engine';
+import type { ModeName, OpponentId } from '../match/lineUp';
 import { en } from './en';
 
 /** A key of the string table. Another language is a table typed `Record<StringKey, string>`. */
@@ -14,6 +15,15 @@ export function t(key: StringKey, params: Params = {}): string {
 /** A box's name. Does not compile while any box lacks one. */
 export function boxName(box: BoxId): string {
   return t(`box.${box}`);
+}
+
+/** An opponent's name, in full or where room is short. Does not compile while any lacks one. */
+export function opponentName(id: OpponentId, length: 'full' | 'short' = 'full'): string {
+  return length === 'full' ? t(`opponent.${id}`) : t(`opponentShort.${id}`);
+}
+
+export function modeName(mode: ModeName): string {
+  return t(`mode.${mode}`);
 }
 
 /** What a box asks for, with its points from the rules (GAME-DESIGN §6.2). */

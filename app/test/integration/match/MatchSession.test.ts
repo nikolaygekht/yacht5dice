@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { RuleViolation, type BoxId } from '@yacht/engine';
-import { MatchSession } from '../../../src/match/MatchSession';
 import type { MatchView } from '../../../src/match/matchView';
 import { dice, scriptedMode, type Script } from '../../support/scripted';
+import { session as newSession } from '../../support/sessions';
 
 const written = (view: MatchView, box: BoxId): number | null => {
   const state = view.sections.flatMap((s) => s.boxes).find((b) => b.box === box)?.state;
@@ -29,7 +29,7 @@ const classicOrder: BoxId[] = ['yacht', 'aces', 'twos', 'threes', 'fours', 'five
 
 describe('MatchSession', () => {
   it('plays a whole Classic match: rolls, holds, writes, and ends with the total by hand', () => {
-    const session = new MatchSession({ rules: 'classic', seed: 1, seeds: () => 2, mode: scriptedMode(classic) });
+    const session = newSession({ rules: 'classic', mode: scriptedMode(classic) });
 
     classicOrder.forEach((box, i) => {
       expect(session.view).toMatchObject({ round: i + 1, rollsUsed: 0, dice: null, isOver: false });
@@ -52,7 +52,7 @@ describe('MatchSession', () => {
 
   it('plays a whole Color match of 17 turns', () => {
     const script: Script = Array.from({ length: 17 }, () => [dice('12345', 'bbbbb')]);
-    const session = new MatchSession({ rules: 'color', seed: 1, seeds: () => 2, mode: scriptedMode(script) });
+    const session = newSession({ rules: 'color', mode: scriptedMode(script) });
 
     for (let round = 1; round <= 17; round += 1) {
       session.run({ kind: 'roll' });
@@ -68,7 +68,7 @@ describe('MatchSession', () => {
   });
 
   it('a release frees a held die for the next roll', () => {
-    const session = new MatchSession({ rules: 'classic', seed: 1, seeds: () => 2, mode: scriptedMode([[dice('11111'), dice('22222')]]) });
+    const session = newSession({ rules: 'classic', mode: scriptedMode([[dice('11111'), dice('22222')]]) });
     session.run({ kind: 'roll' });
     session.run({ kind: 'hold', die: 0 });
     session.run({ kind: 'release', die: 0 });
@@ -78,7 +78,7 @@ describe('MatchSession', () => {
 
   it('plays again: the same rules, a fresh seed from the source, an empty card', () => {
     const seeds = [7, 8];
-    const session = new MatchSession({ rules: 'color', seed: 1, seeds: () => seeds.shift() ?? 0 });
+    const session = newSession({ rules: 'color', seeds: () => seeds.shift() ?? 0 });
     session.run({ kind: 'roll' });
     session.run({ kind: 'write', box: 'chance' });
     session.run({ kind: 'again' });
@@ -89,15 +89,15 @@ describe('MatchSession', () => {
   });
 
   it('the same seed plays the same dice', () => {
-    const a = new MatchSession({ rules: 'classic', seed: 12345, seeds: () => 0 });
-    const b = new MatchSession({ rules: 'classic', seed: 12345, seeds: () => 0 });
+    const a = newSession({ rules: 'classic', seed: 12345, seeds: () => 0 });
+    const b = newSession({ rules: 'classic', seed: 12345, seeds: () => 0 });
     a.run({ kind: 'roll' });
     b.run({ kind: 'roll' });
     expect(a.view.dice).toEqual(b.view.dice);
   });
 
   it('leaves the rules to the engine: a command the selection would never send is refused', () => {
-    const session = new MatchSession({ rules: 'classic', seed: 1, seeds: () => 2 });
+    const session = newSession({ rules: 'classic' });
     expect(() => session.run({ kind: 'write', box: 'chance' })).toThrow(RuleViolation);
   });
 });

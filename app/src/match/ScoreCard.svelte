@@ -1,8 +1,11 @@
 <script lang="ts">
   // Boundary: the scorecard by section (P-3) — written scores bold, "+N" in an empty box the roll
   // would score in, a grey 0 where it scores nothing, the chosen box filled; the bonuses and totals
-  // as rows of their own (D-025). The confirm is ConfirmScore's.
-  import { boxHint, boxName, t } from '../strings';
+  // as rows of their own (D-025); a column for each other seat, the box a bot has just written marked
+  // (step 012). The confirm is ConfirmScore's.
+  import type { Totals } from '@yacht/engine';
+  import Portrait from '../portraits/Portrait.svelte';
+  import { boxHint, boxName, opponentName, t } from '../strings';
   import { rulesConfig } from '../launch';
   import type { BoxView, MatchView, SectionView } from './matchView';
   import { chosenBox, type Input, type Selection } from './selection';
@@ -37,9 +40,20 @@
   }
 
   const sectionName = (s: SectionView): string => t(`section.${s.section}`);
+  /** The seats after the person's, with their index. */
+  const others = $derived(view.seats.map((seat, i) => ({ seat, i })).slice(1));
+  const fresh = $derived(view.bot?.wrote?.box ?? null);
+  const written = (score: number | null | undefined): string => (score === null || score === undefined ? '' : String(score));
 </script>
 
-<div bind:this={card} class="card" class:focused={selection.focus === 'card' && !view.isOver} role="group" aria-label={t('card.title')}>
+{#snippet sum(kind: string, name: string, value: (totals: Totals) => string, ids: readonly string[] = [])}
+  <div class="sum {kind}">
+    <span>{name}</span>
+    {#each view.seats as seat, i (i)}<span class="value" data-testid={ids[Math.min(i, 1)]}>{value(seat.totals)}</span>{/each}
+  </div>
+{/snippet}
+
+<div bind:this={card} class="card" class:focused={selection.focus === 'card' && !view.isOver} style:--seats={view.seats.length} role="group" aria-label={t('card.title')}>
   <div class="head">
     <span class="title">
       <button type="button" class="back phone-only" aria-label={t('card.back')} hidden={view.isOver} onclick={() => act({ kind: 'showDice' })}>
@@ -48,6 +62,11 @@
       {t('card.title')}
     </span>
     <span class="col">{t('player.you')}</span>
+    {#each others as { seat, i } (i)}
+      {#if seat.who.kind === 'bot'}
+        <span class="col other-col"><Portrait who={seat.who.id} size={20} />{opponentName(seat.who.id, 'short')}</span>
+      {/if}
+    {/each}
   </div>
 
   {#each view.sections as section (section.section)}
@@ -73,21 +92,25 @@
           <span class="box-name">{boxName(b.box)}</span>
           <span class="box-hint">{boxHint(b.box, rules)}</span>
         </span>
-        <span class="value {c.kind}">{c.text}</span>
+        <span class="value {c.kind}" data-seat="0">{c.text}</span>{#each others as { i } (i)}<span
+            class="value other"
+            data-seat={i}
+            class:fresh={fresh === b.box && view.bot?.seat === i}>{written(b.bySeat[i])}</span
+          >{/each}
       </button>
     {/each}
 
     {#if section.section === 'upper'}
-      <div class="sum part"><span>{t('card.upperBonus')}</span><span class="value">{plus(view.totals.upperBonus)}</span></div>
-      <div class="sum"><span>{t('card.upperTotal')}</span><span class="value">{view.totals.upperTotal}</span></div>
+      {@render sum('part', t('card.upperBonus'), (x) => plus(x.upperBonus))}
+      {@render sum('', t('card.upperTotal'), (x) => String(x.upperTotal))}
     {/if}
     {#if section.section === lastSection}
-      <div class="sum part"><span>{t('card.yachtBonus')}</span><span class="value">{plus(view.totals.yachtBonus)}</span></div>
+      {@render sum('part', t('card.yachtBonus'), (x) => plus(x.yachtBonus))}
       {#if rules.colorYachtBonus !== null}
-        <div class="sum part"><span>{t('card.colorYachtBonus')}</span><span class="value">{plus(view.totals.colorYachtBonus)}</span></div>
+        {@render sum('part', t('card.colorYachtBonus'), (x) => plus(x.colorYachtBonus))}
       {/if}
-      <div class="sum"><span>{t('card.lowerTotal')}</span><span class="value">{view.totals.lowerTotal}</span></div>
-      <div class="sum grand"><span>{t('card.grandTotal')}</span><span class="value" data-testid="grand-total">{view.totals.grand}</span></div>
+      {@render sum('', t('card.lowerTotal'), (x) => String(x.lowerTotal))}
+      {@render sum('grand', t('card.grandTotal'), (x) => String(x.grand), ['grand-total', 'opponent-grand-total'])}
     {/if}
   {/each}
 </div>
@@ -109,7 +132,7 @@
 
   .head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 72px;
+    grid-template-columns: minmax(0, 1fr) repeat(var(--seats, 1), 64px);
     align-items: center;
     gap: 8px;
     min-height: 44px;
@@ -154,6 +177,22 @@
     text-align: center;
   }
 
+  .other-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .other {
+    font-weight: 700;
+  }
+
+  .fresh {
+    background: var(--hold);
+    box-shadow: 0 0 0 2px var(--accent-dark);
+  }
+
   .section {
     display: flex;
     justify-content: space-between;
@@ -174,7 +213,7 @@
   .row,
   .sum {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 72px;
+    grid-template-columns: minmax(0, 1fr) repeat(var(--seats, 1), 64px);
     align-items: center;
     width: 100%;
     min-height: 40px;
@@ -280,6 +319,12 @@
 
   /* Full screen: Color's 17 boxes and the totals fit 900 px without scrolling. */
   @media (min-width: 900px) {
+    .head,
+    .row,
+    .sum {
+      grid-template-columns: minmax(0, 1fr) repeat(var(--seats, 1), 72px);
+    }
+
     .head {
       min-height: 36px;
     }
