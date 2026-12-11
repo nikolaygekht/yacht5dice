@@ -89,3 +89,17 @@ export function paired(a: readonly number[], b: readonly number[]): Paired {
   const variance = d.reduce((s, x) => s + (x - mean) * (x - mean), 0) / (n - 1);
   return { n, mean, halfWidth: (1.96 * Math.sqrt(variance)) / Math.sqrt(n) };
 }
+
+/**
+ * The Wilson score interval of a share, k of n, at 95% (z = 1.96): unlike the normal one it stays
+ * within 0…1 and is honest near 0 — where step 013's rate of dominated holds is measured.
+ */
+export function wilson(k: number, n: number): { readonly low: number; readonly high: number } {
+  if (n === 0) return { low: 0, high: 1 };
+  const z = 1.96;
+  const p = k / n;
+  const denom = 1 + (z * z) / n;
+  const centre = (p + (z * z) / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / denom;
+  return { low: Math.max(0, centre - half), high: Math.min(1, centre + half) };
+}

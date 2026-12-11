@@ -12,17 +12,25 @@ import type { DiceSpace } from './diceSpace';
 export interface HoldOption {
   /** Bit i set: die i is held. 31 — all five: score now. */
   readonly mask: number;
+  /** The multiset held, as the dice space indexes it. */
+  readonly held: number;
   readonly mu: number;
   readonly sigma: number;
 }
 
 /**
- * One option per distinct multiset held — the lowest mask stands for it — in mask order.
- * `e0` is E_0 by multiset index (read at the five-dice ones); `risk` is λ, used for the choices
- * inside the search.
+ * The value reached after a reroll, by five-dice index: with one roll left E_0 itself; with two, the
+ * μ of the hold the bot would choose there by μ + λσ (`risk` is λ). `e0` is E_0 by multiset index.
  */
-export function holdOptions(space: DiceSpace, dice: Roll, rollsLeft: 1 | 2, e0: Float64Array, risk: number): HoldOption[] {
-  const reached = rollsLeft === 2 ? chosen(space, level(space, e0), risk) : e0;
+export function reachedValues(space: DiceSpace, rollsLeft: 1 | 2, e0: Float64Array, risk: number): Float64Array {
+  return rollsLeft === 2 ? chosen(space, level(space, e0), risk) : e0;
+}
+
+/**
+ * One option per distinct multiset held — the lowest mask stands for it — in mask order, each with
+ * the μ and σ of the value it reaches (`reached`, from reachedValues); "hold all five" is E_0.
+ */
+export function holdOptions(space: DiceSpace, dice: Roll, reached: Float64Array, e0: Float64Array): HoldOption[] {
   const { ev, ev2 } = level(space, reached);
   const seen = new Set<number>();
   const options: HoldOption[] = [];
@@ -32,8 +40,8 @@ export function holdOptions(space: DiceSpace, dice: Roll, rollsLeft: 1 | 2, e0: 
     seen.add(k);
     options.push(
       space.size(k) === 5
-        ? { mask, mu: e0[k] as number, sigma: 0 }
-        : { mask, mu: ev[k] as number, sigma: spread(ev[k] as number, ev2[k] as number) },
+        ? { mask, held: k, mu: e0[k] as number, sigma: 0 }
+        : { mask, held: k, mu: ev[k] as number, sigma: spread(ev[k] as number, ev2[k] as number) },
     );
   }
   return options;

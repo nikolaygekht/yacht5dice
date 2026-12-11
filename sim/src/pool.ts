@@ -3,14 +3,16 @@
 // returned, so the run adds them exactly as the in-process runner would. Workers run `worker.ts`
 // under tsx (DECISIONS.md D-015).
 import { Worker } from 'node:worker_threads';
+import type { Judged } from './playDominance';
 import type { DuelJob, DuelResult } from './playDuel';
 import type { Job, MatchResult } from './playMatch';
-import type { MatchRunner } from './runner';
+import type { DominanceRunner, MatchRunner } from './runner';
 
 /** What a worker is asked: solo matches or duels, indexes from…to−1. */
 export type Request =
   | { readonly kind: 'matches'; readonly job: Job; readonly from: number; readonly to: number }
-  | { readonly kind: 'duels'; readonly job: DuelJob; readonly from: number; readonly to: number };
+  | { readonly kind: 'duels'; readonly job: DuelJob; readonly from: number; readonly to: number }
+  | { readonly kind: 'dominance'; readonly job: DuelJob; readonly from: number; readonly to: number };
 
 interface Pending {
   readonly request: Request;
@@ -21,7 +23,7 @@ interface Pending {
 /** Chunks this many per worker and range: small enough to balance, large enough to keep messages few. */
 const CHUNKS_PER_WORKER = 4;
 
-export class WorkerPoolRunner implements MatchRunner {
+export class WorkerPoolRunner implements MatchRunner, DominanceRunner {
   readonly size: number;
   readonly #idle: Worker[] = [];
   readonly #queue: Pending[] = [];
@@ -42,6 +44,10 @@ export class WorkerPoolRunner implements MatchRunner {
 
   duels(job: DuelJob, from: number, to: number): Promise<DuelResult[]> {
     return this.#spread(from, to, (a, b) => ({ kind: 'duels', job, from: a, to: b })) as Promise<DuelResult[]>;
+  }
+
+  dominance(job: DuelJob, from: number, to: number): Promise<Judged[][]> {
+    return this.#spread(from, to, (a, b) => ({ kind: 'dominance', job, from: a, to: b })) as Promise<Judged[][]>;
   }
 
   /** from…to−1 cut into chunks, each to the next free worker; the results back in index order. */

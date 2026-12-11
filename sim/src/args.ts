@@ -12,6 +12,10 @@
 //                   duel until its interval clears 60% (or 50%), or to ±1% — a pair at 61% is told
 //                   from one at 59%; the Magister's cost of randomness until it clears 3 points, or to
 //                   ±0.5
+//   dominance <mode> how often the bots choose a dominated hold (step 013): 500 duels per profile
+//                   against the Magister (--cap) — some 3,000 holds judged per profile, so none of
+//                   them bounds the rate below about 0.13% (Wilson, 95%), and a rate of 1% is told
+//                   from none
 // Report head-to-heads: duels until ±2% — enough to tell §10.3's 60% from 56% or 64%.
 import type { RulesMode } from '@yacht/engine';
 import type { CheckOptions } from './runCheck';
@@ -62,7 +66,16 @@ export interface CheckCommand {
   readonly options: Omit<CheckOptions, 'profiles'>;
 }
 
-export type Command = TablesCommand | ReportCommand | EffectCommand | CheckCommand | CombosCommand;
+export interface DominanceCommand {
+  readonly command: 'dominance';
+  readonly mode: RulesMode;
+  readonly workers: number | null;
+  readonly runSeed: number;
+  /** Duels per profile against the Magister. */
+  readonly duels: number;
+}
+
+export type Command = TablesCommand | ReportCommand | EffectCommand | CheckCommand | DominanceCommand | CombosCommand;
 
 const MODES: readonly RulesMode[] = ['classic', 'color'];
 const FLAGS = ['--seed', '--batch', '--cap', '--workers', '--turns'] as const;
@@ -75,8 +88,8 @@ export function parseArgs(argv: readonly string[]): Command {
     const flags = flagsOf(rest);
     return { command, seed: flags.get('--seed') ?? SEED, turns: flags.get('--turns') ?? 200_000 };
   }
-  if (command !== 'tables' && command !== 'report' && command !== 'effect' && command !== 'check') {
-    throw new Error(`a command is needed: tables <mode>, report <mode>, effect <mode>, check <mode> or combos — not "${command ?? ''}"`);
+  if (command !== 'tables' && command !== 'report' && command !== 'effect' && command !== 'check' && command !== 'dominance') {
+    throw new Error(`a command is needed: tables <mode>, report <mode>, effect <mode>, check <mode>, dominance <mode> or combos — not "${command ?? ''}"`);
   }
   const [mode, ...more] = rest;
   if (!MODES.includes(mode as RulesMode)) throw new Error(`a mode is needed: classic or color — not "${mode ?? ''}"`);
@@ -110,6 +123,9 @@ export function parseArgs(argv: readonly string[]): Command {
         budgetMs: 100,
       },
     };
+  }
+  if (command === 'dominance') {
+    return { command, mode: m, workers, runSeed, duels: flags.get('--cap') ?? 500 };
   }
   if (command === 'effect') {
     return { command, mode: m, workers, runSeed, batch: flags.get('--batch') ?? 1000, cap: flags.get('--cap') ?? 50_000, halfWidth: 0.01 };

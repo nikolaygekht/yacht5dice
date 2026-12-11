@@ -68,10 +68,14 @@ export const zina: Profile = {
     // no impatience: with risk −0.4 it scored after the first roll (009)
     impatience: 0,
     tableAwareness: 0,
-    temperature: 0.8,
+    // 2.7 since step 013: her junk keeps gone (D-038), the blur among undominated near-equals keeps
+    // her basic — back to her 009 mean in Classic, 208
+    temperature: 2.7,
     quirks: [{ id: 'zina.yachtFrivolous', p: 0.5 }],
     tieBreak: ['chance', 'yacht', 'fourOfAKind'],
   },
+  // Color: 2 — at 2.7 her blurred zeros outnumbered Lenny's (D-021's style); 260, still basic
+  color: { temperature: 2 },
 };
 
 /** Lenny All-In — the gambler: Yachts, straights and flushes; lots of zeros. */
@@ -97,7 +101,9 @@ export const lekha: Profile = {
     ],
     tieBreak: ['aces', 'twos', 'threes', 'chance'],
   },
-  color: { horizon: 2 },
+  // Color: T 5 (§8.6's most) since step 013 — without his junk keeps (D-038) his zeros fell below
+  // Mrs. Pemberton's; the blur gives them back, and keeps him basic
+  color: { horizon: 2, temperature: 5 },
 };
 
 /** Iris — the artist: a Color specialist, average at Classic. */

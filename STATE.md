@@ -1,6 +1,6 @@
 # Project state
 
-**Updated:** 2026-12-10 · **Steps `001-skeleton` to `012-battle-screen` are committed and pushed.
+**Updated:** 2026-12-10 · **Steps `001-skeleton` to `013-bot-risk` are committed and pushed.
 The tree is clean.**
 
 ## 1. What is ready
@@ -12,7 +12,7 @@ The tree is clean.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-036** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-038** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -28,7 +28,7 @@ The tree is clean.**
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
-  engine; `APP-SHELL` and `APP-MATCH` in progress; `BOT-CORE` reopened for its risk, D-036), risks (R2 closed).
+  engine; `APP-SHELL` and `APP-MATCH` in progress), risks (R2 closed).
 - **The process** — [`claude/DEV_APPROACH.md`](claude/DEV_APPROACH.md) and
   [`claude/dev/`](claude/dev/) with the step template, adopted from Codebase.Net (D-007).
 - **The skeleton** ([`claude/dev/001-skeleton/`](claude/dev/001-skeleton/SUMMARY.md)) — workspaces
@@ -84,30 +84,34 @@ The tree is clean.**
   in the tray a beat at a time, its move and aim, Enter or the button to skip; its panel, portrait
   and card column; the Battle end. The bot decides in the app's worker; e2e plays a Battle to the
   end in Chromium and WebKit at both sizes, and Margo's card equals the engine's in Node.
+- **No dominated choice** ([`claude/dev/013-bot-risk/`](claude/dev/013-bot-risk/SUMMARY.md)) — a
+  bot never chooses an option another beats in every outcome, by `μ + λσ` or by layer 1 (D-036–
+  D-038; `GAME-DESIGN.md` §8.4); `npm run sim -- dominance <mode>` counts them: 0 in both modes, from
+  0.7–0.9% by the criterion and 44–45% by layer 1. The weak grew; Mrs. Pemberton's and Lenny's T
+  recalibrated; `sim check` passes in both modes.
 
 ## 2. Last session (2026-12-10)
 
-- **The canvas recreated**: the user's organization changed and the old canvas went with it; every
-  sketch republished from `claude/sketches/` to a new artifact (the link in `CLAUDE.md`).
-- **D-032**: English only for now — no localization.
-- **Step `012-battle-screen` designed, built, closed, committed and pushed**. The bot's turn sketched
-  (`BotTurn`, `DeskBotTurn`) and reviewed: the bot's options for debugging only (D-033), a bot that
-  cannot decide writes its dice in the box that scores most (D-034), the characters silent for now
-  (D-035). `npm run verify` passes (unit 547, integration 204, e2e 38 + 10 skipped by design);
-  break-the-code checks redden the intended tests.
-- **Found by the user playing**: Margo kept sixes on her last turn with only Fives open. Measured:
-  most likely by design (her Yacht was 50; a Yacht of any face earns +100). The search turned up a
-  real flaw: leading, her λ_eff drops to −0.4 and `μ + λσ` prefers keeping dice the target cannot
-  use (D-036). The user's: finish 012, then **013-bot-risk**; the menus 014, the PWA 015.
+- **The canvas recreated** in the user's new organization (the link in `CLAUDE.md`). **D-032**:
+  English only for now.
+- **Step `012-battle-screen`** designed, built, closed, committed and pushed (`30ffb3d`): a Battle
+  against one bot on the match screen (D-033–D-035).
+- **Step `013-bot-risk`** designed, built, closed, committed and pushed. Found by the user playing:
+  Margo kept sixes — that one by design (her Yacht at 50: a Yacht of any face earns +100); the
+  search found a real flaw — `μ + λσ` could choose a dominated hold, and layer 1 did so in 44–45% of
+  its picks. Measured (an oracle in `sim`), two fixes weighed, the user chose to keep `μ + λσ` and
+  drop dominated options (D-037), layer 1 included (D-038). Dominated choices 0; the weak grew;
+  Mrs. Pemberton's T 2.7 / 2, Lenny's 5 in Color; `sim check` passes in both modes; `npm run verify`
+  green (unit 569, integration 207, e2e). The temperatures confirmed by the user as they stand.
+- The user: long simulator runs on half the cores (`--workers 16`).
 
 ## 3. Next
 
-- **Step 013-bot-risk** (D-036): a risk criterion that never prefers a dominated option (proposed:
-  the certainty equivalent of an exponential utility with the same λ, through the engine's own
-  `exp`), `GAME-DESIGN.md` §8.4 rewritten, the seven profiles recalibrated and judged by `sim check`.
-- Then **014** the menus, **015** the PWA.
-- Mutation testing — the next periodic run takes in `wire.ts`, `WorkerDecider.ts` and
-  `MatchSession.ts` (D-018).
+- **Step 014** — the menus (D-022, D-027, D-036): choosing the mode, the rules and the opponent;
+  P-4; Esc = Menu; the old boards' speech bubbles cleaned with their sketches (D-035).
+- Then **015** the PWA.
+- Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
+  `WorkerDecider.ts`, `MatchSession.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
   playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
-  (`BUILD-PLAN.md` §7); P-4 (014); Esc = Menu on the end screen (014).
+  (`BUILD-PLAN.md` §7).

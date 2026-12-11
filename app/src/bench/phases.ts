@@ -6,7 +6,7 @@
 // app — nothing here is the engine's public surface.
 import { decodeRequest, magistr, resolve, tablesFromData, colorRules, colorTables, type BotRequest } from '@yacht/engine';
 import { spaceFor } from '../../../engine/src/bot/diceSpace';
-import { holdOptions } from '../../../engine/src/bot/expectation';
+import { holdOptions, reachedValues } from '../../../engine/src/bot/expectation';
 import { targetBoxes } from '../../../engine/src/bot/explain';
 import { scoreNow } from '../../../engine/src/bot/scoreNow';
 import { boxValue, type ValueContext } from '../../../engine/src/bot/value';
@@ -44,8 +44,8 @@ export async function phases(requests: readonly BotRequest[], pause: () => Promi
     let e0: Float64Array = new Float64Array(0);
     let best: Parameters<typeof targetBoxes>[3] = [];
     parts.scoreNow?.push(timed(() => ({ e0, best } = scoreNow(space, view.card, colorRules, (box, roll) => boxValue(box, roll, ctx)))));
-    parts['E_1 (one roll left)']?.push(timed(() => holdOptions(space, view.dice, 1, e0, 0)));
-    parts['E_2 (two rolls left)']?.push(timed(() => holdOptions(space, view.dice, 2, e0, 0)));
+    parts['E_1 (one roll left)']?.push(timed(() => holdOptions(space, view.dice, reachedValues(space, 1, e0, 0), e0)));
+    parts['E_2 (two rolls left)']?.push(timed(() => holdOptions(space, view.dice, reachedValues(space, 2, e0, 0), e0)));
     parts.targetBoxes?.push(timed(() => targetBoxes(space, view.dice, 0, best)));
     await pause();
   }

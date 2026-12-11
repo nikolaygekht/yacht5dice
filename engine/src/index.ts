@@ -61,3 +61,5 @@ export { Bot } from './bot/Bot';
 export { BotTurnController, type BotQuestion, type BotStep } from './bot/BotTurnController';
 export { decodeDecision, decodeRequest, encodeRequest, WireError, type BotRequest, type CardData, type DecodedRequest } from './bot/wire';
 export { Answerer } from './bot/Answerer';
+// The bot's own value of a box (§8.3) — for the simulator's measurements (step 013), not for play.
+export { boxValue, type ValueContext } from './bot/value';

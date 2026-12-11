@@ -14,7 +14,8 @@ import { choose, type Option } from './choose';
 import type { Action, Choice, Decision } from './Decision';
 import { spaceFor, type DiceSpace } from './diceSpace';
 import { targetBoxes } from './explain';
-import { holdOptions } from './expectation';
+import { Judge, undominated, type Candidate } from './dominance';
+import { holdOptions, reachedValues } from './expectation';
 import { contributing } from './naiveHold';
 import { checkParams, modeOf, resolve, type Profile, type ProfileParams, type QuirkId } from './profile';
 import { drawMood, NO_MOOD, withMood, type Mood } from './mood';
@@ -147,15 +148,21 @@ export class Bot {
 
     const space = this.#space;
     const { e0, best } = scoreNow(space, view.card, this.rules, (box, roll) => boxValue(box, roll, ctx));
-    const holds: Option[] = holdOptions(space, view.dice, horizon === 2 && rollsLeft === 2 ? 2 : 1, e0, risk)
+    const reached = reachedValues(space, horizon === 2 && rollsLeft === 2 ? 2 : 1, e0, risk);
+    const holds: Weighed[] = holdOptions(space, view.dice, reached, e0)
       .filter((o) => o.mask !== ALL_HELD)
       .map((o) => {
         const u = o.mu + risk * o.sigma;
-        return { choice: { action: { kind: 'hold', mask: o.mask }, value: u }, u };
+        return { choice: { action: { kind: 'hold', mask: o.mask }, value: u }, u, mu: o.mu, prospect: { kind: 'hold', held: o.held } };
       });
+    const scores: Weighed[] = scoring(impatience).map((o) => ({ ...o, mu: o.u, prospect: { kind: 'certain', value: o.u } }));
     // every legal box "score now" (+ impatience) beside the holds; on equal U the stable sort keeps
-    // the boxes first, by V, then the holds in mask order
-    return pick([...scoring(impatience), ...holds].sort((a, b) => b.u - a.u), (mask) => targetBoxes(space, view.dice, mask, best));
+    // the boxes first, by V, then the holds in mask order; then no dominated option may be chosen,
+    // by the criterion or by layer 1 (D-037, D-038) — a quirk's excepted
+    const sorted = [...scores, ...holds].sort((a, b) => b.u - a.u);
+    const judge = new Judge(space, reached);
+    const choosable = undominated(sorted, params.cutoffK * t, judge, (c) => forced !== null && same(c.choice.action, forced));
+    return pick(choosable, (mask) => targetBoxes(space, view.dice, mask, best));
   }
 
   /**
@@ -180,3 +187,6 @@ interface Ranked {
   readonly box: BoxId;
   readonly value: number;
 }
+
+/** An option weighed for dominance (D-037). */
+type Weighed = Option & Candidate;

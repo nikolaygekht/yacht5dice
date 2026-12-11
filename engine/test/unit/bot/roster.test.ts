@@ -33,6 +33,11 @@ describe('the roster (§9, §9.1)', () => {
     expect(roster.map((p) => p.homeMode)).toEqual(['color', 'classic', 'color', 'color', 'classic', 'classic', null]);
   });
 
+  it('temperatures per mode as §9.1 sets them (classic / color; Mrs. Pemberton and Lenny since step 013)', () => {
+    const ts = roster.map((p) => `${resolve(p, classicRules).temperature}/${resolve(p, colorRules).temperature}`);
+    expect(ts).toEqual(['4/4', '2.7/2', '4/5', '2/1.5', '0.7/1', '0.6/0.6', '0.3/0.3']);
+  });
+
   it('every Classic parameter as the §9.1 table sets it', () => {
     const flushes = (w: number) => ({ redFlush: w, greenFlush: w, blueFlush: w, colorFullHouse: w });
     const row = (
@@ -50,7 +55,7 @@ describe('the roster (§9, §9.1)', () => {
     const standings = (r: ProfileParams, i: number): ProfileParams => ({ ...r, tableAwareness: [0, 0, 0, 0.3, 0.3, 1, 0.5][i] ?? NaN, riskMax: 0.5 });
     // §9.1's randomness rows and §9.2's quirks; cutoffK 3 and endgameT 0.3 for all (§8.6)
     // calibrated in Classic (009): Iris and Frank by their Classic overrides
-    const T = [4, 0.8, 4, 2, 0.7, 0.6, 0.3];
+    const T = [4, 2.7, 4, 2, 0.7, 0.6, 0.3]; // Mrs. Pemberton 2.7 since step 013
     const MOOD = [[0.1, 0.15, 0], [0.1, 0.1, 0.2], [0.2, 0.15, 0.1], [0.1, 0.1, 0.2], [0.1, 0.1, 0.2], [0.1, 0.1, 0.2], [0.05, 0.05, 0.1]];
     const QUIRKS: ProfileParams['quirks'][] = [
       [{ id: 'tema.colourful', p: 0.3 }, { id: 'tema.chanceJustInCase', p: 0.4 }],

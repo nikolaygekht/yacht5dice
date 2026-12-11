@@ -92,3 +92,10 @@ describe('the command line', () => {
     expect(() => parseArgs(['tables', 'classic', '--cap'])).toThrow(/--cap/);
   });
 });
+
+describe('parseArgs — dominance (step 013)', () => {
+  it('500 duels per profile by default, --cap to change it', () => {
+    expect(parseArgs(['dominance', 'color'])).toEqual({ command: 'dominance', mode: 'color', workers: null, runSeed: 2026, duels: 500 });
+    expect(parseArgs(['dominance', 'classic', '--cap', '50', '--workers', '4'])).toMatchObject({ duels: 50, workers: 4 });
+  });
+});

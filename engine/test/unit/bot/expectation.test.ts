@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSpace } from '../../../src/bot/diceSpace';
-import { holdOptions, type HoldOption } from '../../../src/bot/expectation';
+import { holdOptions, reachedValues, type HoldOption } from '../../../src/bot/expectation';
 import type { Roll } from '../../../src/dice/Die';
 import type { BoxId } from '../../../src/rules/boxes';
 import { classicRules, colorRules } from '../../../src/rules/config';
@@ -20,7 +20,7 @@ const classic = buildSpace('classic');
 const options = (dice: Roll, rollsLeft: 1 | 2, e0: (r: Roll) => number, risk: number) => {
   const table = new Float64Array(classic.count);
   for (const k of classic.full) table[k] = e0(classic.roll(k));
-  return holdOptions(classic, dice, rollsLeft, table, risk);
+  return holdOptions(classic, dice, reachedValues(classic, rollsLeft, table, risk), table);
 };
 
 /** The faces an option holds, sorted: '' for none, '1 2 6' … */
@@ -60,7 +60,7 @@ describe('B3 — E_r by hand: only the Yacht open (§8.4)', () => {
 
   it('holding all five is scoring now: E_0, no spread', () => {
     const all = options(dice, 2, e0, 0).find((o) => o.mask === 31);
-    expect(all).toEqual({ mask: 31, mu: 0, sigma: 0 });
+    expect(all).toMatchObject({ mask: 31, mu: 0, sigma: 0 });
   });
 
   it('values below zero: E_0 = −5 everywhere is worth −5 whatever is held', () => {
@@ -219,7 +219,7 @@ const colorOptions = (dice: Roll, rollsLeft: 1 | 2, open: readonly BoxId[], risk
     const r = color.roll(k);
     table[k] = Math.max(...open.map((b) => scoreFor(b, r, c, colorRules)));
   }
-  return holdOptions(color, dice, rollsLeft, table, risk);
+  return holdOptions(color, dice, reachedValues(color, rollsLeft, table, risk), table);
 };
 
 /** The dice an option holds, by face then red, green, blue: '2r 5g 6b'. */

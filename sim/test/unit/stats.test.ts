@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classicRules, colorRules } from '@yacht/engine';
 import type { MatchResult } from '../../src/playMatch';
-import { paired, profileStats, winShare } from '../../src/stats';
+import { paired, profileStats, wilson, winShare } from '../../src/stats';
 
 /** A Classic match result with the given grand total, Yacht box, Yacht bonus and zeros. */
 function result(index: number, grand: number, opts: { yacht?: number; yachtBonus?: number; upperBonus?: number; zeros?: number; ms?: number[] } = {}): MatchResult {
@@ -84,5 +84,23 @@ describe('K4 — two profiles over the same seeds, match by match (§10.3: the M
   it('a constant difference is exact, however far apart the matches are', () => {
     // unpaired, these two would have a σ of about 80 each; paired, none
     expect(paired([100, 300, 150], [97, 297, 147])).toEqual({ n: 3, mean: 3, halfWidth: 0 });
+  });
+});
+
+describe('wilson', () => {
+  it('none of 1000: from 0 to about 0.38% — the rule of three, 3/n, as a check', () => {
+    const { low, high } = wilson(0, 1000);
+    expect(low).toBe(0);
+    expect(high).toBeCloseTo(0.00383, 4);
+  });
+
+  it('half of 100: 40.4% to 59.6% (the textbook value)', () => {
+    const { low, high } = wilson(50, 100);
+    expect(low).toBeCloseTo(0.4038, 3);
+    expect(high).toBeCloseTo(0.5962, 3);
+  });
+
+  it('no observations: nothing known', () => {
+    expect(wilson(0, 0)).toEqual({ low: 0, high: 1 });
   });
 });

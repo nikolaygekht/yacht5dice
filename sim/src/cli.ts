@@ -4,10 +4,11 @@
 import { availableParallelism } from 'node:os';
 import { writeFileSync } from 'node:fs';
 import { classicRules, classicTables, colorRules, colorTables, magistr, roster } from '@yacht/engine';
-import { parseArgs, type CheckCommand, type EffectCommand, type ReportCommand, type TablesCommand } from './args';
+import { parseArgs, type CheckCommand, type DominanceCommand, type EffectCommand, type ReportCommand, type TablesCommand } from './args';
 import { makeChance } from './combos';
 import { WorkerPoolRunner } from './pool';
 import { runCheck } from './runCheck';
+import { runDominance } from './runDominance';
 import { runDuels } from './runDuels';
 import { runReport } from './runReport';
 import { runTables } from './runTables';
@@ -77,6 +78,17 @@ async function check(command: CheckCommand, pool: WorkerPoolRunner): Promise<voi
   if (failed > 0) process.exitCode = 1;
 }
 
+async function dominance(command: DominanceCommand, pool: WorkerPoolRunner): Promise<void> {
+  const tables = command.mode === 'color' ? colorTables : classicTables;
+  const tallies = await runDominance(pool, { mode: command.mode, profiles: roster, tables, runSeed: command.runSeed, duels: command.duels });
+  console.log('| holds of | judged | dominated | share, 95% | mean points lost |');
+  console.log('|---|---|---|---|---|');
+  for (const t of [...tallies].sort((a, b) => a.key.localeCompare(b.key))) {
+    console.log(`| ${t.key} | ${t.holds} | ${t.dominated} | ${percent(t.dominated / Math.max(1, t.holds))} (${percent(t.low)}–${percent(t.high)}) | ${t.lost.toFixed(2)} |`);
+  }
+  console.log(`(${elapsed()})`);
+}
+
 function combos(seed: number, turns: number): void {
   for (const [rules, box] of [
     [colorRules, 'redFlush'],
@@ -100,6 +112,7 @@ async function main(argv: readonly string[]): Promise<void> {
     if (command.command === 'tables') await tables(command, pool);
     else if (command.command === 'report') await report(command, pool);
     else if (command.command === 'check') await check(command, pool);
+    else if (command.command === 'dominance') await dominance(command, pool);
     else await effect(command, pool);
   } finally {
     await pool.close();

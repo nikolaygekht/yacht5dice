@@ -431,6 +431,21 @@ outcomes is computed. Selection criterion: `μ + λ × σ`, where `λ` is the ri
 the profile (`λ > 0` — prefers "taking a chance for something big", `λ < 0` — the safe
 option).
 
+**No dominated option** (`DECISIONS.md` D-036–D-038). `μ + λσ` can rank first an option that
+another beats in every outcome: with `λ < 0` it rewards a smaller spread, and keeping a die the
+target cannot use rolls fewer dice — less spread, never more of the target (5 5 3 for Fives, not
+5 5). So before the choice the dominated options are dropped. Option `a` **dominates** `b` when,
+over the values the bot reaches (`E_0` with one roll left, the `μ` of its next choice with two;
+"score now" a certain `V`), `a` is at least as likely as `b` to reach every value and more likely
+for some (first-order stochastic dominance). A **hold** is dropped when any option dominates it; a
+**score now** when a hold does (5 5 and a reroll over 10 in Fives now); two scores are not compared
+— two certain values always order, and choosing among boxes of near-equal value is layer 1's
+(§8.8). The outcomes are exact (spread a die at a time over the dice space, as §8.9's targets);
+only options that may be chosen are judged, and only one with a larger mean can dominate. At
+`λ = 0` the best by `μ` is never dominated, so a calm bot's choices — and the tables of §10.1 —
+are unchanged. Inside `E_2` the choice at the next roll is still by `μ + λσ` alone: it is the
+bot's estimate of its next decision, which, when it comes, is made by this rule.
+
 Inside `E_2`, the value of a position after the first reroll, `E_1(o)`, is the **mean `μ`** of
 the mask the bot would choose there (by `μ + λσ`), not its `μ + λσ`: risk shapes the choice, not
 what a position is believed to be worth, so `λ` does not compound over two rolls. The "hold
@@ -567,8 +582,8 @@ near-equal hold. At horizon 0 the choice is the **target box** (by `V`); the bot
 dice that contribute to it, as in §8.5.
 
 ```
-U_best = max U(a)
-cand   = { a : U_best − U(a) ≤ cutoffK × T }
+U_best = max U(a)                            # over the undominated options (§8.4)
+cand   = { a undominated : U_best − U(a) ≤ cutoffK × T }
 P(a)   ∝ exp((U(a) − U_best) / T)          # T = 0 → always the best
 ```
 
@@ -579,6 +594,8 @@ P(a)   ∝ exp((U(a) − U_best) / T)          # T = 0 → always the best
 - The bot errs in proportion to the cost of the error: small inaccuracies are frequent, gross
   ones are excluded by the cutoff.
 - In the last 3 turns `T × endgameT`: losing stupidly at the end is the most annoying.
+- A dominated option is never a candidate (§8.4, D-038): a near-equal choice, never a junk keep.
+  A quirk's choice (layer 3) is its own.
 - `exp` is the engine's own, built from `+ − × /` only, so a choice is the same in every browser
   engine (`Math.exp` may differ in the last bits — `BUILD-PLAN.md` §3.2, D-019). A draw is a
   32-bit integer from the bot's stream scaled to the total weight.
@@ -618,7 +635,7 @@ Every decision returns a structure:
 Decision {
   action: hold(mask) | score(box)
   value: number                   # E_r of the chosen option
-  alternatives: [{action, value}] # top 3, descending
+  alternatives: [{action, value}] # top 3, descending; none dominated among those within reach (§8.4)
   reason: {
     targetBoxes: [box, ...]       # which boxes "pull" the chosen mask
     bonusEffect: number           # upper bonus contribution
@@ -650,7 +667,9 @@ for a warm decision (D-031). The worst case — a horizon-2 Color decision with 
 `E_2` (§8.4) — measured in the bot's Web Worker over https (step 011; the slowest of 59, which bounds the 95th
 percentile): warm 7–19 ms in desktop Chromium and WebKit, on a Samsung Galaxy S23 and an iPhone
 17 Pro; the worker's first decision, its tables built, 64–239 ms, once a session. Classic is cheaper. The `UpperTable` and `Reserve` tables are
-precomputed data, not computed at runtime.
+precomputed data, not computed at runtime. Dropping the dominated options (§8.4, step 013) costs
+about half as much again: in Node, one thread, Color, p95 7–7.7 ms without it, 11–12 ms with it;
+the browsers and phones were not measured again.
 
 **No decision.** If the worker fails, the page decides through the same code (D-030). If even that
 refuses — a bug, never a normal match — the bot writes the dice on the table now in the open box
@@ -688,7 +707,7 @@ tier they differ by how they play, not by how well. Actual strength is calibrate
 | 6 | **Margo** | strategist: watches the standings, takes risks when behind, plays it tight when ahead | strong | strong | classic |
 | 7 | **The Magister** | the strongest: full calculation in both modes, cold, keeps the standings in mind | top | top | — |
 
-### 9.1 Parameters (calibrated, step 009)
+### 9.1 Parameters (calibrated, steps 009 and 013)
 
 Calibrated to §10.3 with every layer of randomness on; where two values are given, Classic /
 Color. What moved from the starting values, and why, is in `claude/dev/009-calibration/`.
@@ -711,7 +730,7 @@ Color. What moved from the starting values, and why, is in `claude/dev/009-calib
 | tableAwareness | 0 | 0 | 0 | 0.3 | 0.3 | 1 | 0.5 |
 | riskMax (§8.7) | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 |
 | tieBreak (where the 0 goes) | upper bottom-up, then lower in order | Chance, Yacht, 4K, … | Aces, Twos, Threes, Chance, … | as Magister | as Magister | as Magister | by lowest Reserve |
-| temperature T | 4 | 0.8 | 4 | 2 / 1.5 | 0.7 / 1 | 0.6 | 0.3 |
+| temperature T | 4 | 2.7 / 2 (013) | 4 / 5 (013) | 2 / 1.5 | 0.7 / 1 | 0.6 | 0.3 |
 | mood: risk / boxW / bonusW | 0.1 / 0.15 / 0 | 0.1 / 0.1 / 0.2 | 0.2 / 0.15 / 0.1 | 0.1 / 0.1 / 0.2 | 0.1 / 0.1 / 0.2 | 0.1 / 0.1 / 0.2 | 0.05 / 0.05 / 0.1 |
 | quirks | yes | yes | yes | yes | yes (Color) | — | — |
 
@@ -798,7 +817,9 @@ frequency, share of zeros, color box usage, decision time.
   needs a gap of about 20 points in the mean, and 55% about 10. With the measured tables and no
   randomness the Magister averages **243.6 ± 1.8** in Classic and **333 ± 2** (σ ≈ 71) in Color
   (step 006); the theoretical solo optimum in Classic is ≈ 254. So, as guides: Classic — basic
-  ≤ ≈ 205, strong ≥ ≈ 225; Color — basic ≤ ≈ 265, strong ≥ ≈ 285.
+  ≤ ≈ 220, strong ≥ ≈ 230; Color — basic ≤ ≈ 275, strong ≥ ≈ 290. (009 had basic ≤ ≈ 205 and
+  ≤ ≈ 265; without their dominated choices the basic play better — step 013, D-038 — and what is
+  judged is the duels, not the means.)
 - **Specialization** is the tiers: Frank is strong in Classic and basic in Color, Iris the other
   way round — so each beats the other at home in ≥ 60%.
 - **Distinct styles**, in the character's home mode: Mrs. Pemberton gets the upper bonus more
@@ -807,6 +828,9 @@ frequency, share of zeros, color box usage, decision time.
 - **Reproducibility:** same state + seed → same decision (test on fixed positions).
 - **Variety:** in the same position with different seeds the bot chooses different moves
   only among options within the `cutoffK × T` cutoff.
+- **No dominated choices** (§8.4, D-037, D-038): no bot, by its criterion or by layer 1, chooses a
+  hold that another option dominates — `npm run sim -- dominance <mode>` judges every hold with
+  one roll left by an oracle independent of the engine's search: none (step 013).
 - **No gross errors:** a strong or top bot never makes a decision with `regret > 10` points
   without a fired quirk — by construction, `cutoffK × T ≤ 10` for them (layer 1 never chooses
   beyond the cutoff); the Magister loses ≤ 3 points per match on average to randomness

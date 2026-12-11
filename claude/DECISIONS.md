@@ -686,6 +686,49 @@ certainty equivalent of an exponential utility with the same λ, through the eng
 on how the bot weighs risk. *Recording it as a known issue for later* — every match with a leader
 shows it.
 
+### D-037 · The bots keep `μ + λσ` and never choose a dominated option
+*2026-12-10*
+
+**Context.** D-036: `μ + λσ` (§8.4) can rank a dominated option first — a hold that another option
+beats in every outcome (first-order stochastic dominance over the bot's own values). Two fixes
+were measured on real positions (step 013, its `STATE.md`): **A**, the certainty equivalent of an
+exponential utility with the same λ (`a = −2λ / σ_ref`, σ_ref 7.4 in Classic, 8.1 in Color — the
+median σ of the Magister's holds with one roll left), and **B**, the same criterion over the
+undominated options only. Both fix D-036's position (5 5, not 3 5 5). But A's value runs away on
+skewed holds: at λ = +0.5 it puts a Yacht chase at 104 points against a mean of 10.8 — a rare +100
+inside an exponential — so every risk-seeking bot (Lenny; anyone behind, up to riskMax 0.5) would
+chase long shots over any sure score, and 009's calibration would have to be redone.
+
+**Decision.** The user's: **B**. The bots keep `μ + λσ`, its λ, the profiles and the calibration;
+before ranking, every option another option dominates is dropped. Only the choices that were
+dominated change; at λ = 0 the best by μ is never dominated, so a calm bot's decisions — and the
+Magister's tables — are unchanged. `GAME-DESIGN.md` §8.4 says so.
+
+**Rejected.** *A, exponential utility* — consistent by construction, but it re-weighs every skewed
+hold, changes the characters and voids the calibration. *Changing nothing* — a bot that plays
+wrong is worse than one that plays weak.
+
+### D-038 · Layer 1 never chooses a dominated hold either
+*2026-12-10*
+
+**Context.** Measured in Classic (step 013, `baseline/dominance-classic.txt`; 500 duels of every
+profile against the Magister, the holds with one roll left judged): the criterion chose a
+dominated hold in 332 of 47,165 holds (0.7%; Mrs. Pemberton 5.2%, λ = −0.4) — but layer 1, choosing
+among near-equals (§8.8), in 5,718 of 13,108 (43.6%), about 2 points each: Lenny ≈ 3.5 times a
+match, ≈ 9.5 points; Iris ≈ 6.7; Mrs. Pemberton ≈ 3.2; the strong ≈ 1–1.6. These are the junk keeps
+a player sees.
+
+**Decision.** The user's: **layer 1's candidates are undominated too** — the bots get a little
+stronger, and that is accepted. Precisely: a **hold** is dropped when any option dominates it; a
+**score now** is dropped when a hold dominates it (5 5 and a reroll over 10 in Fives now); scores
+are not compared with one another — two certain values always order, and choosing among boxes of
+near-equal value is what layer 1 is for. A quirk's choice stays the quirk's (§9.2: in-character
+mistakes). If `sim check` fails, the profiles that grew are recalibrated (D-020's tiers stand).
+
+**Rejected.** *Layer 1 as it was* — the criterion fixed, the junk keeps would stay. *Filtering the
+scores among themselves* — it would end every choice among boxes, not a mistake but the blur §8.8
+asks for.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

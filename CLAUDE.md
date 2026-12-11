@@ -106,7 +106,7 @@ Tests live in each workspace's `test/unit/` and `test/integration/`, mirroring `
 | `npm run verify` | **all of the above in order — run before a step closes** |
 | `npm run mutation` | StrykerJS on the files named in `stryker.config.json`, with the engine's and the simulator's tests minus `*.matches.test.ts` (`vitest.mutation.config.ts`, D-013) — periodically, not every step (D-018); not part of `verify` |
 | `cd app && npx vite build --config vite.bench.config.ts`, then `npx vite preview --config vite.bench.config.ts --host` | R2's bench — the bot's decision time in its worker, `/bench.html`, built into `app/dist-bench/`, never into the app; over https with `BENCH_CERT` / `BENCH_KEY` set to a certificate and its key (a self-signed one: `openssl req -x509 …`) |
-| `npm run sim -- tables <classic\|color>` | the simulator recomputes a mode's tables into `engine/src/bot/data/` (§10.1); `report <mode>` and `combos` print §10.2's reports and §12's chances; `check <mode>` judges §10.3 (the tiers, D-020) |
+| `npm run sim -- tables <classic\|color>` | the simulator recomputes a mode's tables into `engine/src/bot/data/` (§10.1); `report <mode>` and `combos` print §10.2's reports and §12's chances; `check <mode>` judges §10.3 (the tiers, D-020); `dominance <mode>` counts the dominated holds chosen (D-037, D-038) — run long jobs with `--workers` at half the cores |
 
 From Git Bash, pass URL paths to tools with `MSYS_NO_PATHCONV=1`, or Bash rewrites `/games/…` into a
 Windows path.

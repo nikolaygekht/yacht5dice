@@ -3,7 +3,8 @@ import { Bot } from '../../../src/bot/Bot';
 import type { BotView } from '../../../src/bot/BotView';
 import type { Profile, ProfileParams } from '../../../src/bot/profile';
 import { roster } from '../../../src/bot/roster';
-import type { BotTables } from '../../../src/bot/tables';
+import { classicTables } from '../../../src/bot/data/classic';
+import { tablesFromData, type BotTables } from '../../../src/bot/tables';
 import type { RollNumber } from '../../../src/dice/DiceSource';
 import type { CardView } from '../../../src/result/CardView';
 import type { BoxId } from '../../../src/rules/boxes';
@@ -329,9 +330,37 @@ describe('T4, T5 — the bot reads the standings (§8.7, D-016)', () => {
     expect(d.action).toEqual({ kind: 'hold', mask: 0b01111 });
     expect(d.value).toBeCloseTo(50 / 6 + 0.3 * ((50 * Math.sqrt(5)) / 6), 12);
     // an opponent still to play, Yacht open: 84 now, 134 at most — no sure win (my 120 + 0), no loss;
-    // 36 behind me, so λ −0.5 − 0.36 clamps at −0.5: μ − σ/2 < 0, the cautious bot takes the zero now
+    // 36 behind me, so λ −0.5 − 0.36 clamps at −0.5: μ − σ/2 < 0 ranks the zero now first — but holding
+    // the sixes is never worse than 0 and is 50 one time in six: it dominates the zero, which is
+    // dropped (D-038), and the cautious bot holds them too
     const toPlay = card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'yacht').map((b) => [b, 7])));
-    expect(cautious.decide(withOpponents('6 6 6 6 1', 2, yachtLast, [toPlay], 1)).action).toEqual({ kind: 'score', box: 'yacht' });
+    expect(cautious.decide(withOpponents('6 6 6 6 1', 2, yachtLast, [toPlay], 1)).action).toEqual({ kind: 'hold', mask: 0b01111 });
+  });
+});
+
+describe('dominated options are never chosen (D-036, D-037, D-038)', () => {
+  // Only Fives open, one roll left, 5 5 3 3 1: 5 5 and three rolled reach 10 + 5 × Binomial(3, 1/6);
+  // keeping a 3 or the 1 as well rolls fewer dice — never more fives — and scoring 10 now never more
+  // than 10: every other option is dominated by 5 5.
+  const v = view('5 5 3 3 1', 2, onlyOpen('fives'));
+  const draws = (u: number) => ({ choice: { nextUint32: () => Math.floor(u * 0x1_0000_0000) }, quirk: { nextUint32: () => 0xffff_ffff } });
+
+  it('D-036, as Margo met it: upper 54, Yacht 50, the measured tables, λ −0.4 — 5 5, where μ + λσ alone took 5 5 3', () => {
+    // 5 5 makes the bonus for sure, so the bonus narrows every outcome alike; keeping the 3 as well
+    // rolls two dice, not three: a smaller spread, never more fives
+    const d036 = card(classicRules, { aces: 3, twos: 6, threes: 9, fours: 12, sixes: 24, threeOfAKind: 24, fourOfAKind: 20, fullHouse: 25, smallStraight: 30, largeStraight: 40, yacht: 50, chance: 22 });
+    const margoLike = bot({ risk: -0.4 }, tablesFromData(classicRules, classicTables));
+    expect(margoLike.decide(view('5 5 3 3 1', 2, d036)).action).toEqual({ kind: 'hold', mask: 0b00011 });
+  });
+
+  it('two rolls left too (horizon 2): 5 5 kept, never 5 5 3 — over the values its next choice reaches', () => {
+    const d036 = card(classicRules, { aces: 3, twos: 6, threes: 9, fours: 12, sixes: 24, threeOfAKind: 24, fourOfAKind: 20, fullHouse: 25, smallStraight: 30, largeStraight: 40, yacht: 50, chance: 22 });
+    const margoLike = bot({ risk: -0.4, horizon: 2 }, tablesFromData(classicRules, classicTables));
+    expect(margoLike.decide(view('5 5 3 3 1', 1, d036)).action).toEqual({ kind: 'hold', mask: 0b00011 });
+  });
+
+  it('layer 1 picks among the undominated only: whatever the draw, 5 5', () => {
+    for (const u of [0, 0.3, 0.6, 0.9999]) expect(bot({ risk: -0.4, temperature: 4 }).decide(v, draws(u)).action).toEqual({ kind: 'hold', mask: 0b00011 });
   });
 });
 
