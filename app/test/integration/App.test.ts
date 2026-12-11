@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import App from '../../src/App.svelte';
+import { matchProps } from '../support/app';
 import type { RulesName } from '../../src/launch';
 import { dice, scriptedMode, type Script } from '../support/scripted';
 import { session as newSession } from '../support/sessions';
@@ -14,7 +15,7 @@ beforeEach(() => {
 
 function play(script: Script, rules: RulesName = 'classic') {
   const session = newSession({ rules, mode: scriptedMode(script) });
-  const view = render(App, { props: { session } });
+  const view = render(App, { props: matchProps(session) });
   const pane = () => view.container.querySelector('main')?.getAttribute('data-pane');
   return { session, pane };
 }
@@ -214,9 +215,9 @@ describe('the match screen — by keyboard (D-026)', () => {
 });
 
 describe('the match screen — what is not allowed does nothing (layer 3)', () => {
-  it('before the first roll: hold, the card and Esc change nothing and throw nothing', async () => {
+  it('before the first roll: hold and the card change nothing and throw nothing', async () => {
     const { pane } = play(repeat(13));
-    for (const k of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Escape']) await key(k);
+    for (const k of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ']) await key(k);
     expect(pane()).toBe('dice');
     expect(screen.queryByRole('button', { name: /^Die/ })).toBeNull();
     expect((row('Chance') as HTMLButtonElement).disabled).toBe(true);
@@ -248,7 +249,7 @@ describe('the match screen — what is not allowed does nothing (layer 3)', () =
     expect(row('Fours').textContent).toContain('+20');
   });
 
-  it('after the end only Enter and "Play again" act', async () => {
+  it('after the end only Enter, "Play again" and Esc act', async () => {
     play(repeat(1).concat(repeat(12)));
     for (let turn = 1; turn <= 13; turn += 1) {
       await key('Enter');
@@ -256,7 +257,7 @@ describe('the match screen — what is not allowed does nothing (layer 3)', () =
       await key('Enter');
     }
     expect(heading()).toBe('Match over');
-    for (const k of [' ', 'ArrowUp', 'ArrowDown', 'Escape']) await key(k);
+    for (const k of [' ', 'ArrowUp', 'ArrowDown']) await key(k);
     expect(heading()).toBe('Match over');
     await key('Enter');
     expect(heading()).toBe('Turn 1 / 13');

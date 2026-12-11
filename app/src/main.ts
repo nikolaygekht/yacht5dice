@@ -1,7 +1,8 @@
 // The composition root: the fonts and styles, the launch read from the address, the bot's worker
 // (started with the app, so its cold start hides behind the person's first turn; terminated if it
-// fails, the page deciding from then on — D-030), the session with the real seed source and pace, the
-// screen mounted on the page. Nothing else constructs a boundary.
+// fails, the page deciding from then on — D-030), the factory of a session per match with the real
+// seed source and pace (step 015), the first screen — the menu, or the match the address names
+// (D-041) — mounted on the page. Nothing else constructs a boundary.
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -14,8 +15,9 @@ import App from './App.svelte';
 import { LocalDecider } from './bot/LocalDecider';
 import { WorkerDecider } from './bot/WorkerDecider';
 import { parseLaunch } from './launch';
-import { lineUpFor } from './match/lineUp';
 import { MatchSession } from './match/MatchSession';
+import { DEFAULT_SETUP, lineUpOf, type Setup } from './menu/setup';
+import { MENU, matchOf } from './navigation';
 import { timerPace } from './match/Pace';
 import { cryptoSeed } from './seed';
 
@@ -38,13 +40,26 @@ function startWorker(): Worker | null {
 const launch = parseLaunch(location.search);
 const worker = startWorker();
 const decider = new WorkerDecider(worker, new LocalDecider(), () => worker?.terminate());
-const session = new MatchSession({
-  rules: launch.rules,
-  lineUp: lineUpFor(launch.opponent),
-  debug: launch.debug,
-  seed: launch.seed ?? cryptoSeed(),
-  seeds: cryptoSeed,
-  decider,
-  pace: timerPace(BEAT_MS),
-});
-mount(App, { target, props: { session } });
+const pace = timerPace(BEAT_MS);
+/** The address's seed plays its own match only, the first one; every other match draws its seed. */
+let seed = launch.start === 'match' ? launch.seed : null;
+
+function play(setup: Setup): MatchSession {
+  const session = new MatchSession({
+    rules: setup.rules,
+    lineUp: lineUpOf(setup),
+    debug: launch.debug,
+    seed: seed ?? cryptoSeed(),
+    seeds: cryptoSeed,
+    decider,
+    pace,
+  });
+  seed = null;
+  return session;
+}
+
+const start =
+  launch.start === 'match'
+    ? matchOf({ mode: launch.opponent ? 'battle' : 'freeGame', rules: launch.rules, opponent: launch.opponent ?? DEFAULT_SETUP.opponent })
+    : MENU;
+mount(App, { target, props: { start, play } });

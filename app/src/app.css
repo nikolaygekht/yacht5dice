@@ -18,6 +18,9 @@
   --die-red: #c8392f;
   --die-green: #2e7d4f;
   --die-blue: #2c5bb8;
+  --off: #8a8f9e;
+  --off-line: #b9ae9c;
+  --soon: #e9e2d5;
   --font: Inter, system-ui, sans-serif;
   --font-head: Unbounded, Inter, system-ui, sans-serif;
   color-scheme: light;

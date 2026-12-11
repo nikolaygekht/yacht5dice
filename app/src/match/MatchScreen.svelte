@@ -1,8 +1,9 @@
 <script lang="ts">
   // Boundary: the match's layout. Full screen — the players, the tray, the card side by side; a
   // phone — the tray or the card, as the selection's focus says (P-1, D-023), and the tray while a
-  // bot's turn is shown (step 012); at the end, the result with the whole card (D-025). The
-  // breakpoint is CSS (app.css). Renders the view, forwards input.
+  // bot's turn is shown (step 012); at the end, the result with the whole card (D-025). Menu in the
+  // header, and beside Play again at the end (D-041). The breakpoint is CSS (app.css). Renders the
+  // view, forwards input.
   import { boxName, modeName, opponentName, t } from '../strings';
   import BotTurn from './BotTurn.svelte';
   import type { MatchView } from './matchView';
@@ -15,7 +16,7 @@
   import ScoreCard from './ScoreCard.svelte';
   import ScoreHints from './ScoreHints.svelte';
 
-  let { view, selection, act }: { view: MatchView; selection: Selection; act: (input: Input) => void } = $props();
+  let { view, selection, act, onmenu }: { view: MatchView; selection: Selection; act: (input: Input) => void; onmenu: () => void } = $props();
 
   const modeLine = $derived(t('match.modeLine', { mode: modeName(view.mode), rules: t(`rules.${view.rules}`) }));
   /** Over, and no bot's last write still on screen. */
@@ -29,6 +30,10 @@
 
 <main class="match" data-pane={pane}>
   <header class="top">
+    <button type="button" class="menu" onclick={onmenu} aria-label={t('match.menu')}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      <span class="desk-only">{t('match.menu')}</span>
+    </button>
     <div class="heading">
       <h1>{ended ? t('end.title') : t('match.turn', { round: view.round, rounds: view.rounds })}</h1>
       <span class="mode">{modeLine}</span>
@@ -70,10 +75,13 @@
       {#if view.bot}
         <!-- the skip is the bot's turn's own -->
       {:else if ended}
-        <button type="button" class="again" onclick={() => act({ kind: 'again' })}>
-          <span class="again-label">{t('end.again')}</span>
-          <span class="again-sub">{modeLine}</span>
-        </button>
+        <div class="end-buttons">
+          <button type="button" class="to-menu" onclick={onmenu}>{t('match.menu')}</button>
+          <button type="button" class="again" onclick={() => act({ kind: 'again' })}>
+            <span class="again-label">{t('end.again')}</span>
+            <span class="again-sub">{modeLine}</span>
+          </button>
+        </div>
       {:else}
         <ConfirmScore {view} {selection} {act} />
       {/if}
@@ -164,6 +172,45 @@
 
   .below {
     grid-area: below;
+  }
+
+  .menu {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--card);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .menu svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .end-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 12px;
+  }
+
+  .to-menu {
+    min-height: 60px;
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    background: var(--card);
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
   }
 
   .again {

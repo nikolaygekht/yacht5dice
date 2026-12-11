@@ -1,5 +1,6 @@
-import type { BoxId, RulesConfig } from '@yacht/engine';
-import type { ModeName, OpponentId } from '../match/lineUp';
+import type { BoxId, RulesConfig, Tier } from '@yacht/engine';
+import type { OpponentId } from '../match/lineUp';
+import type { MenuMode } from '../menu/setup';
 import { en } from './en';
 
 /** A key of the string table. Another language is a table typed `Record<StringKey, string>`. */
@@ -22,8 +23,17 @@ export function opponentName(id: OpponentId, length: 'full' | 'short' = 'full'):
   return length === 'full' ? t(`opponent.${id}`) : t(`opponentShort.${id}`);
 }
 
-export function modeName(mode: ModeName): string {
+export function modeName(mode: MenuMode): string {
   return t(`mode.${mode}`);
+}
+
+/** What an opponent is like, for the menus (D-035: a description, not a line). */
+export function roleOf(id: OpponentId): string {
+  return t(`role.${id}`);
+}
+
+export function tierName(tier: Tier): string {
+  return t(`tier.${tier}`);
 }
 
 /** What a box asks for, with its points from the rules (GAME-DESIGN §6.2). */

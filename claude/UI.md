@@ -24,7 +24,7 @@ adopted and proposed decisions — `DECISIONS.md` (not duplicated here, only ref
 | Phone: dice and scorecard on separate screens, full screen: side by side; color doubled by a symbol; empty boxes show the roll's score, scoring = choose + confirm | D-023 (P-1, P-2, P-3) |
 | The keyboard on full screen | D-026 (replaces D-024, which replaced P-6) |
 
-P-4 (the new-game screens) still awaits confirmation, in step 015 (D-022, D-027, D-036).
+P-4 (the new-game screens) is adopted, with the menus' other rules, in D-041 (step 015).
 
 ---
 
@@ -34,11 +34,12 @@ P-4 (the new-game screens) still awaits confirmation, in step 015 (D-022, D-027,
 
 | # | Screen | File | Contents |
 |---|--------|------|----------|
-| 1 | Main menu | `Main.dc.html` | *Yacht Dice Game* logo; "Continue game" card (Battle vs Lenny All-In, 142 : 128); New game; High scores / Opponents / Rules / Settings; strip of portraits |
-| 2 | Mode and rules | `NewGame.dc.html` | Free Play / Battle / Duplicate; Classic (13 boxes) / Color (17 boxes, colored dice). In Free Play — a list of players (up to 4, humans and bots) |
-| 3 | Choose opponent | `Opponent.dc.html` | a large card for the selected one: portrait, role, Classic and Color levels (1–7 scale), tags, a line; a grid of all seven with the level for the chosen rules |
+| 1 | Main menu | `Main.dc.html` | *Yacht Dice Game* logo; Continue game, disabled "soon"; New game; High scores / Opponents / Rules / Settings, disabled "soon" (D-041); a strip of portraits — one opens the new game as a Battle against them |
+| 2 | Mode and rules | `NewGame.dc.html` | Free game / Battle / Duplicate ("soon", D-040); Classic (13 boxes) / Color (17 boxes, colored dice). In Free game — the players: You, solo, and "+ Add player" disabled "soon" |
+| 3 | Choose opponent | `Opponent.dc.html` | a large card for the selected one: portrait, name, description, tier in Classic and in Color (basic / strong / top, the rules chosen marked — D-041); a grid of all seven with the tier for the chosen rules; Start battle |
 | 4 | Match: rolling | `Game.dc.html` | turn N of 13/17; both players' scores and upper section progress (x / 63); the opponent's line; dice tray, hold = tap a die; "You can score" hint (three best boxes); Roll button with rolls left |
 | 4b | Match: the bot's turn | `BotTurn.dc.html` | step 012, D-028. The bot's turn in the tray, step by step: its roll, the dice it keeps (raised, "keeps"), the next roll, the box it writes. Under the tray the reason: the move and what it aims at. The quirk and the options it weighed, with their raw values, only with `?debug` (D-033, D-035; Tweaks → debug). The Roll and "Score…" buttons give way to "Skip to the end of Lenny's turn"; its panel says "playing". No speech (D-035): afterwards one line under the panels gives the last turn's summary. "Next step (demo)" walks the turn |
+| 4c | Leave the match? | `Leave.dc.html` | step 015, D-041. Menu mid-match (the header's, or Esc) asks first: "Leave the match? It won't be saved." — Leave / Stay, Stay focused; Esc stays. At the end Menu goes straight back |
 | 5 | Scorecard | `Scorecard.dc.html` | table Box / You / opponent by section: Upper, Lower, Color; totals; choose a box and confirm "Score N in X" with the new total |
 | 6 | Match over | `End.dc.html` | replaces the dice screen: the result (solo — your total; Battle — who won, both totals, by how much, the opponent's line); then the whole final scorecard, read only, with the bonuses as their own rows — upper bonus, Yacht bonus, Color Yacht bonus (Color only) — the screen scrolls rather than shortening the card; Menu and "Play again" (same mode, rules and opponent, a fresh seed) at the bottom. Tweaks → variant: solo / battle |
 
@@ -53,10 +54,11 @@ is used, in a centred column up to 560 px wide (D-039).
 
 | # | Screen | File | Contents |
 |---|--------|------|----------|
-| 1 | Main menu | `DeskMenu.dc.html` | logo and menu on the left; on the right — continue game, opponents grid (Classic N · Color N), description of the three modes |
-| 2 | New game | `DeskSetup.dc.html` | one screen (P-4): 1 · Mode, 2 · Rules, 3 · Opponent (or Players in Free Play); summary and Start at the bottom |
+| 1 | Main menu | `DeskMenu.dc.html` | logo, New game and the disabled items ("soon") on the left; on the right — Continue game ("soon"), the opponents with their tiers (Classic · Color), each opening a Battle against them, the three modes. No Quit (D-041) |
+| 2 | New game | `DeskSetup.dc.html` | one screen (P-4, D-041): 1 · Mode, 2 · Rules, 3 · Opponent (or the players in Free game — solo for now, D-040); summary and Start at the bottom |
 | 3 | Match | `DeskGame.dc.html` | three columns: players and line \| dice tray \| scorecard, always visible. The sketch is playable: rolling, holding, scoring all 17 boxes, bonus, scoring, turn change. Key hints and the selected die's dashed frame (D-026) |
 | 3b | Match: the bot's turn | `DeskBotTurn.dc.html` | step 012, D-028. The same three columns: the bot's panel "playing" and its last turn's summary \| the tray with its dice and, beneath, the reason (the move, the aim; the quirk and the options weighed with their values only with `?debug`, D-033, D-035) and "Skip to the end" (Enter) \| the card, the box it has just written marked in its column |
+| 3c | Leave the match? | `DeskLeave.dc.html` | step 015, D-041. The question over the match, as on the phone; Enter and Esc stay, Shift+Tab then Enter leaves |
 | 4 | Match over | `DeskEnd.dc.html` | the same three columns: players with final places \| the tray becomes the result — verdict, breakdown, Menu and "Play again" \| the final scorecard, read only. Enter plays again. Tweaks → variant: solo / battle |
 
 ### 2.3 Opponents
@@ -108,7 +110,10 @@ The portraits are our own flat vector art; nothing in common with the reference 
 - Scorecard cells: scored — bold; empty with possible points — dashed with "+N" in orange;
   empty with zero — grey dashed; selected — filled #A8441A (P-3). The bonuses — upper, Yacht,
   Color Yacht — are rows of their own, during play as at the end (D-025).
-- Bot level — a 7-segment scale: Classic in dark, Color in orange.
+- What has nothing behind it yet (D-041): a dashed outline, grey text, a small "soon" pill —
+  `--off`, `--off-line`, `--soon` in `app.css`.
+- A bot's strength is its tier per rules: basic, strong, top (`GAME-DESIGN.md` §9, D-020, D-041). The
+  sketches' 7-segment scale is replaced.
 
 ---
 
@@ -116,11 +121,11 @@ The portraits are our own flat vector art; nothing in common with the reference 
 
 - High scores, Rules, Settings screens, Duplicate mode in play.
 - Roll animation, sound, situational bot lines (one static line is shown).
-- Widths between phone and full screen; phone in landscape.
+- Phone in landscape. Widths between phone and full screen are set by D-039, not drawn.
 - The sketches' rendering has not been checked automatically — review by eye on the canvas.
 
 ## 6. Next steps
 
-1. Confirm or adjust P-4 (`DECISIONS.md`) — with the menus, step 015 (D-036).
+1. ~~Confirm or adjust P-4~~ — adopted, D-041.
 2. ~~Decide which version gets the Russian localization~~ — English only for now (D-032).
 3. The missing screens from §5 — Duplicate first.

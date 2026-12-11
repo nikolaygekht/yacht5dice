@@ -761,6 +761,59 @@ layout. *The breakpoint at 1440*: tablets and small windows would lose the card 
 would get about 150 px at 1000, which is the bug itself. *The phone layout at full width below the
 breakpoint*: on a 978 px window the tray would be about 950 px wide.
 
+### D-040 · The menus split from the modes: 015 the menus, 016 Duplicate and Free game for many
+*2026-12-11*
+
+**Context.** D-022's menu step also held Free game for up to four seats (people on one device and
+bots) and Duplicate. The match screen plays only the solo Free game and Battle. Neither of the
+other two has been sketched in play, and both need the session and the screen to grow.
+
+**Decision.** The user's: two steps.
+
+| Step | Capability | What | Gate |
+|---|---|---|---|
+| 015-menus | `APP-MATCH` | The main menu, the new game (P-4) and the opponent's choice, wired to the solo Free game and Battle; leaving a match | e2e walks from the menu to a match's end, solo and in Battle |
+| 016-modes | `APP-MATCH` | Duplicate, and Free game for up to four seats, on the match screen; sketched first | e2e walks from the menu to a match's end in each of the three modes |
+| 017-pwa | `APP-SHELL` | as D-022's 013 | as D-022's 013 |
+
+**Rejected.** *Menus and Duplicate together*, or *all of D-022 at once*: two modes that have never
+been sketched in play would be designed alongside the screens that choose them, and one step would
+grow past eight sub-steps.
+
+### D-041 · The menus: P-4, every item shown, tiers, leaving with a question
+*2026-12-11*
+
+**Context.** Step 015 builds the menus from the sketches (`UI.md` §2). Some of what the sketches
+show has nothing behind it yet, and some of it disagrees with decisions taken since.
+
+**Decision.** The user's, where it says so; the rest follows from the documents.
+- **P-4 adopted** (the user's). On full screen, mode, rules and opponent are one screen with Start.
+  On a phone there are two steps: mode and rules, then the opponent.
+- **Every item of the sketched menu is shown** (the user's), and the ones with nothing behind them
+  are disabled and marked "soon": Continue game, High scores, Opponents, Rules, Settings. Continue
+  game is an item like the others, not a card with a made-up match. Quit is dropped: a web page has
+  nothing to quit to. In the new game, Duplicate and adding players (Free game for several, 016)
+  are disabled the same way. An opponent on the main menu opens the new game with that opponent
+  chosen for a Battle.
+- **Leaving a match asks first** (the user's): "Leave the match? It won't be saved." with Stay and
+  Leave. Stay has the focus, so a stray Enter keeps the match, and Esc stays too. Menu sits in the
+  match's header, and at the end it goes back without asking. On full screen Esc opens the question
+  from the dice and from a bot's turn; in the card Esc still goes back to the dice (D-026).
+- **The opponents show their tier** per rules: basic, strong, top (`GAME-DESIGN.md` §9, D-020),
+  taken from the engine's roster. They do not show the sketches' 1–7 levels, which the design
+  replaced. They show the character's description, not a line (D-035). The mode is called "Free
+  game", as in `GAME-DESIGN.md` §7.1, not "Free Play".
+- **The address still starts a match directly** when it names one: with `rules`, `seed` or
+  `opponent` the page opens into that match, as since 010. A bare address opens the main menu.
+  `debug` alone opens the menu, and every match started from it shows the bot's options.
+- **The menus' keyboard is the browser's own**: Tab between controls, the arrows within a group
+  of choices, Enter and Space on the focused control. D-026's keys act on the match screen only.
+
+**Rejected.** *Only what works in the menu*: the user wants the menu's final shape visible.
+*Leaving without a question*: with no saving yet, one stray key would lose a match.
+*The 1–7 levels of the sketches*: the design has three tiers, and a scale would claim more
+precision than calibration measures.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)
@@ -770,7 +823,7 @@ breakpoint*: on a 978 px window the tray would be about 950 px wide.
 | P-1 | ~~Phone: dice and scorecard are separate screens. Full screen: the scorecard is always visible next to the dice. The layout breakpoint is about 900 px wide.~~ Adopted, D-023. |
 | P-2 | ~~In Color, a die's color is doubled by a symbol: ● red, ▲ green, ■ blue — distinguishable without color vision.~~ Adopted, D-023. |
 | P-3 | ~~Empty scorecard boxes show what the current roll would score; scoring = choose a box + confirm with the new total.~~ Adopted, D-023. |
-| P-4 | New game: on full screen, mode, rules and opponent are one screen; on phone, two steps (mode and rules → opponent). |
+| P-4 | ~~New game: on full screen, mode, rules and opponent are one screen; on phone, two steps (mode and rules → opponent).~~ Adopted, D-041. |
 | P-5 | ~~Working title — *Five Dice*.~~ Replaced by D-004. |
 | P-6 | ~~Full screen: keyboard controls — Space to roll, 1–5 to hold a die, Enter to score.~~ Replaced by D-024. |
 

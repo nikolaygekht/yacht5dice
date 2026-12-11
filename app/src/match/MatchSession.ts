@@ -3,8 +3,9 @@
 // release a die; write a box; play again with a fresh seed. After the person writes, every bot turn
 // due is played (step 012, D-028): its question goes to the Decider, the answer and a beat of the pace
 // are awaited together, the step is shown, and the listeners told; skip ends the beats for the rest of
-// that turn. A decision refused — a bug — writes the dice in the box that scores most (D-034). The
-// rules are the engine's: a command they refuse throws, and the selection never sends one.
+// that turn. A decision refused — a bug — writes the dice in the box that scores most (D-034). A
+// session closed — the match left (D-041) — plays no step more and tells no one. The rules are the
+// engine's: a command they refuse throws, and the selection never sends one.
 import {
   BotTurnController,
   Match,
@@ -55,6 +56,7 @@ export class MatchSession {
   #playing: Promise<void> = Promise.resolve();
   #skipping = false;
   #skipped: () => void = () => {};
+  #closed = false;
 
   constructor(setup: SessionSetup) {
     this.rules = setup.rules;
@@ -85,6 +87,17 @@ export class MatchSession {
   /** Resolves once no bot turn is being played. */
   idle(): Promise<void> {
     return this.#playing;
+  }
+
+  /**
+   * The match is left (D-041): a bot turn under way stops at its next step — a decision already asked
+   * for is answered and dropped, no other is asked — and no listener is told again.
+   */
+  close(): void {
+    this.#closed = true;
+    this.#listeners.clear();
+    this.#skipping = true;
+    this.#skipped();
   }
 
   run(command: Command): MatchView {
@@ -131,7 +144,7 @@ export class MatchSession {
 
   /** One bot turn, a beat a step; false if the match was replaced meanwhile. */
   async #playBotTurn(match: Match): Promise<boolean> {
-    const live = () => this.#match === match;
+    const live = () => !this.#closed && this.#match === match;
     const seat = (match.current as TurnPosition).seat;
     const who = this.#setup.lineUp.seats[seat];
     if (who?.kind !== 'bot') throw new Error(`seat ${seat} is the engine's bot but not the line-up's`);

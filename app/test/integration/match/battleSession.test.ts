@@ -199,3 +199,67 @@ describe('the bot’s turn — faults (layer 3)', () => {
     expect(s.view.seats.map((x) => x.totals.grand)).toEqual([0, 0]);
   });
 });
+
+describe('a session closed — the match left (D-041, layer 3)', () => {
+  it('left while a decision is pending: the answer is dropped, nothing more is asked, no one is told', async () => {
+    let asked = 0;
+    let answer: ((d: Decision) => void) | undefined;
+    let request: BotRequest | undefined;
+    const held: Decider = {
+      decide: (r) => {
+        asked += 1;
+        request = r;
+        return new Promise((resolve) => (answer = resolve));
+      },
+    };
+    const s = session({ rules: 'classic', opponent: 'margo', decider: held, mode: scriptedBattle(fives('12346'), fives('12345')) });
+    let told = 0;
+    s.subscribe(() => (told += 1));
+    s.run({ kind: 'roll' });
+    s.run({ kind: 'write', box: 'smallStraight' });
+    await settle();
+    await settle();
+    expect(asked).toBe(1);
+    const before = s.view;
+
+    s.close();
+    const toldAtClose = told;
+    answer?.(await new LocalDecider().decide(request as BotRequest));
+    await s.idle();
+
+    expect(asked).toBe(1);
+    expect(told).toBe(toldAtClose);
+    expect(s.view.bot).toEqual(before.bot);
+    expect(s.view.seats[1]?.last).toBeNull();
+  });
+
+  it('left mid-beat: the beat waited on ends at once and the turn stops', async () => {
+    const pace = new ManualPace();
+    const s = yachtBattle({ rules: 'classic', pace });
+    s.run({ kind: 'roll' });
+    s.run({ kind: 'write', box: 'smallStraight' });
+    await settle();
+    expect(pace.pending).toBe(1);
+
+    s.close();
+    await s.idle(); // resolves with no beat passed
+    expect(s.view.bot?.rollsUsed).toBe(0);
+  });
+
+  it('a new match started right after plays its own bot on the same decider', async () => {
+    const decider = new LocalDecider();
+    const pace = new ManualPace();
+    const left = yachtBattle({ rules: 'classic', pace, decider });
+    left.run({ kind: 'roll' });
+    left.run({ kind: 'write', box: 'smallStraight' });
+    await settle();
+    left.close();
+
+    const s = yachtBattle({ rules: 'classic', decider });
+    s.run({ kind: 'roll' });
+    s.run({ kind: 'write', box: 'smallStraight' });
+    await s.idle();
+    expect(s.view.seats[1]?.last).toEqual({ box: 'yacht', score: 50 });
+    expect(left.view.seats[1]?.last).toBeNull();
+  });
+});

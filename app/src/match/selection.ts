@@ -1,7 +1,8 @@
 // Entity (rule): what the player has selected — the dice or the card in focus, which die, which box
 // — and the command a key or a tap asks for (D-026, P-3, D-025). The keyboard and the pointer go
 // through this one rule; a key or tap that is not allowed now does nothing. On a phone the focus
-// is also the pane on screen (P-1). While a bot's turn is shown, only skip acts (D-028).
+// is also the pane on screen (P-1). While a bot's turn is shown, only skip acts (D-028) — and Esc,
+// which asks for the menu from anywhere but the card, where it goes back to the dice (D-041).
 import { DIE_INDEXES, type BoxId, type DieIndex } from '@yacht/engine';
 import type { BoxState, MatchView } from './matchView';
 
@@ -43,12 +44,17 @@ export type Command =
 export interface Step {
   readonly selection: Selection;
   readonly command: Command | null;
+  /** Esc asked for the menu (D-041); the screen decides whether to ask first. */
+  readonly menu?: true;
 }
 
 export function next(selection: Selection, view: MatchView, input: Input): Step {
   const stay: Step = { selection, command: null };
   const to = (changes: Partial<Selection>): Step => ({ selection: { ...selection, ...changes }, command: null });
   const run = (command: Command, after: Selection = selection): Step => ({ selection: after, command });
+
+  const escape = input.kind === 'key' && input.key === 'Escape';
+  if (escape && (view.bot || view.isOver || selection.focus === 'dice')) return { selection, command: null, menu: true };
 
   if (view.bot) {
     const skip = input.kind === 'skip' || (input.kind === 'key' && input.key === 'Enter');

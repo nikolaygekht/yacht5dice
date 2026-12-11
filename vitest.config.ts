@@ -27,6 +27,7 @@ export default defineConfig({
           name: 'integration-dom',
           environment: 'jsdom',
           include: ['app/test/integration/**/*.test.ts'],
+          setupFiles: ['app/test/support/dialog.ts'],
         },
       },
     ],

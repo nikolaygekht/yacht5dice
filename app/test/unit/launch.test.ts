@@ -4,12 +4,12 @@ import { parseLaunch, rulesConfig } from '../../src/launch';
 
 describe('parseLaunch', () => {
   it('reads the rules and the seed from the query', () => {
-    expect(parseLaunch('?rules=color&seed=12345')).toEqual({ rules: 'color', seed: 12345, opponent: null, debug: false });
-    expect(parseLaunch('?seed=7&rules=classic')).toEqual({ rules: 'classic', seed: 7, opponent: null, debug: false });
+    expect(parseLaunch('?rules=color&seed=12345')).toEqual({ start: 'match', rules: 'color', seed: 12345, opponent: null, debug: false });
+    expect(parseLaunch('?seed=7&rules=classic')).toEqual({ start: 'match', rules: 'classic', seed: 7, opponent: null, debug: false });
   });
 
-  it('with nothing asked, plays Classic with no seed chosen', () => {
-    expect(parseLaunch('')).toEqual({ rules: 'classic', seed: null, opponent: null, debug: false });
+  it('with nothing asked, opens the menu; Classic with no seed chosen', () => {
+    expect(parseLaunch('')).toEqual({ start: 'menu', rules: 'classic', seed: null, opponent: null, debug: false });
   });
 
   it('accepts the whole seed range, 0 to 2^32 - 1 (Match)', () => {
@@ -42,6 +42,20 @@ describe('parseLaunch — the opponent and debugging (step 012)', () => {
     expect(parseLaunch('?debug').debug).toBe(true);
     expect(parseLaunch('?opponent=margo&debug=1').debug).toBe(true);
     expect(parseLaunch('?opponent=margo').debug).toBe(false);
+  });
+});
+
+describe('parseLaunch — the menu or a match (D-041)', () => {
+  it.each(['?rules=color', '?seed=7', '?opponent=margo', '?rules=foo', '?opponent=bob&debug'])('%s names a match: it opens directly', (query) => {
+    expect(parseLaunch(query).start).toBe('match');
+  });
+
+  it.each(['', '?', '?debug', '?foo=1'])('%j names none: the menu', (query) => {
+    expect(parseLaunch(query).start).toBe('menu');
+  });
+
+  it('debug alone opens the menu with debugging on', () => {
+    expect(parseLaunch('?debug')).toEqual({ start: 'menu', rules: 'classic', seed: null, opponent: null, debug: true });
   });
 });
 

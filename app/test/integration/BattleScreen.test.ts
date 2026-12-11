@@ -4,6 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import App from '../../src/App.svelte';
+import { matchProps } from '../support/app';
 import type { Pace } from '../../src/match/Pace';
 import { ManualPace, instantPace, settle } from '../support/paces';
 import { dice, scriptedBattle, type Script } from '../support/scripted';
@@ -18,7 +19,7 @@ const each = (faces: string): Script => Array.from({ length: 13 }, () => [dice(f
 /** A Classic Battle against Margo: the person rolls `person` every time, the bot `bot`. */
 function play({ person = '12346', bot = '66666', pace = instantPace as Pace, debug = false } = {}) {
   const s = session({ rules: 'classic', opponent: 'margo', pace, debug, mode: scriptedBattle(each(person), each(bot)) });
-  const view = render(App, { props: { session: s } });
+  const view = render(App, { props: matchProps(s) });
   const pane = () => view.container.querySelector('main')?.getAttribute('data-pane');
   return { s, pane };
 }
@@ -137,7 +138,7 @@ describe('the Battle screen', () => {
 });
 
 describe('the Battle screen — while the bot’s turn is shown nothing else acts (layer 3)', () => {
-  it('keys other than Enter change nothing and throw nothing — with the bot’s dice on the table', async () => {
+  it('keys other than Enter and Esc change nothing and throw nothing — with the bot’s dice on the table', async () => {
     const pace = new ManualPace();
     play({ pace });
     await personWrites('Small Straight');
@@ -146,7 +147,7 @@ describe('the Battle screen — while the bot’s turn is shown nothing else act
     await settle();
     expect(screen.getByText('Margo looks at the dice…')).toBeTruthy();
     const before = document.body.innerHTML;
-    for (const k of [' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape']) key(k);
+    for (const k of [' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) key(k);
     await settle();
     expect(document.body.innerHTML).toBe(before);
   });

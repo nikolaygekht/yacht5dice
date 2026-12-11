@@ -29,7 +29,7 @@ a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
       <button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="{{m.cardStyle}}">
         <span style="{{m.badgeStyle}}">{{m.badge}}</span>
         <span style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
-          <span style="font-weight: 700; font-size: 16px">{{m.title}}</span>
+          <span style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px">{{m.title}}<sc-if value="{{m.off}}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 7px; border-radius: 999px; background: #E9E2D5; color: #5A6175; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase">soon</span></sc-if></span>
           <span style="font-size: 13px; line-height: 1.35; color: #5A6175">{{m.desc}}</span>
         </span>
       </button>
@@ -53,20 +53,12 @@ a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
 
   <sc-if value="{{isFree}}" hint-placeholder-val="{{ false }}">
     <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 2px dashed #B9AE9C; border-radius: 14px">
-      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">Players · 3 of 4</span>
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">Players · 1 of 4</span>
       <div style="display: flex; align-items: center; gap: 10px; min-height: 36px">
         <span style="width: 32px; height: 32px; border-radius: 50%; background: #1F2A44; color: #FFFDF8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">You</span>
-        <span style="flex-grow: 1; font-weight: 600">You</span><span style="font-size: 13px; color: #5A6175">human</span>
+        <span style="flex-grow: 1; font-weight: 600">You</span><span style="font-size: 13px; color: #5A6175">solo, for a high score</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 10px; min-height: 36px">
-        <span style="width: 32px; height: 32px; border-radius: 50%; background: #E2DACB; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">A</span>
-        <span style="flex-grow: 1; font-weight: 600">Anya</span><span style="font-size: 13px; color: #5A6175">human</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 10px; min-height: 36px">
-        <dc-import name="Portrait" who="zina" size="32" shape="circle" hint-size="32px,32px"></dc-import>
-        <span style="flex-grow: 1; font-weight: 600">Mrs. Pemberton</span><span style="font-size: 13px; color: #5A6175">bot</span>
-      </div>
-      <button style="min-height: 40px; border: 2px solid #1F2A44; border-radius: 10px; background: #FFFDF8; font: inherit; font-weight: 600; color: #1F2A44">+ Add player</button>
+      <button disabled style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; border: 2px dashed #CFC6B6; border-radius: 10px; background: transparent; font: inherit; font-weight: 600; color: #8A8F9E; cursor: default">+ Add player <span style="padding: 1px 7px; border-radius: 999px; background: #E9E2D5; color: #5A6175; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase">soon</span></button>
     </div>
   </sc-if>
 
@@ -82,18 +74,20 @@ class Component extends DCLogic {
   }
   renderVals() {
     const s = this.state || { mode: 'battle', rules: 'color' };
-    const card = (on) => 'display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border-radius:16px;font:inherit;color:#1F2A44;cursor:pointer;' +
-      (on ? 'background:#FFFDF8;border:2.5px solid #1F2A44;box-shadow:4px 4px 0 #E0662B;' : 'background:transparent;border:2px solid #CFC6B6;box-shadow:none;');
+    const card = (on, off) => 'display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border-radius:16px;font:inherit;color:#1F2A44;cursor:pointer;' +
+      (off ? 'background:transparent;border:2px dashed #CFC6B6;box-shadow:none;color:#8A8F9E;cursor:default;' :
+       on ? 'background:#FFFDF8;border:2.5px solid #1F2A44;box-shadow:4px 4px 0 #E0662B;' : 'background:transparent;border:2px solid #CFC6B6;box-shadow:none;');
     const badge = (on) => 'flex:none;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:Unbounded,Inter,sans-serif;font-weight:700;font-size:14px;' +
       (on ? 'background:#1F2A44;color:#FFFDF8;' : 'background:#E2DACB;color:#1F2A44;');
     const MODES = [
-      { id: 'free', badge: '1–4', title: 'Free Play', desc: 'People on one device and bots, in any mix. Play solo for a high score.' },
+      { id: 'free', badge: '1–4', title: 'Free game', desc: 'Play solo for a high score. People on one device and bots, in any mix — soon.' },
       { id: 'battle', badge: '1:1', title: 'Battle', desc: 'You vs one opponent. Everyone rolls their own dice — highest score wins.' },
-      { id: 'duplicate', badge: '1=1', title: 'Duplicate', desc: 'Both players get the same dice. Skill wins, not luck.' }
+      { id: 'duplicate', badge: '1=1', title: 'Duplicate', desc: 'Both players get the same dice. Skill wins, not luck.', off: true }
     ];
     const modes = MODES.map(m => {
       const on = s.mode === m.id;
-      return { ...m, on, cardStyle: card(on), badgeStyle: badge(on), pick: () => this.setState({ mode: m.id }) };
+      const off = m.off === true;
+      return { ...m, on, off, cardStyle: card(on, off), badgeStyle: badge(on), pick: () => { if (!off) this.setState({ mode: m.id }); } };
     });
     const die = (c) => 'width:16px;height:16px;border-radius:4px;border:1.5px solid #1F2A44;background:' + c + ';';
     const RULES = [

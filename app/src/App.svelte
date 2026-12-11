@@ -1,29 +1,59 @@
 <script lang="ts">
-  // Boundary: holds the screen's state — the session's view and the selection — and routes every
-  // key and tap through the selection (selection.ts) to the session; reads the view again whenever
-  // the session says it changed, a bot's turn included (step 012). The keys of D-026 are taken
-  // from the whole window, and their default is prevented: Space and Enter act on the selection,
-  // never also click the focused button. Tab stays the browser's.
+  // Boundary: the screen the navigation is on (D-041) — the main menu, the new game, the match with
+  // the question before leaving it. A match gets a session of its own from the root's `play`, made
+  // when the match opens and closed when it is left, so nothing of a left match plays on (step 015).
+  // In the match, holds its view and the selection and routes every key and tap through the
+  // selection (selection.ts) to the session, reading the view again whenever the session says it
+  // changed. The keys of D-026 are taken from the whole window, their default prevented, only on the
+  // match with no question open: the menus and the dialog keep the browser's own keys.
+  import { untrack } from 'svelte';
   import { version } from '@yacht/engine';
   import { t } from './strings';
   import type { MatchSession } from './match/MatchSession';
+  import LeaveMatch from './match/LeaveMatch.svelte';
   import MatchScreen from './match/MatchScreen.svelte';
   import { START, next, type Input, type Key } from './match/selection';
+  import MainMenu from './menu/MainMenu.svelte';
+  import NewGame from './menu/NewGame.svelte';
+  import type { Setup } from './menu/setup';
+  import * as nav from './navigation';
 
-  let { session }: { session: MatchSession } = $props();
+  let { start, play }: { start: nav.Screen; play: (setup: Setup) => MatchSession } = $props();
 
-  let changes = $state(0);
-  $effect(() => session.subscribe(() => (changes += 1)));
-  const view = $derived.by(() => {
-    void changes; // read the session again after every change it told of
-    return session.view;
-  });
+  let screen = $state.raw<nav.Screen>(untrack(() => start));
+  let session = $state.raw<MatchSession | null>(untrack(() => (start.kind === 'match' ? play(start.setup) : null)));
   let selection = $state.raw(START);
 
+  /** Moves to `to`: a match entered gets a new session, a match left has its session closed. */
+  function go(to: nav.Screen): void {
+    if (screen.kind === 'match' && to.kind !== 'match') {
+      session?.close();
+      session = null;
+    }
+    if (to.kind === 'match' && screen.kind !== 'match') {
+      session = play(to.setup);
+      selection = START;
+    }
+    screen = to;
+  }
+
+  let changes = $state(0);
+  $effect(() => session?.subscribe(() => (changes += 1)));
+  const view = $derived.by(() => {
+    void changes; // read the session again after every change it told of
+    return session?.view ?? null;
+  });
+
+  function toMenu(): void {
+    go(nav.menu(screen, view?.isOver ?? false));
+  }
+
   function act(input: Input): void {
+    if (!session || !view) return;
     const step = next(selection, view, input);
     selection = step.selection;
     if (step.command) session.run(step.command);
+    if (step.menu) toMenu();
   }
 
   const KEYS: Readonly<Record<string, Key>> = {
@@ -37,6 +67,7 @@
   };
 
   function onkeydown(event: KeyboardEvent): void {
+    if (screen.kind !== 'match' || screen.leaving) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const key = KEYS[event.key];
     if (!key) return;
@@ -52,5 +83,21 @@
 </svelte:head>
 
 <div data-engine-version={version()}>
-  <MatchScreen {view} {selection} {act} />
+  {#if screen.kind === 'menu'}
+    <MainMenu onnew={(opponent) => go(nav.newGame(screen, opponent))} />
+  {:else if screen.kind === 'newGame'}
+    <NewGame
+      step={screen.step}
+      setup={screen.setup}
+      onmode={(mode) => go(nav.chooseMode(screen, mode))}
+      onrules={(rules) => go(nav.chooseRules(screen, rules))}
+      onopponent={(opponent) => go(nav.chooseOpponent(screen, opponent))}
+      onnext={() => go(nav.next(screen))}
+      onback={() => go(nav.back(screen))}
+      onstart={() => go(nav.start(screen))}
+    />
+  {:else if view}
+    <MatchScreen {view} {selection} {act} onmenu={toMenu} />
+    <LeaveMatch open={screen.leaving} onstay={() => go(nav.stay(screen))} onleave={() => go(nav.leave(screen))} />
+  {/if}
 </div>

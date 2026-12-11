@@ -34,28 +34,15 @@ a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
         <span style="font-size: 13px; line-height: 1.35; color: #5A6175">{{cur.role}}</span>
       </div>
     </div>
-    <div style="display: flex; flex-direction: column; gap: 6px">
-      <div style="display: flex; align-items: center; gap: 10px">
-        <span style="width: 56px; font-size: 13px; color: #5A6175">Classic</span>
-        <span style="display: flex; gap: 3px; flex-grow: 1">
-          <sc-for list="{{cur.classicBars}}" as="b" hint-placeholder-count="7"><span style="{{b.style}}"></span></sc-for>
-        </span>
-        <span style="width: 18px; text-align: right; font-weight: 700; font-size: 14px">{{cur.classic}}</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 10px">
-        <span style="width: 56px; font-size: 13px; font-weight: 700">Color</span>
-        <span style="display: flex; gap: 3px; flex-grow: 1">
-          <sc-for list="{{cur.colorBars}}" as="b" hint-placeholder-count="7"><span style="{{b.style}}"></span></sc-for>
-        </span>
-        <span style="width: 18px; text-align: right; font-weight: 700; font-size: 14px">{{cur.color}}</span>
-      </div>
+    <div style="display: flex; gap: 8px">
+      <span style="{{cur.classicStyle}}">Classic · {{cur.classicTier}}</span>
+      <span style="{{cur.colorStyle}}">Color · {{cur.colorTier}}</span>
     </div>
     <div style="display: flex; flex-wrap: wrap; gap: 6px">
       <sc-for list="{{cur.tags}}" as="t" hint-placeholder-count="3">
         <span style="padding: 4px 10px; border-radius: 999px; background: #EFE8DB; font-size: 12px; font-weight: 600">{{t}}</span>
       </sc-for>
     </div>
-    <p style="margin: 0; font-size: 14px; font-style: italic; line-height: 1.4">{{cur.quote}}</p>
   </div>
 
   <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
@@ -63,7 +50,7 @@ a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
       <button onClick="{{o.pick}}" aria-pressed="{{o.on}}" aria-label="{{o.name}}" style="{{o.btnStyle}}">
         <dc-import name="Portrait" who="{{o.id}}" size="52" shape="circle" hint-size="52px,52px"></dc-import>
         <span style="font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center">{{o.short}}</span>
-        <span style="font-size: 11px; color: #5A6175">lv. {{o.color}}</span>
+        <span style="font-size: 11px; color: #5A6175">{{o.tierHere}}</span>
       </button>
     </sc-for>
   </div>
@@ -81,23 +68,25 @@ class Component extends DCLogic {
   renderVals() {
     const sel = (this.state && this.state.sel) || 'lekha';
     const R = [
-      { id: 'tema', name: 'Timmy', short: 'Timmy', classic: 1, color: 1, role: 'Schoolkid rookie. Keeps whatever looks pretty, never heard of the bonus.', tags: ['rookie', 'loves colors'], quote: '“Ooh, all blue! That’s good, right?”' },
-      { id: 'zina', name: 'Mrs. Pemberton', short: 'Mrs. P.', classic: 3, color: 2, role: 'Accountant. Methodically chases the upper bonus, never takes risks.', tags: ['+35 bonus', 'no risk', 'colors are silly'], quote: '“Bonus first. The rest is nonsense.”' },
-      { id: 'lekha', name: 'Lenny All-In', short: 'Lenny', classic: 3, color: 4, role: 'Gambler. Chases Yachts, straights and flushes. Lots of zeros, huge swings.', tags: ['Yacht hunter', 'high risk', 'home: Color'], quote: '“A pair of sixes is a lucky sign. All in!”' },
-      { id: 'iris', name: 'Iris', short: 'Iris', classic: 3, color: 5, role: 'Artist. Color specialist, average at Classic.', tags: ['flushes', 'color full house', 'home: Color'], quote: '“Color beats numbers.”' },
-      { id: 'fedor', name: 'Old Frank', short: 'Frank', classic: 5, color: 3, role: 'Veteran. Strong at Classic, doesn’t “believe in” colors.', tags: ['Classic master', 'blind to flushes'], quote: '“In my day, dice were white.”' },
-      { id: 'margo', name: 'Margo', short: 'Margo', classic: 6, color: 6, role: 'Strategist. Behind — she gambles; ahead — she plays it safe.', tags: ['watches the score', 'adaptive risk'], quote: '“Down by thirty? Then we take risks.”' },
-      { id: 'magistr', name: 'The Magister', short: 'Magister', classic: 7, color: 7, role: 'The strongest. Full calculation in both modes, ice-cold.', tags: ['final boss', 'no weaknesses'], quote: '“Expected value: 23.4. Keeping the fours.”' }
+      { id: 'tema', name: 'Timmy', short: 'Timmy', classic: 'basic', color: 'basic', role: 'Schoolkid rookie. Keeps whatever looks pretty, never heard of the bonus.', tags: ['rookie', 'loves colors'] },
+      { id: 'zina', name: 'Mrs. Pemberton', short: 'Mrs. P.', classic: 'basic', color: 'basic', role: 'Accountant. Methodically chases the upper bonus, never takes risks.', tags: ['+35 bonus', 'no risk', 'colors are silly'] },
+      { id: 'lekha', name: 'Lenny All-In', short: 'Lenny', classic: 'basic', color: 'basic', role: 'Gambler. Chases Yachts, straights and flushes. Lots of zeros, huge swings.', tags: ['Yacht hunter', 'high risk', 'home: Color'] },
+      { id: 'iris', name: 'Iris', short: 'Iris', classic: 'basic', color: 'strong', role: 'Artist. Color specialist, average at Classic.', tags: ['flushes', 'color full house', 'home: Color'] },
+      { id: 'fedor', name: 'Old Frank', short: 'Frank', classic: 'strong', color: 'basic', role: 'Veteran. Strong at Classic, doesn’t “believe in” colors.', tags: ['Classic master', 'blind to flushes'] },
+      { id: 'margo', name: 'Margo', short: 'Margo', classic: 'strong', color: 'strong', role: 'Strategist. Behind — she gambles; ahead — she plays it safe.', tags: ['watches the score', 'adaptive risk'] },
+      { id: 'magistr', name: 'The Magister', short: 'Magister', classic: 'top', color: 'top', role: 'The strongest. Full calculation in both modes, ice-cold.', tags: ['final boss', 'no weaknesses'] }
     ];
-    const bars = (n, strong) => [1,2,3,4,5,6,7].map(i => ({ style: 'flex:1;height:10px;border-radius:3px;border:1.5px solid #1F2A44;background:' + (i <= n ? (strong ? '#E0662B' : '#1F2A44') : 'transparent') + ';' }));
+    const tierStyle = (tier, home) => 'padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;' +
+      (tier === 'top' ? 'background:#E0662B;color:#1F2A44;' : tier === 'strong' ? 'background:#1F2A44;color:#FFFDF8;' : 'background:#EFE8DB;color:#1F2A44;') +
+      (home ? 'outline:2px solid #1F2A44;outline-offset:1px;' : '');
     const roster = R.map(o => {
       const on = o.id === sel;
-      return { ...o, on, pick: () => this.setState({ sel: o.id }),
+      return { ...o, on, tierHere: o.color, pick: () => this.setState({ sel: o.id }),
         btnStyle: 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;font:inherit;color:#1F2A44;cursor:pointer;' +
           (on ? 'background:#FFFDF8;border:2.5px solid #E0662B;' : 'background:transparent;border:2px solid transparent;') };
     });
     const c = R.find(o => o.id === sel) || R[2];
-    return { roster, cur: { ...c, classicBars: bars(c.classic, false), colorBars: bars(c.color, true) } };
+    return { roster, cur: { ...c, classicTier: c.classic, colorTier: c.color, classicStyle: tierStyle(c.classic, false), colorStyle: tierStyle(c.color, true) } };
   }
 }
 </script>

@@ -118,6 +118,23 @@
       "w": 1440,
       "x": 6080,
       "y": 1640
+    },
+    "Leave.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 4c · Leave the match? (step 015)",
+      "w": 390,
+      "x": 3750,
+      "y": 0
+    },
+    "DeskLeave.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 3c · Leave the match? (step 015)",
+      "w": 1440,
+      "x": 7600,
+      "y": 1640
     }
   },
   "createdOnFiles": {
@@ -137,14 +154,14 @@
   "notes": {
     "assume": {
       "fill": "orange",
-      "text": "Decisions and assumptions (log — claude/DECISIONS.md)\n\nADOPTED\n• D-001: the game's primary language is English. Box names are the canonical ones from the spec (Aces … Chance, Yacht, Red/Green/Blue Flush, Color Full House).\n• D-002: two layouts — phone (portrait, 390×844) and full screen (tablet/PC, 1440×900).\n• D-003: characters have their own English names (Timmy, Mrs. Pemberton, Lenny All-In, Iris, Old Frank, Margo, The Magister); Russian names are for the Russian localization.\n• D-004: the game's name is Yacht Dice Game.\n• D-005: the \"5 of a kind\" box is Yacht (bonuses — Yacht bonus, Color Yacht).\n• D-006: project documentation is in English.\n• D-023: phone — dice and scorecard are separate screens; full screen (from ~900 px) — the scorecard always beside the dice. A die’s color is doubled by a symbol: ● red, ▲ green, ■ blue. Empty boxes show what the roll would score; scoring = choose a box, then confirm.\n• D-026 (replaces D-024): keyboard — ← / → select a die; Space holds or releases it; Enter rolls; ↓ goes down to the scorecard, ↓ / ↑ choose a box, Enter writes it; ↑ from the first box (or Esc) back to the dice.\n• D-025: the match’s end shows the whole final scorecard; on a phone it scrolls, the buttons at its end; Enter plays again.\n• D-028: the bot’s turn plays in the tray step by step, about 0.7 s a step; a tap or Enter skips to its end. Its reason: the move and what it aims at. Next step (demo) walks through it.\n• D-033: the options it weighed, with their values, are for debugging only (?debug; Tweaks → debug).\n• D-034: a bot that cannot decide writes its dice in the box that scores most.\n• D-035: the characters play silently for now — no lines; a quirk shows only with ?debug.\n• D-032: English only, for now.\n\nScreens are clickable (Play). Sample match: Battle, Color, turn 10 of 17, vs Lenny All-In. Match over: Tweaks → variant solo (step 010) or battle.",
+      "text": "Decisions and assumptions (log — claude/DECISIONS.md)\n\nADOPTED\n• D-001: the game's primary language is English. Box names are the canonical ones from the spec (Aces … Chance, Yacht, Red/Green/Blue Flush, Color Full House).\n• D-002: two layouts — phone (portrait, 390×844) and full screen (tablet/PC, 1440×900).\n• D-003: characters have their own English names (Timmy, Mrs. Pemberton, Lenny All-In, Iris, Old Frank, Margo, The Magister); Russian names are for the Russian localization.\n• D-004: the game's name is Yacht Dice Game.\n• D-005: the \"5 of a kind\" box is Yacht (bonuses — Yacht bonus, Color Yacht).\n• D-006: project documentation is in English.\n• D-023: phone — dice and scorecard are separate screens; full screen — the scorecard always beside the dice (from 960 px, scaling down from 1440 — D-039). A die’s color is doubled by a symbol: ● red, ▲ green, ■ blue. Empty boxes show what the roll would score; scoring = choose a box, then confirm.\n• D-026 (replaces D-024): keyboard — ← / → select a die; Space holds or releases it; Enter rolls; ↓ goes down to the scorecard, ↓ / ↑ choose a box, Enter writes it; ↑ from the first box (or Esc) back to the dice.\n• D-025: the match’s end shows the whole final scorecard; on a phone it scrolls, the buttons at its end; Enter plays again.\n• D-028: the bot’s turn plays in the tray step by step, about 0.7 s a step; a tap or Enter skips to its end. Its reason: the move and what it aims at. Next step (demo) walks through it.\n• D-033: the options it weighed, with their values, are for debugging only (?debug; Tweaks → debug).\n• D-034: a bot that cannot decide writes its dice in the box that scores most.\n• D-035: the characters play silently for now — no lines; a quirk shows only with ?debug.\n• D-032: English only, for now.\n• D-040: step 015 the menus for the solo Free game and Battle; Duplicate and Free game for several in 016.\n• D-041: P-4 adopted; every menu item shown, the missing ones disabled (\"soon\"); opponents show their tier per rules (basic, strong, top), not 1–7; their description, no line; leaving a match asks first (Stay has the focus; Esc stays); at the end Menu goes straight back.\n\nScreens are clickable (Play). Sample match: Battle, Color, turn 10 of 17, vs Lenny All-In. Match over: Tweaks → variant solo (step 010) or battle.",
       "w": 380,
       "x": 2350,
       "y": 0
     },
     "desk": {
       "kind": "title1",
-      "maxW": 7600,
+      "maxW": 9100,
       "text": "Full screen: tablet in landscape and PC",
       "w": 240,
       "x": 0,
@@ -160,7 +177,7 @@
     },
     "screens": {
       "kind": "title1",
-      "maxW": 3700,
+      "maxW": 4200,
       "text": "Phone: the player's path",
       "w": 240,
       "x": 0,
@@ -181,7 +198,9 @@
     "End.dc.html",
     "DeskEnd.dc.html",
     "BotTurn.dc.html",
-    "DeskBotTurn.dc.html"
+    "DeskBotTurn.dc.html",
+    "Leave.dc.html",
+    "DeskLeave.dc.html"
   ],
   "pages": [],
   "title": "Yacht Dice Game — interface sketches"

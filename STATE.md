@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-11 · **Steps `001-skeleton` to `014-fluid-layout` are committed; 014 is not
-yet pushed. The tree is clean.**
+**Updated:** 2026-12-11 · **Steps `001-skeleton` to `015-menus` are committed and pushed. The tree
+is clean.**
 
 ## 1. What is ready
 
@@ -12,7 +12,7 @@ yet pushed. The tree is clean.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-039** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-041** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -24,7 +24,7 @@ yet pushed. The tree is clean.**
   deciding if the worker fails, the bot's time budget the pace of its turn and phones measured over
   https; English only for now (D-032); the bot's alternatives for debugging only (D-033); a bot that cannot decide writes
   its dice in the box that scores most (D-034); the characters play silently for now (D-035). P-4
-  awaits the menus (015); the bots' risk to be fixed first, in 013 (D-036); the full screen from
+  adopted with the menus (D-041), the modes after them (D-040); the bots' risk to be fixed first, in 013 (D-036); the full screen from
   960 px (D-039).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
@@ -94,6 +94,11 @@ yet pushed. The tree is clean.**
   — from 1440 down to 960 px the side column and the card shrink to their floors and the middle
   column scales as one picture. Below 960 the phone layout is used, in a centred column up to 560 px
   (D-039). e2e checks it at 960×655 and 959×655.
+- **The menus** ([`claude/dev/015-menus/`](claude/dev/015-menus/SUMMARY.md)) — the game opens on
+  its main menu: New game, the other items shown "soon", the opponents with their tiers; the new game
+  (P-4: one screen on full screen, two steps on a phone) for the solo Free game and Battle; leaving a
+  match asks first. A session per match, closed when left. An address naming a match still opens it
+  directly (D-040, D-041).
 
 ## 2. Last session (2026-12-11)
 
@@ -103,15 +108,22 @@ yet pushed. The tree is clean.**
   are proportional with floors, and the middle column scales as one picture (the dice, the gaps, the
   end's figures). With `?debug` the bot's options stack. `layout.spec.ts` checks 960×655 and
   959×655. The user looked at it by hand; the step closed and committed. The menus are renumbered
-  to 015 and the PWA to 016.
+  to 015 and the PWA to 016. The commit was amended before the push: Python edits had turned eight
+  files to CRLF.
+- **Step `015-menus`**: the menus split from the modes (**D-040**: Duplicate and Free game for
+  several are 016, the PWA 017), and how they behave (**D-041**: P-4 adopted, every item shown and
+  the missing ones "soon", Quit dropped, tiers instead of levels, leaving asks first, a bare address
+  opens the menu). The sketches changed and the canvas republished; the user reviewed them. Built:
+  the main menu, the new game, the opponent's choice, the leave question, a session per match.
+  `npm run verify` green (unit 610, integration 225, e2e 64). Shown to the user and kept as built:
+  Esc at a match's end goes straight to the menu; a bot's turn plays on behind the open question.
 
 ## 3. Next
 
-- **Step 015** — the menus (D-022, D-027, D-036): choosing the mode, the rules and the opponent;
-  P-4; Esc = Menu; the old boards' speech bubbles cleaned with their sketches (D-035).
-- Then **016** the PWA.
+- **Step 016** — Duplicate and Free game for up to four seats on the match screen, sketched first
+  (D-040). Then **017** the PWA.
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
-  `WorkerDecider.ts`, `MatchSession.ts` (D-018).
+  `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
   playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
   (`BUILD-PLAN.md` §7).

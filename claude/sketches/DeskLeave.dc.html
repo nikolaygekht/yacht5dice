@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leave the match — full screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
+</style>
+</helmet>
+<div style="position: relative; width: 1440px; height: 900px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; overflow: hidden">
+
+  <!-- the match behind, as on Full screen 3: header, three columns -->
+  <div style="display: flex; flex-direction: column; gap: 18px; height: 100%; box-sizing: border-box; padding: 20px 24px 24px">
+    <div style="display: flex; align-items: center; gap: 16px; min-height: 52px">
+      <span style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid #1F2A44; border-radius: 12px; background: #FFFDF8; font-weight: 600">Menu</span>
+      <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 22px">Turn 10 / 17</span>
+      <span style="padding: 6px 12px; border-radius: 999px; background: #EFE8DB; font-size: 13px; font-weight: 600">Battle · Color</span>
+    </div>
+    <div style="flex-grow: 1; display: grid; grid-template-columns: 290px minmax(0, 1fr) 470px; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="height: 120px; border-radius: 18px; border: 2px solid #1F2A44; background: #FFFDF8"></div>
+        <div style="height: 120px; border-radius: 18px; border: 2px solid #CFC6B6; background: #EFE8DB"></div>
+      </div>
+      <div style="border-radius: 26px; background: #22314F"></div>
+      <div style="border-radius: 16px; border: 2px solid #1F2A44; background: #FFFDF8"></div>
+    </div>
+  </div>
+
+  <!-- ::backdrop -->
+  <div style="position: absolute; inset: 0; background: rgba(15, 22, 38, 0.55)"></div>
+
+  <!-- the native modal <dialog>: Stay has the focus; Enter stays, Esc stays (D-041) -->
+  <div role="presentation" style="position: absolute; left: 50%; top: 50%; width: 440px; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 12px; padding: 28px; background: #FFFDF8; border: 2px solid #0F1626; border-radius: 24px; box-shadow: 6px 6px 0 #0F1626">
+    <h1 style="margin: 0; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 24px">Leave the match?</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.45; color: #5A6175">It won't be saved: matches are not kept yet.</p>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px">
+      <a href="DeskMenu.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 56px; border: 2px solid #1F2A44; border-radius: 16px; background: #FFFDF8; font-weight: 700; font-size: 17px">Leave</a>
+      <a href="DeskGame.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 16px; background: #1F2A44; color: #FFFDF8; font-weight: 700; font-size: 17px; outline: 3px dashed #E0662B; outline-offset: 3px">Stay</a>
+    </div>
+    <span style="font-size: 13px; color: #5A6175; text-align: center">Enter — stay · Shift+Tab, then Enter — leave · Esc — stay</span>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

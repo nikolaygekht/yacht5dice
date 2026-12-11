@@ -132,7 +132,7 @@ describe('selection — what is not allowed now does nothing', () => {
 
   it('before the first roll: no die to move to, hold or tap, no card to enter', () => {
     const view = game().view();
-    for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Escape'] as const) quiet(START, view, key(k));
+    for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'] as const) quiet(START, view, key(k));
     quiet(START, view, { kind: 'tapDie', die: 0 });
     quiet(START, view, { kind: 'tapBox', box: 'chance' });
     quiet(START, view, { kind: 'confirm' });
@@ -165,18 +165,18 @@ describe('selection — what is not allowed now does nothing', () => {
   });
 });
 
-describe('selection — the match is over (D-025)', () => {
-  function over(): MatchView {
-    const match = new Match({ rules: classicRules, mode: scriptedMode(Array.from({ length: 13 }, () => [dice('33355')])), lineUp: ['human'], seed: 1 });
-    const turns = new TurnController(match);
-    for (let r = 0; r < 13; r += 1) {
-      turns.begin().roll();
-      const open = matchView(match, turns.turn, solo('classic')).sections.flatMap((s) => s.boxes).find((b) => b.state.kind === 'open');
-      if (open) turns.finish(open.box);
-    }
-    return matchView(match, turns.turn, solo('classic'));
+function over(): MatchView {
+  const match = new Match({ rules: classicRules, mode: scriptedMode(Array.from({ length: 13 }, () => [dice('33355')])), lineUp: ['human'], seed: 1 });
+  const turns = new TurnController(match);
+  for (let r = 0; r < 13; r += 1) {
+    turns.begin().roll();
+    const open = matchView(match, turns.turn, solo('classic')).sections.flatMap((s) => s.boxes).find((b) => b.state.kind === 'open');
+    if (open) turns.finish(open.box);
   }
+  return matchView(match, turns.turn, solo('classic'));
+}
 
+describe('selection — the match is over (D-025)', () => {
   it('Enter and the button play again', () => {
     const view = over();
     expect(next(sel({ focus: 'card', die: 2 }), view, key('Enter'))).toEqual({ selection: START, command: { kind: 'again' } });
@@ -185,7 +185,7 @@ describe('selection — the match is over (D-025)', () => {
 
   it('every other key and tap does nothing', () => {
     const view = over();
-    for (const k of ['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape'] as const) {
+    for (const k of ['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'] as const) {
       expect(next(START, view, key(k)).command).toBeNull();
     }
     expect(next(START, view, { kind: 'roll' }).command).toBeNull();
@@ -204,19 +204,19 @@ describe('chosenBox', () => {
   });
 });
 
-describe('selection — a bot’s turn on screen (D-028)', () => {
-  /** A Battle: the person wrote, the bot's first roll is being shown. */
-  function botShown(): MatchView {
-    const script = Array.from({ length: 13 }, () => [dice('33355')]);
-    const match = new Match({ rules: classicRules, mode: scriptedBattle(script, script), lineUp: ['human', 'bot'], seed: 1 });
-    const turns = new TurnController(match);
-    turns.begin().roll();
-    turns.finish('chance');
-    turns.begin().roll();
-    const bot = { seat: 1, rollsUsed: 1 as const, dice: dice('33355'), kept: 0, decision: null, options: [] };
-    return matchView(match, turns.turn, versus('classic', 'margo'), { bot, last: [] });
-  }
+/** A Battle: the person wrote, the bot's first roll is being shown. */
+function botShown(): MatchView {
+  const script = Array.from({ length: 13 }, () => [dice('33355')]);
+  const match = new Match({ rules: classicRules, mode: scriptedBattle(script, script), lineUp: ['human', 'bot'], seed: 1 });
+  const turns = new TurnController(match);
+  turns.begin().roll();
+  turns.finish('chance');
+  turns.begin().roll();
+  const bot = { seat: 1, rollsUsed: 1 as const, dice: dice('33355'), kept: 0, decision: null, options: [] };
+  return matchView(match, turns.turn, versus('classic', 'margo'), { bot, last: [] });
+}
 
+describe('selection — a bot’s turn on screen (D-028)', () => {
   it('Enter skips to the end of the bot’s turn; so does the skip button', () => {
     const view = botShown();
     expect(next(START, view, key('Enter'))).toEqual({ selection: START, command: { kind: 'skip' } });
@@ -224,7 +224,7 @@ describe('selection — a bot’s turn on screen (D-028)', () => {
   });
 
   it.each<Input>([
-    key('Space'), key('ArrowLeft'), key('ArrowRight'), key('ArrowUp'), key('ArrowDown'), key('Escape'),
+    key('Space'), key('ArrowLeft'), key('ArrowRight'), key('ArrowUp'), key('ArrowDown'),
     { kind: 'tapDie', die: 0 }, { kind: 'tapBox', box: 'chance' }, { kind: 'roll' }, { kind: 'confirm' },
     { kind: 'showCard' }, { kind: 'showDice' }, { kind: 'again' },
   ])('nothing else acts: %j', (input) => {
@@ -238,5 +238,27 @@ describe('selection — a bot’s turn on screen (D-028)', () => {
 
   it('skip does nothing when no bot’s turn is shown', () => {
     expect(next(START, rolled(), { kind: 'skip' })).toEqual({ selection: START, command: null });
+  });
+});
+
+describe('selection — Esc asks for the menu (D-041)', () => {
+  const menu = (s: Selection, view: MatchView) => expect(next(s, view, key('Escape'))).toEqual({ selection: s, command: null, menu: true });
+
+  it('from the dice, before the first roll and after it', () => {
+    menu(START, game().view());
+    menu(sel({ die: 3 }), rolled());
+  });
+
+  it('at the match’s end, from wherever the selection was', () => {
+    menu(START, over());
+    menu(sel({ focus: 'card', die: 2 }), over());
+  });
+
+  it('during a bot’s turn, wherever the selection was', () => {
+    menu(sel({ focus: 'card', box: 'chance', die: 2 }), botShown());
+  });
+
+  it('in the card it only goes back to the dice (D-026)', () => {
+    expect(next(sel({ focus: 'card', box: 'aces' }), rolled(), key('Escape')).menu).toBeUndefined();
   });
 });
