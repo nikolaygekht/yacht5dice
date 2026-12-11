@@ -729,6 +729,38 @@ mistakes). If `sim check` fails, the profiles that grew are recalibrated (D-020'
 scores among themselves* — it would end every choice among boxes, not a mistake but the blur §8.8
 asks for.
 
+### D-039 · Full screen from 960 px, scaling down from 1440
+*2026-12-11*
+
+**Context.** The full-screen match was built to its reference size, 1440×900, in fixed columns.
+In a window of about 978×655 the user saw the dice squashed into dashed strips and the middle
+column's texts broken word by word. The columns need 1440 px, and no width between 900 and 1440 was
+designed.
+
+**Decision.** The user's: **the full screen scales between 960 and 1440 px. Below 960 the phone
+layout takes over in a centred column up to 560 px wide.** The breakpoint, about 900 in D-023,
+becomes 960. Precisely:
+- the columns are proportional with floors, `minmax(210px, 290fr) minmax(0, 592fr)
+  minmax(350px, 470fr)`. At 1440 they are exactly today's 290, 592 and 470. At 960 the side and the
+  card are at their floors and the middle is 312;
+- the middle column scales as one picture: a die is 92/592 of that column and the dice's gaps and
+  the tray's padding 22/592, capped at 92 and 22 px. That is 92 and 22 at 1440, 51 and 12 in the
+  user's 978 window, and 48.5 and 11.6 at 960. The held ring and the selection frame scale with the
+  die, and so do the Battle end's figures and breakdown columns. With `?debug`, below 480 px the
+  bot's options go under its move;
+- 960 keeps the user's window and an iPad in landscape (1024 and wider) on full screen, as D-002
+  asks. Narrower, the dice would fall under about 48 px;
+- below 960 the phone's column is centred and at most 560 px wide, so a mid-size window does not
+  stretch the tray and the buttons to its full width;
+- height is unchanged: below 900 px the card scrolls inside its column.
+
+**Rejected.** *1000 px*: dice of at least 55 px, but the user's own window would get the phone
+layout. *The breakpoint at 1440*: tablets and small windows would lose the card beside the dice.
+*Scaling the whole 1440×900 screen*: at 1000×700 every text would shrink to about 70%, the hints to
+9–10 px. *Bounded columns around a `1fr` middle*: grid fills the bounded ones first, and the middle
+would get about 150 px at 1000, which is the bug itself. *The phone layout at full width below the
+breakpoint*: on a 978 px window the tray would be about 950 px wide.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

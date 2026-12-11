@@ -24,7 +24,7 @@ adopted and proposed decisions — `DECISIONS.md` (not duplicated here, only ref
 | Phone: dice and scorecard on separate screens, full screen: side by side; color doubled by a symbol; empty boxes show the roll's score, scoring = choose + confirm | D-023 (P-1, P-2, P-3) |
 | The keyboard on full screen | D-026 (replaces D-024, which replaced P-6) |
 
-P-4 (the new-game screens) still awaits confirmation, in step 014 (D-022, D-027, D-036).
+P-4 (the new-game screens) still awaits confirmation, in step 015 (D-022, D-027, D-036).
 
 ---
 
@@ -46,6 +46,10 @@ On the phone, dice and scorecard are separate screens (D-023); switching is via 
 in the header and the "Score…" link under the dice.
 
 ### 2.2 Full screen (tablet in landscape and PC, 1440×900)
+
+The sketches are drawn at 1440×900. The screen scales down to 960 px wide: the side column and the
+card shrink to their floors, and the dice tray shrinks as one picture. Below 960 px the phone layout
+is used, in a centred column up to 560 px wide (D-039).
 
 | # | Screen | File | Contents |
 |---|--------|------|----------|
@@ -117,6 +121,6 @@ The portraits are our own flat vector art; nothing in common with the reference 
 
 ## 6. Next steps
 
-1. Confirm or adjust P-4 (`DECISIONS.md`) — with the menus, step 014 (D-036).
+1. Confirm or adjust P-4 (`DECISIONS.md`) — with the menus, step 015 (D-036).
 2. ~~Decide which version gets the Russian localization~~ — English only for now (D-032).
 3. The missing screens from §5 — Duplicate first.

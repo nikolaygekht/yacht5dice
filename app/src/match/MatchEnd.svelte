@@ -150,11 +150,12 @@
     color: var(--card);
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
+    /* The tray become the result scales with the middle column as the tray does (D-039). */
     .end {
       flex-grow: 1;
       justify-content: center;
-      padding: 28px;
+      padding: min(28px, 100cqi * 28 / 592);
       background: var(--tray);
       border-radius: 26px;
     }
@@ -172,17 +173,21 @@
     }
 
     .total {
-      font-size: 84px;
+      font-size: min(84px, 100cqi * 84 / 592);
     }
 
     .total.versus {
-      font-size: 64px;
+      font-size: min(64px, 100cqi * 64 / 592);
     }
 
     .breakdown {
       width: 100%;
       max-width: 460px;
       align-self: center;
+    }
+
+    .line {
+      grid-template-columns: minmax(0, 1fr) repeat(var(--seats, 1), clamp(64px, 100cqi * 88 / 592, 88px));
     }
   }
 </style>

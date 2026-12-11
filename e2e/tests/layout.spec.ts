@@ -1,0 +1,79 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+// Step 014's gate: the full screen scales down to 960 px wide and a phone's column, centred, takes
+// over below it (D-039). The smallest full screen is where it breaks, so that is where it is
+// measured; 655 px high is the window the user found the bug in (978×655). The bounds are D-039's
+// arithmetic: at 960 px the middle column is 312 px and a die 92/592 of it, 48.5 px; the phone's
+// column is at most 560 px. The rest are invariants.
+
+const SMALLEST = { width: 960, height: 655 };
+const MIN_DIE = 48;
+const PHONE_COLUMN = 560;
+
+const once = (name: string) => test.skip(name.endsWith('-phone'), 'the viewport is set here: once per browser engine');
+
+const tray = (page: Page) => page.locator('.tray');
+const card = (page: Page) => page.getByRole('group', { name: 'Scorecard' });
+
+async function expectDiceFit(page: Page, dice: Locator): Promise<void> {
+  await expect(dice).toHaveCount(5);
+  const box = await tray(page).boundingBox();
+  if (box === null) throw new Error('no tray');
+  const boxes = await dice.evaluateAll((all) =>
+    all.map((d) => {
+      const r = d.getBoundingClientRect();
+      return { left: r.left, right: r.right, width: r.width, height: r.height };
+    }),
+  );
+  let previousRight = -Infinity;
+  for (const [i, die] of boxes.entries()) {
+    expect(die.width, `die ${i + 1} wide enough`).toBeGreaterThanOrEqual(MIN_DIE);
+    expect(Math.abs(die.width - die.height), `die ${i + 1} square`).toBeLessThan(1);
+    expect(die.left, `die ${i + 1} inside the tray`).toBeGreaterThanOrEqual(box.x);
+    expect(die.right, `die ${i + 1} inside the tray`).toBeLessThanOrEqual(box.x + box.width);
+    expect(die.left, `die ${i + 1} apart from the one before`).toBeGreaterThan(previousRight);
+    previousRight = die.right;
+  }
+}
+
+async function expectNoSidewaysScroll(page: Page): Promise<void> {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test.describe('at 960×655, the smallest full screen', () => {
+  test.use({ viewport: SMALLEST });
+
+  test('the dice keep their shape and the card stays beside them', async ({ page }, testInfo) => {
+    once(testInfo.project.name);
+    await page.goto('./?opponent=margo&seed=20261211');
+
+    await expectDiceFit(page, tray(page).locator('.empty'));
+    await expect(card(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Score…' })).toBeHidden();
+    await expectNoSidewaysScroll(page);
+
+    await page.getByRole('button', { name: /^Roll/ }).click();
+    await expectDiceFit(page, page.getByRole('button', { name: /^Die/ }));
+    await expectNoSidewaysScroll(page);
+  });
+});
+
+test.describe('at 959×655, just below it', () => {
+  test.use({ viewport: { width: SMALLEST.width - 1, height: SMALLEST.height } });
+
+  test('the phone layout is shown, in a centred column', async ({ page }, testInfo) => {
+    once(testInfo.project.name);
+    await page.goto('./?opponent=margo&seed=20261211');
+    await page.getByRole('button', { name: /^Roll/ }).click();
+    await expect(page.getByRole('button', { name: 'Score…' })).toBeVisible();
+    await expect(card(page)).toBeHidden();
+    await expectNoSidewaysScroll(page);
+
+    const column = await page.locator('.match').boundingBox();
+    if (column === null) throw new Error('no match screen');
+    const width = page.viewportSize()?.width ?? 0;
+    expect(column.width).toBeLessThanOrEqual(PHONE_COLUMN);
+    expect(Math.abs(column.x - (width - column.x - column.width))).toBeLessThan(1);
+  });
+});

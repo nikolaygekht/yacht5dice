@@ -194,8 +194,12 @@
   }
 
   /* A phone: one pane at a time while playing, the confirm kept in reach under the card; at the
-     end the result, the card, the button. */
-  @media (max-width: 899.98px) {
+     end the result, the card, the button. A wider window keeps a phone's column, centred (D-039). */
+  @media (max-width: 959.98px) {
+    .match {
+      max-width: 560px;
+    }
+
     .match[data-pane='card'] .below {
       position: sticky;
       bottom: 12px;
@@ -214,8 +218,9 @@
     }
   }
 
-  /* Full screen: three columns, the card always beside the dice. */
-  @media (min-width: 900px) {
+  /* Full screen: three columns, the card always beside the dice. At 1440 they are 290, 592 and
+     470; narrower, the side and the card shrink to their floors and the middle with them (D-039). */
+  @media (min-width: 960px) {
     .match {
       height: 100dvh;
       padding: 20px 24px 24px;
@@ -229,7 +234,7 @@
     .layout {
       min-height: 0;
       gap: 20px;
-      grid-template-columns: 290px minmax(0, 1fr) 470px;
+      grid-template-columns: minmax(210px, 290fr) minmax(0, 592fr) minmax(350px, 470fr);
       grid-template-rows: minmax(0, 1fr) auto;
       grid-template-areas:
         'side main card'
@@ -243,6 +248,7 @@
 
     .main {
       min-height: 0;
+      container-type: inline-size;
     }
   }
 </style>

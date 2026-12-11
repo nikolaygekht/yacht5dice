@@ -318,7 +318,7 @@
   }
 
   /* Full screen: Color's 17 boxes and the totals fit 900 px without scrolling. */
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
     .head,
     .row,
     .sum {

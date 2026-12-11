@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-10 · **Steps `001-skeleton` to `013-bot-risk` are committed and pushed.
-The tree is clean.**
+**Updated:** 2026-12-11 · **Steps `001-skeleton` to `014-fluid-layout` are committed; 014 is not
+yet pushed. The tree is clean.**
 
 ## 1. What is ready
 
@@ -12,7 +12,7 @@ The tree is clean.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-038** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-039** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -24,7 +24,8 @@ The tree is clean.**
   deciding if the worker fails, the bot's time budget the pace of its turn and phones measured over
   https; English only for now (D-032); the bot's alternatives for debugging only (D-033); a bot that cannot decide writes
   its dice in the box that scores most (D-034); the characters play silently for now (D-035). P-4
-  awaits the menus (014); the bots' risk to be fixed first, in 013 (D-036).
+  awaits the menus (015); the bots' risk to be fixed first, in 013 (D-036); the full screen from
+  960 px (D-039).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -89,27 +90,26 @@ The tree is clean.**
   D-038; `GAME-DESIGN.md` §8.4); `npm run sim -- dominance <mode>` counts them: 0 in both modes, from
   0.7–0.9% by the criterion and 44–45% by layer 1. The weak grew; Mrs. Pemberton's and Lenny's T
   recalibrated; `sim check` passes in both modes.
+- **The full screen at any width** ([`claude/dev/014-fluid-layout/`](claude/dev/014-fluid-layout/SUMMARY.md))
+  — from 1440 down to 960 px the side column and the card shrink to their floors and the middle
+  column scales as one picture. Below 960 the phone layout is used, in a centred column up to 560 px
+  (D-039). e2e checks it at 960×655 and 959×655.
 
-## 2. Last session (2026-12-10)
+## 2. Last session (2026-12-11)
 
-- **The canvas recreated** in the user's new organization (the link in `CLAUDE.md`). **D-032**:
-  English only for now.
-- **Step `012-battle-screen`** designed, built, closed, committed and pushed (`30ffb3d`): a Battle
-  against one bot on the match screen (D-033–D-035).
-- **Step `013-bot-risk`** designed, built, closed, committed and pushed. Found by the user playing:
-  Margo kept sixes — that one by design (her Yacht at 50: a Yacht of any face earns +100); the
-  search found a real flaw — `μ + λσ` could choose a dominated hold, and layer 1 did so in 44–45% of
-  its picks. Measured (an oracle in `sim`), two fixes weighed, the user chose to keep `μ + λσ` and
-  drop dominated options (D-037), layer 1 included (D-038). Dominated choices 0; the weak grew;
-  Mrs. Pemberton's T 2.7 / 2, Lenny's 5 in Color; `sim check` passes in both modes; `npm run verify`
-  green (unit 569, integration 207, e2e). The temperatures confirmed by the user as they stand.
-- The user: long simulator runs on half the cores (`--workers 16`).
+- **Step `014-fluid-layout`**, found by the user in a window of about 978×655: the full screen
+  squashed its dice into strips. Decided (**D-039**): the full screen scales from 1440 down to
+  960 px; below 960 the phone layout is used, in a centred column up to 560 px. Built: the columns
+  are proportional with floors, and the middle column scales as one picture (the dice, the gaps, the
+  end's figures). With `?debug` the bot's options stack. `layout.spec.ts` checks 960×655 and
+  959×655. The user looked at it by hand; the step closed and committed. The menus are renumbered
+  to 015 and the PWA to 016.
 
 ## 3. Next
 
-- **Step 014** — the menus (D-022, D-027, D-036): choosing the mode, the rules and the opponent;
+- **Step 015** — the menus (D-022, D-027, D-036): choosing the mode, the rules and the opponent;
   P-4; Esc = Menu; the old boards' speech bubbles cleaned with their sketches (D-035).
-- Then **015** the PWA.
+- Then **016** the PWA.
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
   `WorkerDecider.ts`, `MatchSession.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by

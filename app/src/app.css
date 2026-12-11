@@ -41,14 +41,14 @@ button {
   color: inherit;
 }
 
-/* The breakpoint between the two layouts (D-002, D-023). */
-@media (min-width: 900px) {
+/* The breakpoint between the two layouts (D-002, D-023, D-039). */
+@media (min-width: 960px) {
   .phone-only {
     display: none !important;
   }
 }
 
-@media (max-width: 899.98px) {
+@media (max-width: 959.98px) {
   .desk-only {
     display: none !important;
   }

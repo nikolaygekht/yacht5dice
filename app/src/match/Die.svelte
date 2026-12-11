@@ -132,10 +132,17 @@
     visibility: visible;
   }
 
-  @media (min-width: 900px) {
+  /* On full screen the ring and the frame scale with the die: 4 + 4 px and 10 px at 92 (D-039). */
+  @media (min-width: 960px) {
+    .held {
+      box-shadow:
+        0 0 0 calc(var(--die-size) * 4 / 92) var(--tray),
+        0 0 0 calc(var(--die-size) * 8 / 92) var(--hold);
+    }
+
     .selected {
       outline: 3px dashed var(--card);
-      outline-offset: 10px;
+      outline-offset: calc(var(--die-size) * 10 / 92);
     }
   }
 </style>

@@ -56,7 +56,7 @@
     opacity: 0.85;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
     .confirm {
       min-height: 64px;
     }

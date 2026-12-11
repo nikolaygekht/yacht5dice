@@ -293,16 +293,17 @@
     color: var(--muted);
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
     .bot-turn {
       gap: 16px;
     }
 
+    /* As in the person's tray (D-039). */
     .tray {
-      --die-size: 92px;
+      --die-size: min(92px, 100cqi * 92 / 592);
       flex-grow: 1;
       gap: 16px;
-      padding: 22px;
+      padding: min(22px, 100cqi * 22 / 592);
       border-radius: 26px;
     }
 
@@ -312,7 +313,7 @@
 
     .dice {
       flex-grow: 1;
-      gap: 22px;
+      gap: min(22px, 100cqi * 22 / 592);
     }
 
     .hint {
@@ -339,6 +340,21 @@
     .what {
       font-family: var(--font-head);
       font-size: 18px;
+    }
+
+    /* A narrow middle column: the options weighed go under the move, not beside it (D-039). */
+    @container (width < 480px) {
+      .reason.debugging {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .reason.debugging .weighed {
+        padding-top: 6px;
+        padding-left: 0;
+        border-top: 1.5px dashed var(--line-strong);
+        border-left: none;
+      }
     }
 
     .skip {

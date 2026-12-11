@@ -164,12 +164,14 @@
     cursor: default;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
+    /* The middle column scales as one picture: 92 px dice, 22 px gaps and padding at 592 px
+       (D-039). */
     .tray {
-      --die-size: 92px;
+      --die-size: min(92px, 100cqi * 92 / 592);
       flex-grow: 1;
       gap: 16px;
-      padding: 22px;
+      padding: min(22px, 100cqi * 22 / 592);
       border-radius: 26px;
     }
 
@@ -179,7 +181,7 @@
 
     .dice {
       flex-grow: 1;
-      gap: 22px;
+      gap: min(22px, 100cqi * 22 / 592);
     }
 
     .hint {

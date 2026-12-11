@@ -111,7 +111,7 @@
     color: var(--muted);
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
     .panel {
       padding: 16px;
       border-radius: 18px;
