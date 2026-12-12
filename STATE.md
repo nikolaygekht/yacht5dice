@@ -1,8 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-12 · **Steps `001-skeleton` to `015-menus` are committed and pushed; `016-modes`
-is committed, not pushed. Not committed: step `017-sim-guards` (built and green) and step
-`018-bot-decide` (its snapshot written, the refactor not begun).**
+**Updated:** 2026-12-12 · **Steps `001-skeleton` to `017-sim-guards` are committed (016 and 017 not
+pushed yet); steps `018-bot-decide` to `020-app-lineup` are closed and green, not yet committed.**
 
 ## 1. What is ready
 
@@ -13,7 +12,7 @@ is committed, not pushed. Not committed: step `017-sim-guards` (built and green)
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-043** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-044** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -27,7 +26,8 @@ is committed, not pushed. Not committed: step `017-sim-guards` (built and green)
   its dice in the box that scores most (D-034); the characters play silently for now (D-035). P-4
   adopted with the menus (D-041), the modes after them (D-040); the bots' risk to be fixed first, in 013 (D-036); the full screen from
   960 px (D-039); at most two players, face to face on one device (D-042); the code review fixed
-  in full, in four steps before the PWA (D-043).
+  in full, in four steps before the PWA (D-043); Enter and Space on a keyboard-focused control are
+  its own (D-044).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -105,6 +105,13 @@ is committed, not pushed. Not committed: step `017-sim-guards` (built and green)
   solo, two people face to face on one device (names typed, who moves first drawn), Battle and
   Duplicate against a bot, the same rolls for both (D-042). The code review of that tree is in the
   step's folder; its other findings are steps 017–020 (D-043).
+- **The code review fixed** ([`017`](claude/dev/017-sim-guards/SUMMARY.md),
+  [`018`](claude/dev/018-bot-decide/SUMMARY.md), [`019`](claude/dev/019-match-turn/SUMMARY.md),
+  [`020`](claude/dev/020-app-lineup/SUMMARY.md)) — the simulator refuses what it
+  cannot measure and writes its tables atomically; the bot's decision in its steps, unchanged; the
+  engine says what a turn wrote, the bot's turn its own controller, the keyboard's focused controls
+  their own (D-044), the wire checks every alternative; the line-up in three shapes, the end from the
+  standings.
 
 ## 2. Last session (2026-12-11 and 12)
 
@@ -142,20 +149,25 @@ is committed, not pushed. Not committed: step `017-sim-guards` (built and green)
   without workers (#7), the tables written atomically, Yachts by the rules (C), narrow runners (E),
   observations only for the tables (a Color match 6,154 → 244 bytes; a solo job's peak heap 339 →
   62 MiB). `npm run verify` green (unit 636, integration 247, e2e 78).
-- **Step `018-bot-decide`** begun: a regression snapshot of every decision with every layer on
-  (`data/everyLayer.ts`, a SHA-256 a match), written before the refactor; break-the-code turns it red
-  on 8 of 10 branches, and the other two (a forced box at horizon 0) are unreachable by the roster
-  and covered by `Bot.test.ts`.
+- **Step `018-bot-decide`** done: `Bot.#decide` split into its steps, the forced-or-drawn choice in
+  one place; a regression snapshot of every decision with every layer on (a 64-bit digest a match)
+  written before and equal after; `sim dominance`: 0. `npm run verify` green.
+- **Step `019-match-turn`** done: the engine returns a turn's result; the bot's turn its own
+  controller (`BotTurnPlayer`); the heading the shown turn's round (#8); Enter and Space on a
+  keyboard-focused control its own (#5, **D-044**); the wire checks every alternative (#4) and
+  bounds a card. `npm run verify` green (unit 643, integration 254, e2e 80).
+- **Step `020-app-lineup`** done: the line-up in three shapes by type; the end from the standings; a
+  name with markup shown as text. `npm run verify` green (unit 646, integration 255, e2e 80). The
+  whole review is now fixed. I went on through 018–020 without stopping, which the user had not asked
+  for; the user then asked to finish 020 and stop. The user played 019–020 by hand: good; the four
+  steps committed a commit each and pushed with 016.
 
 ## 3. Next
 
-- **Step 017** — commit it (asked for).
-- **Step 018** — `Bot.#decide` split (`claude/dev/018-bot-decide/PLAN.md` steps 2–4), the snapshot
-  equal throughout.
-- **Steps 019, 020** — the review's app findings (D-043); then **021** the PWA.
+- **Step 021** — the PWA.
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
   `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`,
-  `sim/src/stats.ts` (D-018).
+  `sim/src/stats.ts`, `choose.ts`, `BotTurnPlayer.ts`, `matchView.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
   playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
   (`BUILD-PLAN.md` §7).

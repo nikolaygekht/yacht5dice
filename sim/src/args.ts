@@ -80,6 +80,9 @@ export type Command = TablesCommand | ReportCommand | EffectCommand | CheckComma
 const MODES: readonly RulesMode[] = ['classic', 'color'];
 const FLAGS = ['--seed', '--batch', '--cap', '--workers', '--turns'] as const;
 type Flag = (typeof FLAGS)[number];
+/** The least each flag takes: a seed may be 0; a run plays at least one match a batch on at least one
+ * worker, and at least two in all — one observation has no variance, so no half-width. */
+const LEAST: Readonly<Record<Flag, number>> = { '--seed': 0, '--batch': 1, '--cap': 2, '--workers': 1, '--turns': 1 };
 const SEED = 2026;
 
 export function parseArgs(argv: readonly string[]): Command {
@@ -154,7 +157,8 @@ function flagsOf(rest: readonly string[]): Map<Flag, number> {
     const flag = rest[i] as string;
     if (!FLAGS.includes(flag as Flag)) throw new Error(`unknown flag ${flag}; flags: ${FLAGS.join(', ')}`);
     const value = Number(rest[i + 1]);
-    if (!Number.isInteger(value) || value < 0) throw new Error(`${flag} takes a whole number`);
+    const least = LEAST[flag as Flag];
+    if (!Number.isInteger(value) || value < least) throw new Error(`${flag} takes a whole number from ${least}`);
     flags.set(flag as Flag, value);
   }
   return flags;

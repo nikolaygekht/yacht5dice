@@ -42,8 +42,7 @@ describe('T7 — duels: two bots, one match, the standings between them (§8.7)'
 });
 
 /** Duels scripted by index: A wins where `wins(i)`. */
-const scripted = (wins: (i: number) => boolean): MatchRunner => ({
-  run: () => Promise.reject(new Error('no solo matches here')),
+const scripted = (wins: (i: number) => boolean): Pick<MatchRunner, 'duels'> => ({
   duels: (_, from, to) =>
     Promise.resolve(
       Array.from({ length: to - from }, (_, k): DuelResult => {

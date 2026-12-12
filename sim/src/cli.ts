@@ -2,7 +2,7 @@
 // or `npm run sim -- combos [flags]`. Reads the arguments, owns the clock, the worker threads, the
 // console and the files; everything else is the controllers' and the rules'.
 import { availableParallelism } from 'node:os';
-import { writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { classicRules, classicTables, colorRules, colorTables, magistr, roster } from '@yacht/engine';
 import { parseArgs, type CheckCommand, type DominanceCommand, type EffectCommand, type ReportCommand, type TablesCommand } from './args';
 import { makeChance } from './combos';
@@ -11,6 +11,7 @@ import { runCheck } from './runCheck';
 import { runDominance } from './runDominance';
 import { runDuels } from './runDuels';
 import { runReport } from './runReport';
+import { replaceFile } from './replaceFile';
 import { runTables } from './runTables';
 import { tablesModule } from './tablesModule';
 
@@ -22,12 +23,12 @@ async function tables(command: TablesCommand, pool: WorkerPoolRunner): Promise<v
   const run = await runTables(pool, command.options, (iteration, matches, unmet) => {
     console.log(`  iteration ${iteration}: ${matches} matches, ${unmet} cells over target (${elapsed()})`);
   });
-  const file = new URL(`../../engine/src/bot/data/${command.mode}.ts`, import.meta.url);
-  writeFileSync(file, tablesModule(command.mode, run, command.options));
+  const file = fileURLToPath(new URL(`../../engine/src/bot/data/${command.mode}.ts`, import.meta.url));
+  replaceFile(file, tablesModule(command.mode, run, command.options));
   for (const [i, it] of run.iterations.entries()) {
     console.log(`iteration ${i + 1}: mean ${it.meanGrand.toFixed(2)} over ${it.matches}${it.settled ? ', settled' : ''}`);
   }
-  console.log(`${run.precise ? 'precise' : 'NOT precise'}; written ${file.pathname}`);
+  console.log(`${run.precise ? 'precise' : 'NOT precise'}; written ${file}`);
 }
 
 async function report(command: ReportCommand, pool: WorkerPoolRunner): Promise<void> {

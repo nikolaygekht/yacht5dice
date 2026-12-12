@@ -39,6 +39,7 @@ export interface Check {
 }
 
 const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
+const grandsOf = (results: readonly MatchResult[]) => results.map((r) => r.grand);
 
 /** A style (§10.3, D-021): in its home mode, this character has the most of something — but the tiers or profiles in `except`. */
 interface Style {
@@ -66,12 +67,13 @@ export async function runCheck(runner: MatchRunner, o: CheckOptions, progress?: 
   let matches = 0;
 
   const reports: ProfileReport[] = [];
-  const results = new Map<string, readonly MatchResult[]>();
+  /** The top's grand totals, match by match, for the paired comparison below — no one else's is kept. */
+  const tops = new Map<string, readonly number[]>();
   const told: ReportProgress = (id, n, h) => progress?.(`${id}: ${n} matches, mean ± ${h.toFixed(1)}`);
   for (const profile of o.profiles) {
     const r = await solo(runner, { mode: o.mode, runSeed: o.runSeed, profile, ...o.solo }, told);
     reports.push(r.report);
-    results.set(profile.id, r.results);
+    if (tier(profile) === 'top') tops.set(profile.id, r.results.map((m) => m.grand));
     matches += r.results.length;
   }
   const stats = (p: Profile) => (reports.find((r) => r.id === p.id) as ProfileReport).stats;
@@ -92,23 +94,23 @@ export async function runCheck(runner: MatchRunner, o: CheckOptions, progress?: 
 
   // the top's cost of randomness: his calm self on the same seeds, match by match
   for (const top of inTier('top')) {
-    const character = [...(results.get(top.id) ?? [])];
-    const still: MatchResult[] = [];
-    const job = { mode: o.mode, profile: calm(top), tables, runSeed: o.runSeed };
+    const character = [...(tops.get(top.id) ?? [])];
+    const still: number[] = [];
+    const job = { mode: o.mode, profile: calm(top), tables, runSeed: o.runSeed, observe: false };
     let d: Paired;
     for (;;) {
       if (still.length === character.length) {
         const from = character.length;
         const to = Math.min(from + o.cost.batch, o.cost.cap);
-        character.push(...(await runner.run({ ...job, profile: top }, from, to)));
+        character.push(...grandsOf(await runner.run({ ...job, profile: top }, from, to)));
       }
-      still.push(...(await runner.run(job, still.length, character.length)));
-      d = paired(still.map((r) => r.grand), character.map((r) => r.grand));
+      still.push(...grandsOf(await runner.run(job, still.length, character.length)));
+      d = paired(still, character);
       progress?.(`${top.id}'s randomness costs ${d.mean.toFixed(1)} ± ${d.halfWidth.toFixed(1)} over ${d.n} matches`);
       const clear = Math.abs(d.mean - o.cost.limit) > d.halfWidth;
       if (clear || d.halfWidth <= o.cost.halfWidth || d.n >= o.cost.cap) break;
     }
-    matches += d.n + d.n - (results.get(top.id)?.length ?? 0);
+    matches += d.n + d.n - (tops.get(top.id)?.length ?? 0);
     verdicts.push({
       criterion: `${top.id} loses ≤ ${o.cost.limit} points to randomness`,
       measured: `${d.mean.toFixed(1)} ± ${d.halfWidth.toFixed(1)} over ${d.n} paired matches`,

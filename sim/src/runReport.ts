@@ -37,7 +37,7 @@ export type ReportProgress = (id: string, matches: number, halfWidth: number) =>
 
 /** One profile's solo matches, in batches until its mean is within `halfWidth`, or the cap. */
 export async function solo(
-  runner: MatchRunner,
+  runner: Pick<MatchRunner, 'run'>,
   o: Pick<ReportOptions, 'mode' | 'runSeed' | 'batch' | 'cap' | 'halfWidth'> & { readonly profile: Profile },
   progress?: ReportProgress,
 ): Promise<{ readonly report: ProfileReport; readonly results: readonly MatchResult[] }> {
@@ -47,7 +47,7 @@ export async function solo(
   let stats: ProfileStats;
   do {
     const from = results.length;
-    results.push(...(await runner.run({ mode: o.mode, profile: o.profile, tables, runSeed: o.runSeed }, from, Math.min(from + o.batch, o.cap))));
+    results.push(...(await runner.run({ mode: o.mode, profile: o.profile, tables, runSeed: o.runSeed, observe: false }, from, Math.min(from + o.batch, o.cap))));
     stats = profileStats(rules, results);
     progress?.(o.profile.id, results.length, stats.halfWidth);
   } while (stats.halfWidth > o.halfWidth && results.length < o.cap);

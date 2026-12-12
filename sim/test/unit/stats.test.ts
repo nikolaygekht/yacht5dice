@@ -57,6 +57,28 @@ describe('S7 — a profile’s report (§10.2)', () => {
   });
 });
 
+describe('fewer than two observations are not precise (CODEX-REVIEW #6)', () => {
+  // one observation has no sample variance: its half-width is unknown, so infinite — as Tally's
+  it('a profile, a duel and a pair over one match: the half-width infinite', () => {
+    expect(profileStats(classicRules, [result(0, 200)]).halfWidth).toBe(Number.POSITIVE_INFINITY);
+    expect(winShare([{ grands: [2, 1] }]).halfWidth).toBe(Number.POSITIVE_INFINITY);
+    expect(paired([200], [190]).halfWidth).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it('two are enough', () => {
+    expect(Number.isFinite(profileStats(classicRules, [result(0, 200), result(1, 210)]).halfWidth)).toBe(true);
+    expect(Number.isFinite(winShare([{ grands: [2, 1] }, { grands: [1, 2] }]).halfWidth)).toBe(true);
+    expect(Number.isFinite(paired([200, 210], [190, 190]).halfWidth)).toBe(true);
+  });
+});
+
+describe('Yachts are counted by the rules’ points, not by 50 and 100 (CODEX-REVIEW C)', () => {
+  it('a Yacht at 60 and one bonus of 80 are two Yachts', () => {
+    const rules = { ...classicRules, points: { ...classicRules.points, yacht: 60 }, yachtBonus: 80 };
+    expect(profileStats(rules, [result(0, 300, { yacht: 60, yachtBonus: 80 })]).yachtsPerMatch).toBe(2);
+  });
+});
+
 describe('T7 — a duel’s win share (§10.3: “beats … in ≥ 60% of 1-on-1 matches”)', () => {
   const duel = (index: number, a: number, b: number) => ({ index, first: (index % 2) as 0 | 1, grands: [a, b] as const });
 

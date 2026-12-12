@@ -1,6 +1,7 @@
 // Controller: play one solo match of a profile (GAME-DESIGN §10.1–10.2) through the real controllers —
 // `Match`, `TurnController`, `BotTurnController` — and return what the simulator keeps of it: the
-// final scores, what it tells the tables, and the time of each decision. Everything it takes and
+// final scores, what it tells the tables (only when asked: a table run's, some 6 kB a Color match),
+// and the time of each decision. Everything it takes and
 // returns is plain data, so a worker thread can run it.
 import {
   Bot,
@@ -28,6 +29,8 @@ export interface Job {
   /** The tables the bot reads; null — the rough starting ones. */
   readonly tables: TableData | null;
   readonly runSeed: number;
+  /** Whether to observe the tables' cells: a table run does; a report or a check does not. */
+  readonly observe: boolean;
 }
 
 export interface MatchResult {
@@ -38,7 +41,8 @@ export interface MatchResult {
   readonly yachtBonus: number;
   readonly colorYachtBonus: number;
   readonly grand: number;
-  readonly observations: Observations;
+  /** What the match tells the tables; null when the job did not ask (`observe`). */
+  readonly observations: Observations | null;
   /** One per decision the bot made, in milliseconds by `now`. */
   readonly decisionMs: readonly number[];
 }
@@ -61,7 +65,7 @@ export function playMatch(job: Job, index: number, now: () => number): MatchResu
     const start = now();
     const step = bots.step(bot);
     if (step.decision) decisionMs.push(now() - start);
-    if (step.kind === 'scored') snapshots.push(snapshot(card, rules.boxes.length - card.filled));
+    if (job.observe && step.kind === 'scored') snapshots.push(snapshot(card, rules.boxes.length - card.filled));
   }
   const t = card.totals;
   return {
@@ -71,7 +75,7 @@ export function playMatch(job: Job, index: number, now: () => number): MatchResu
     yachtBonus: t.yachtBonus,
     colorYachtBonus: t.colorYachtBonus,
     grand: t.grand,
-    observations: observe(rules, snapshots, card),
+    observations: job.observe ? observe(rules, snapshots, card) : null,
     decisionMs,
   };
 }

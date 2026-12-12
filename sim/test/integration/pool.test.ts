@@ -31,7 +31,7 @@ describe('S5 — the same tables whatever the number of threads', { timeout: 60_
   });
 
   it('results come back in index order, whichever worker finished first', async () => {
-    const job = { mode: 'classic' as const, profile: (await import('@yacht/engine')).magistr, tables: null, runSeed: 9 };
+    const job = { mode: 'classic' as const, profile: (await import('@yacht/engine')).magistr, tables: null, runSeed: 9, observe: false };
     const results = await three.run(job, 10, 17);
     expect(results.map((r) => r.index)).toEqual([10, 11, 12, 13, 14, 15, 16]);
   });

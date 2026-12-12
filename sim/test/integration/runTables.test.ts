@@ -29,15 +29,15 @@ describe('playMatch — one solo match of a profile, through the controllers', (
     ['classic', classicRules],
     ['color', colorRules],
   ] as const)('%s: a whole legal match, and what it tells the tables', (mode, rules) => {
-    const job: Job = { mode, profile: magistr, tables: null, runSeed: 7 };
+    const job: Job = { mode, profile: magistr, tables: null, runSeed: 7, observe: true };
     const r = playMatch(job, 3, counter());
     const n = rules.boxes.length;
     expect(r.index).toBe(3);
     expect(r.scores).toHaveLength(n);
     expect(r.scores.every((s) => s >= 0)).toBe(true);
     // after turn t, n − t boxes are open: Σ = n(n − 1)/2 Reserve observations
-    expect(r.observations.reserve).toHaveLength((n * (n - 1)) / 2);
-    expect(r.observations.upper.length).toBeGreaterThan(0);
+    expect(r.observations?.reserve).toHaveLength((n * (n - 1)) / 2);
+    expect(r.observations?.upper.length).toBeGreaterThan(0);
     // one time per decision (the clock is a counter: each takes 1)
     expect(r.decisionMs.length).toBeGreaterThanOrEqual(n);
     expect(r.decisionMs.every((t) => t === 1)).toBe(true);
@@ -46,18 +46,26 @@ describe('playMatch — one solo match of a profile, through the controllers', (
   it('one time per decision: a bot that scores after its first roll decides once a turn', () => {
     // Timmy with stopValue 0 scores at once (V + impatience ≥ 0 for him): 13 turns, 13 decisions
     const quick: Profile = { ...tema, base: { ...tema.base, stopValue: 0 } };
-    expect(playMatch({ mode: 'classic', profile: quick, tables: null, runSeed: 1 }, 0, counter()).decisionMs).toHaveLength(13);
+    expect(playMatch({ mode: 'classic', profile: quick, tables: null, runSeed: 1, observe: false }, 0, counter()).decisionMs).toHaveLength(13);
   });
 
   it('the default clock gives real times', async () => {
-    const [r] = await new InProcessRunner().run({ mode: 'classic', profile: tema, tables: null, runSeed: 1 }, 0, 1);
+    const [r] = await new InProcessRunner().run({ mode: 'classic', profile: tema, tables: null, runSeed: 1, observe: false }, 0, 1);
     expect(r?.decisionMs.every((t) => Number.isFinite(t) && t >= 0)).toBe(true);
   });
 
   it('the same job and index play the same match; another index another', () => {
-    const job: Job = { mode: 'classic', profile: magistr, tables: null, runSeed: 7 };
+    const job: Job = { mode: 'classic', profile: magistr, tables: null, runSeed: 7, observe: false };
     expect(playMatch(job, 5, counter()).scores).toEqual(playMatch(job, 5, counter()).scores);
     expect(playMatch(job, 6, counter()).scores).not.toEqual(playMatch(job, 5, counter()).scores);
+  });
+
+  it.each(['classic', 'color'] as const)('%s: unobserved, the same match — only without what it tells the tables (017)', (mode) => {
+    const job: Job = { mode, profile: magistr, tables: null, runSeed: 7, observe: true };
+    const seen = playMatch(job, 2, counter());
+    const unseen = playMatch({ ...job, observe: false }, 2, counter());
+    expect(unseen.observations).toBeNull();
+    expect({ ...unseen, observations: seen.observations }).toEqual(seen);
   });
 });
 

@@ -35,6 +35,16 @@ describe('the command line', () => {
     expect(() => parseArgs(['tables', 'classic', '--cap', '-5'])).toThrow(/--cap/);
   });
 
+  it('a seed may be 0, but no run is empty: --batch, --workers, --turns at least 1, --cap at least 2 (CODEX-REVIEW #1, #6, #7)', () => {
+    expect(() => parseArgs(['tables', 'classic', '--cap', '0'])).toThrow(/--cap/);
+    expect(() => parseArgs(['effect', 'classic', '--cap', '1'])).toThrow(/--cap/); // one observation has no variance
+    expect(parseArgs(['effect', 'classic', '--cap', '2'])).toMatchObject({ cap: 2 });
+    expect(() => parseArgs(['tables', 'classic', '--batch', '0'])).toThrow(/--batch/);
+    expect(() => parseArgs(['effect', 'classic', '--workers', '0'])).toThrow(/--workers/);
+    expect(() => parseArgs(['combos', '--turns', '0'])).toThrow(/--turns/);
+    expect(parseArgs(['combos', '--seed', '0'])).toMatchObject({ seed: 0 });
+  });
+
   it('report <mode>: every profile until its mean is within ±2 points, batches of 1,000, cap 20,000', () => {
     expect(parseArgs(['report', 'classic', '--seed', '9'])).toEqual({
       command: 'report',

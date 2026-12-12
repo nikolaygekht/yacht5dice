@@ -59,7 +59,7 @@ export const calm = (p: Profile): Profile => ({
 /** The tables are the Magister's best play. */
 const calmMagister = calm(magistr);
 
-export async function runTables(runner: MatchRunner, o: TableRunOptions, progress?: Progress): Promise<TableRun> {
+export async function runTables(runner: Pick<MatchRunner, 'run'>, o: TableRunOptions, progress?: Progress): Promise<TableRun> {
   const rules = o.mode === 'color' ? colorRules : classicRules;
   const prior = startingTables(rules);
   const iterations: Iteration[] = [];
@@ -71,14 +71,17 @@ export async function runTables(runner: MatchRunner, o: TableRunOptions, progres
     let unmet: string[];
     do {
       const from = tally.matches;
-      const job = { mode: o.mode, profile: calmMagister, tables, runSeed: o.runSeed };
+      const job = { mode: o.mode, profile: calmMagister, tables, runSeed: o.runSeed, observe: true };
       for (const r of await runner.run(job, from, Math.min(from + o.batch, o.cap))) {
+        if (!r.observations) throw new Error(`match ${r.index} came back without observations: a table run asks for them`);
         tally.add(r.observations);
         grand += r.grand;
       }
       unmet = tally.unmet(o.targets, o.share);
       progress?.(iterations.length + 1, tally.matches, unmet.length);
     } while (unmet.length > 0 && tally.matches < o.cap);
+    // no match: no cell, so none over target — the priors alone would pass for measured tables
+    if (tally.matches === 0) throw new Error(`iteration ${iterations.length + 1} played no match (batch ${o.batch}, cap ${o.cap}): no tables from nothing`);
 
     const current = { data: estimate(rules, tally, prior, o.k), tally };
     const done = previous !== null && settled(previous, current, o.share, o.allowed, o.targets);

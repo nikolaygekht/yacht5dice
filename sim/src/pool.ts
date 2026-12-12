@@ -30,6 +30,8 @@ export class WorkerPoolRunner implements MatchRunner, DominanceRunner {
   readonly #all: Worker[] = [];
 
   constructor(size: number) {
+    // with none, a run's promise would never settle and Node would exit as if it had succeeded
+    if (!Number.isInteger(size) || size < 1) throw new RangeError(`a pool needs at least one worker, not ${size}`);
     this.size = size;
     for (let i = 0; i < size; i++) {
       const worker = new Worker(new URL('./worker.ts', import.meta.url), { execArgv: ['--import', 'tsx'] });

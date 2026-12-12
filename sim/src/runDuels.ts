@@ -21,7 +21,7 @@ export interface DuelRun {
   readonly precise: boolean;
 }
 
-export async function runDuels(runner: MatchRunner, o: DuelOptions, progress?: (duels: number, halfWidth: number) => void): Promise<DuelRun> {
+export async function runDuels(runner: Pick<MatchRunner, 'duels'>, o: DuelOptions, progress?: (duels: number, halfWidth: number) => void): Promise<DuelRun> {
   const played: DuelResult[] = [];
   let result: WinShare;
   do {

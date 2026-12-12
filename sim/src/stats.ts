@@ -13,7 +13,7 @@ export interface ProfileStats {
   readonly halfWidth: number;
   /** The share of matches with the upper bonus. */
   readonly upperBonus: number;
-  /** Yachts a match: the Yacht box at 50 counts one, each Yacht bonus one more. */
+  /** Yachts a match: the Yacht box at its full points counts one, each Yacht bonus one more. */
   readonly yachtsPerMatch: number;
   /** The share of boxes written 0. */
   readonly zeroShare: number;
@@ -37,9 +37,9 @@ export function profileStats(rules: RulesConfig, results: readonly MatchResult[]
     matches: n,
     mean,
     sigma,
-    halfWidth: (1.96 * sigma) / Math.sqrt(n),
+    halfWidth: halfWidth(sigma, n),
     upperBonus: share((r) => (r.upperBonus > 0 ? 1 : 0), 1),
-    yachtsPerMatch: share((r) => (r.scores[yacht] === 50 ? 1 : 0) + r.yachtBonus / 100, 1),
+    yachtsPerMatch: share((r) => (r.scores[yacht] === rules.points.yacht ? 1 : 0) + r.yachtBonus / rules.yachtBonus, 1),
     zeroShare: share((r) => r.scores.filter((s) => s === 0).length, rules.boxes.length),
     // Classic: no colour boxes, 0 / 0 — NaN
     colourScored: share((r) => colour.filter((i) => (r.scores[i] as number) > 0).length, colour.length),
@@ -67,7 +67,7 @@ export function winShare(duels: readonly { readonly grands: readonly [number, nu
   return {
     duels: n,
     share,
-    halfWidth: (1.96 * Math.sqrt(variance)) / Math.sqrt(n),
+    halfWidth: halfWidth(Math.sqrt(variance), n),
     meanA: duels.reduce((s, d) => s + d.grands[0], 0) / n,
     meanB: duels.reduce((s, d) => s + d.grands[1], 0) / n,
   };
@@ -87,7 +87,12 @@ export function paired(a: readonly number[], b: readonly number[]): Paired {
   const d = a.map((x, i) => x - (b[i] as number));
   const mean = d.reduce((s, x) => s + x, 0) / n;
   const variance = d.reduce((s, x) => s + (x - mean) * (x - mean), 0) / (n - 1);
-  return { n, mean, halfWidth: (1.96 * Math.sqrt(variance)) / Math.sqrt(n) };
+  return { n, mean, halfWidth: halfWidth(Math.sqrt(variance), n) };
+}
+
+/** The 95% half-width of a mean, 1.96 σ / √n; infinite below two observations, which have no sample σ (as `Tally`'s cells). */
+function halfWidth(sigma: number, n: number): number {
+  return n < 2 ? Number.POSITIVE_INFINITY : (1.96 * sigma) / Math.sqrt(n);
 }
 
 /**
