@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-12 · **Steps `001-skeleton` to `019-match-turn` are committed (016–019 not
-pushed yet); step `020-app-lineup` is closed and green, not yet committed.**
+**Updated:** 2026-12-12 · **Steps `001-skeleton` to `020-app-lineup` are committed and pushed; the
+tree is clean. Next: `021-pwa`.**
 
 ## 1. What is ready
 

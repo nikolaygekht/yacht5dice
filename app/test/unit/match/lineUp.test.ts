@@ -1,21 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { Match, battle, classicRules, duplicate, firstSeat, freeGame, roster } from '@yacht/engine';
-import { OPPONENTS, inTurnOrder, lineUpFor, modeRules, profileOf, seatKinds, type LineUp } from '../../../src/match/lineUp';
+import { OPPONENTS, inTurnOrder, modeRules, profileOf, seatKinds, type LineUp } from '../../../src/match/lineUp';
 
-describe('lineUpFor', () => {
-  it('with no opponent: the solo Free game, the person alone (§7.1)', () => {
-    expect(lineUpFor(null)).toEqual({ mode: 'freeGame', seats: [{ kind: 'person' }] });
-  });
+const alone: LineUp = { mode: 'freeGame', seats: [{ kind: 'person' }] };
+const versusMargo: LineUp = { mode: 'battle', seats: [{ kind: 'person' }, { kind: 'bot', id: 'margo' }] };
 
-  it('with an opponent: a Battle, the person first, then the bot (§7.2)', () => {
-    expect(lineUpFor('margo')).toEqual({ mode: 'battle', seats: [{ kind: 'person' }, { kind: 'bot', id: 'margo' }] });
-  });
-
+describe('the line-up’s shapes (CODEX-REVIEW B)', () => {
   it('gives the engine a line-up its mode allows', () => {
-    for (const lineUp of [lineUpFor(null), lineUpFor('lekha')]) {
+    for (const lineUp of [alone, versusMargo, { ...versusMargo, mode: 'duplicate' as const }]) {
       expect(() => new Match({ rules: classicRules, mode: modeRules(lineUp.mode), lineUp: seatKinds(lineUp), seed: 1 })).not.toThrow();
     }
-    expect(seatKinds(lineUpFor('lekha'))).toEqual(['human', 'bot']);
+    expect(seatKinds(versusMargo)).toEqual(['human', 'bot']);
+  });
+
+  it('has no other shape: no bot alone, no bot in Free game, no third seat, no nameless pair', () => {
+    // @ts-expect-error a bot alone
+    const botAlone: LineUp = { mode: 'freeGame', seats: [{ kind: 'bot', id: 'margo' }] };
+    // @ts-expect-error a bot in Free game
+    const botFree: LineUp = { mode: 'freeGame', seats: [{ kind: 'person' }, { kind: 'bot', id: 'margo' }] };
+    // @ts-expect-error a third seat
+    const three: LineUp = { mode: 'battle', seats: [{ kind: 'person' }, { kind: 'bot', id: 'margo' }, { kind: 'bot', id: 'tema' }] };
+    // @ts-expect-error two people without names
+    const nameless: LineUp = { mode: 'freeGame', seats: [{ kind: 'person' }, { kind: 'person' }] };
+    expect([botAlone, botFree, three, nameless]).toHaveLength(4);
   });
 });
 
@@ -45,7 +52,7 @@ describe('inTurnOrder — who moves first (GAME-DESIGN §7.1–7.3)', () => {
   });
 
   it('with a bot, and alone, the line-up is as it was: the person first', () => {
-    for (const lineUp of [lineUpFor('margo'), { ...lineUpFor('margo'), mode: 'duplicate' as const }, lineUpFor(null)]) {
+    for (const lineUp of [versusMargo, { ...versusMargo, mode: 'duplicate' as const }, alone]) {
       for (const seed of [0, 1, 2, 3]) expect(inTurnOrder(lineUp, seed)).toBe(lineUp);
     }
   });

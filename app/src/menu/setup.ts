@@ -36,7 +36,7 @@ export function isAvailable(mode: MenuMode): mode is ModeName {
 }
 
 /** Whether the mode is played against a bot, so an opponent is chosen. */
-export function againstBot(mode: ModeName): boolean {
+export function againstBot(mode: ModeName): mode is 'battle' | 'duplicate' {
   return mode !== 'freeGame';
 }
 

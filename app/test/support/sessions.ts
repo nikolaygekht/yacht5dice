@@ -4,11 +4,12 @@ import type { ModeRules } from '@yacht/engine';
 import type { Decider } from '../../src/bot/Decider';
 import { LocalDecider } from '../../src/bot/LocalDecider';
 import type { RulesName } from '../../src/launch';
-import { lineUpFor, type OpponentId } from '../../src/match/lineUp';
+import type { OpponentId } from '../../src/match/lineUp';
 import { MatchSession } from '../../src/match/MatchSession';
 import type { Pace } from '../../src/match/Pace';
 import type { SeedSource } from '../../src/seed';
 import { instantPace } from './paces';
+import { soloLineUp, versusLineUp } from './views';
 
 interface Options {
   readonly rules: RulesName;
@@ -22,5 +23,5 @@ interface Options {
 }
 
 export function session({ rules, seed = 1, seeds = () => 2, mode, opponent = null, decider = new LocalDecider(), pace = instantPace, debug = false }: Options): MatchSession {
-  return new MatchSession({ rules, lineUp: lineUpFor(opponent), debug, seed, seeds, decider, pace, ...(mode ? { mode } : {}) });
+  return new MatchSession({ rules, lineUp: opponent === null ? soloLineUp : versusLineUp(opponent), debug, seed, seeds, decider, pace, ...(mode ? { mode } : {}) });
 }

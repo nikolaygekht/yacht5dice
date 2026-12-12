@@ -105,6 +105,23 @@ describe('face to face (§7.1, D-042)', () => {
     expect(screen.getByText(verdict)).toBeTruthy();
   });
 
+  it('a name typed with markup is shown as its characters, never as markup — on the panels, the tray, the card and the end (layer 3, CODEX-REVIEW input boundaries)', async () => {
+    const names: [string, string] = ['<b>Anna</b>', '<img src=x>'];
+    await faceToFace(3, names);
+    const literal = () => {
+      for (const name of names) expect(screen.getAllByText(name).length).toBeGreaterThan(0);
+      expect(document.querySelector('main b, main img')).toBeNull();
+    };
+    literal();
+    while (heading() !== 'Match over') {
+      await key('Enter');
+      await key('ArrowDown');
+      await key('Enter');
+    }
+    literal();
+    expect(screen.getByText(/^(<b>Anna<\/b>|<img src=x>) wins$|^A draw$/)).toBeTruthy();
+  });
+
   it('empty names play as "Player 1" and "Player 2" (layer 3)', async () => {
     await faceToFace(4, ['   ', '']);
     expect(within(card()).getByText('Player 1')).toBeTruthy();

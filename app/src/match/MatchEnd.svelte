@@ -2,6 +2,7 @@
   // Boundary: the match's end (D-025) — the final total; with two players who won, both totals and by
   // how much (step 012; face to face by name, D-042); on full screen the breakdown, a column a seat,
   // where the dice tray was. The whole card stays beside it (MatchScreen), and "Play again" below it.
+  // Who won and by how much is the view's outcome, from the engine's standings; the words are here.
   import type { Totals } from '@yacht/engine';
   import { t, whoName } from '../strings';
   import { rulesConfig } from '../launch';
@@ -12,8 +13,9 @@
   const first = $derived(view.seats[0]);
   const second = $derived(view.seats[1]);
   const totals = $derived(first?.totals ?? view.totals);
-  const margin = $derived(second ? totals.grand - second.totals.grand : 0);
-  const winner = $derived(margin > 0 ? first : margin < 0 ? second : null);
+  const outcome = $derived(view.outcome);
+  const margin = $derived(outcome.kind === 'win' ? outcome.margin : 0);
+  const winner = $derived(outcome.kind === 'win' ? view.seats[outcome.seat] : null);
   const verdict = $derived(
     !winner
       ? t('end.draw')
@@ -21,7 +23,7 @@
         ? t('end.youWin')
         : t('end.theyWin', { name: whoName(winner.who, 'short') }),
   );
-  const by = $derived(Math.abs(margin) === 1 ? t('end.byOne') : t('end.by', { points: Math.abs(margin) }));
+  const by = $derived(margin === 1 ? t('end.byOne') : t('end.by', { points: margin }));
   const plus = (points: number): string => (points > 0 ? `+${points}` : '—');
   const parts = $derived<[string, (x: Totals) => string][]>([
     [t('end.upper'), (x) => String(x.upper)],

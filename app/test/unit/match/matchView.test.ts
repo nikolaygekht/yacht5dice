@@ -305,3 +305,34 @@ describe('matchView — face to face: "me" is the person to play (D-042)', () =>
     expect(view).toMatchObject({ me: 0, canRoll: false, dice: null });
   });
 });
+
+describe('matchView — the outcome, from the standings (GAME-DESIGN §2.2; CODEX-REVIEW C)', () => {
+  /** Two people: the first rolls 33355, the second 12346; each writes the box given, round 1. */
+  function afterRoundOne(first: BoxId, second: BoxId): MatchView {
+    const each = (faces: string): Script => Array.from({ length: 13 }, () => [dice(faces)]);
+    const match = new Match({ rules: classicRules, mode: scriptedSeats(each('33355'), each('12346')), lineUp: ['human', 'human'], seed: 1 });
+    const turns = new TurnController(match);
+    turns.begin().roll();
+    turns.finish(first);
+    turns.begin().roll();
+    turns.finish(second);
+    return matchView(match, turns.turn, faceToFace('classic'));
+  }
+
+  it('the first seat ahead: its seat and by how much — Full House 25 against Chance 16', () => {
+    expect(afterRoundOne('fullHouse', 'chance').outcome).toEqual({ kind: 'win', seat: 0, margin: 9 });
+  });
+
+  it('the second seat ahead — Aces 0 against Chance 16', () => {
+    expect(afterRoundOne('aces', 'chance').outcome).toEqual({ kind: 'win', seat: 1, margin: 16 });
+  });
+
+  it('equal totals: a draw — a Large Straight 0 against a Yacht 0', () => {
+    expect(afterRoundOne('largeStraight', 'yacht').outcome).toEqual({ kind: 'draw' });
+  });
+
+  it('one person alone: solo', () => {
+    const { match, turns } = start(classicRules, classicScript);
+    expect(matchView(match, turns.turn, solo('classic')).outcome).toEqual({ kind: 'solo' });
+  });
+});

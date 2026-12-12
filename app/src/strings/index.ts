@@ -1,6 +1,5 @@
 import type { BoxId, RulesConfig, Tier } from '@yacht/engine';
-import type { OpponentId, Who } from '../match/lineUp';
-import type { MenuMode } from '../menu/setup';
+import type { ModeName, OpponentId, Who } from '../match/lineUp';
 import { en } from './en';
 
 /** A key of the string table. Another language is a table typed `Record<StringKey, string>`. */
@@ -23,7 +22,7 @@ export function opponentName(id: OpponentId, length: 'full' | 'short' = 'full'):
   return length === 'full' ? t(`opponent.${id}`) : t(`opponentShort.${id}`);
 }
 
-export function modeName(mode: MenuMode): string {
+export function modeName(mode: ModeName): string {
   return t(`mode.${mode}`);
 }
 

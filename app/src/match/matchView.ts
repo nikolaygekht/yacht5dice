@@ -3,7 +3,8 @@
 // on the table would score in it (P-3), each seat's column of the card, a bot's turn as the session
 // shows it (D-028), the end. A projection of the engine's match, its open turn and what the session
 // shows; every score comes from the engine. "Me" is the person whose turn it is — face to face, the
-// one of the two to play (D-042); otherwise the one person, seat 0.
+// one of the two to play (D-042); otherwise the one person, seat 0. Who leads, and by how much, is the
+// engine's standings (§2.2); how it is said is the screen's.
 import {
   COLOR_BOXES,
   DIE_INDEXES,
@@ -11,6 +12,7 @@ import {
   ResultController,
   ScoringController,
   UPPER_BOXES,
+  standings,
   type BoxId,
   type DieColor,
   type Face,
@@ -102,8 +104,13 @@ export interface MatchView {
   readonly isOver: boolean;
   /** A bot's turn being shown; while it is, the person can only skip. */
   readonly bot: BotTurnView | null;
+  /** Who leads by the standings — at the end, who won. */
+  readonly outcome: Outcome;
   readonly debug: boolean;
 }
+
+/** One person alone; two level; or the seat ahead, by `margin` points. */
+export type Outcome = { readonly kind: 'solo' } | { readonly kind: 'draw' } | { readonly kind: 'win'; readonly seat: number; readonly margin: number };
 
 const SECTIONS: readonly (readonly [SectionId, readonly BoxId[]])[] = [
   ['upper', UPPER_BOXES],
@@ -116,7 +123,8 @@ const BEST = 3;
 export function matchView(match: Match, turn: RollController | null, setup: ViewSetup, shown: Shown = NOTHING_SHOWN): MatchView {
   const bot = shown.bot ? botTurnView(shown.bot, opponentAt(setup.lineUp, shown.bot.seat)) : null;
   const onTurn = bot ? bot.seat : (match.current?.seat ?? null);
-  const me = onTurn !== null && setup.lineUp.seats[onTurn]?.kind === 'person' ? onTurn : firstPerson(setup.lineUp);
+  // seat 0 is a person in every line-up (lineUp.ts)
+  const me = onTurn !== null && setup.lineUp.seats[onTurn]?.kind === 'person' ? onTurn : 0;
   const card = cardOf(match, me);
   const mine = onTurn === me ? turn : null; // my open turn, if it is mine
   const roll = mine?.dice ?? null;
@@ -173,21 +181,22 @@ export function matchView(match: Match, turn: RollController | null, setup: View
     upperThreshold: match.rules.upperBonus.threshold,
     isOver: match.isOver,
     bot,
+    outcome: outcomeOf(match),
     debug: setup.debug,
   };
+}
+
+function outcomeOf(match: Match): Outcome {
+  const [first, second] = standings(match.seats.map((s) => s.card));
+  if (!first || !second) return { kind: 'solo' };
+  if (first.place === second.place) return { kind: 'draw' };
+  return { kind: 'win', seat: first.seat, margin: first.grand - second.grand };
 }
 
 function opponentAt(lineUp: LineUp, seat: number) {
   const who = lineUp.seats[seat];
   if (who?.kind !== 'bot') throw new Error(`seat ${seat} is not a bot's: no bot's turn to show there`);
   return who.id;
-}
-
-/** The first person's seat: every line-up has one. */
-function firstPerson(lineUp: LineUp): number {
-  const seat = lineUp.seats.findIndex((who) => who.kind === 'person');
-  if (seat < 0) throw new Error('a line-up has a person');
-  return seat;
 }
 
 function cardOf(match: Match, seat: number): Scorecard {
