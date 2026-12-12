@@ -2,7 +2,8 @@
 // (started with the app, so its cold start hides behind the person's first turn; terminated if it
 // fails, the page deciding from then on — D-030), the factory of a session per match with the real
 // seed source and pace (step 015), the first screen — the menu, or the match the address names
-// (D-041) — mounted on the page. Nothing else constructs a boundary.
+// (D-041) — mounted on the page; the service worker registered, so the game plays offline (step 021).
+// Nothing else constructs a boundary.
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -11,6 +12,7 @@ import '@fontsource/unbounded/500.css';
 import '@fontsource/unbounded/700.css';
 import './app.css';
 import { mount } from 'svelte';
+import { registerSW } from 'virtual:pwa-register';
 import App from './App.svelte';
 import { LocalDecider } from './bot/LocalDecider';
 import { WorkerDecider } from './bot/WorkerDecider';
@@ -18,6 +20,7 @@ import { parseLaunch } from './launch';
 import { MatchSession } from './match/MatchSession';
 import { DEFAULT_SETUP, lineUpOf, type Setup } from './menu/setup';
 import { MENU, matchOf } from './navigation';
+import { browserInstall, workerUpdates } from './pwa/sources';
 import { timerPace } from './match/Pace';
 import { cryptoSeed } from './seed';
 
@@ -67,4 +70,6 @@ const start =
         opponent: launch.opponent ?? DEFAULT_SETUP.opponent,
       })
     : MENU;
-mount(App, { target, props: { start, play } });
+// before the app mounts: the browser may offer its install prompt as soon as the page loads
+const pwa = { install: browserInstall(window), updates: workerUpdates(registerSW) };
+mount(App, { target, props: { start, play, pwa } });

@@ -3,16 +3,33 @@
   // and disabled until something is behind it ("soon"); the opponents with their tiers, each opening
   // the new game as a Battle against them. A phone: one column — the brand, Continue, New game, the
   // items, a strip of portraits. Full screen: the brand and the items on the left; Continue, the
-  // opponents and the modes on the right.
+  // opponents and the modes on the right. Step 021 (D-045): Install under the items, where it can do
+  // something — the browser's own prompt, or the iPhone's steps; a new version above them all.
   import type { OpponentId } from '../match/lineUp';
   import Portrait from '../portraits/Portrait.svelte';
   import { modeName, opponentName, t, tierName } from '../strings';
+  import type { InstallOffer } from '../pwa/offers';
+  import InstallSteps from './InstallSteps.svelte';
   import Logo from './Logo.svelte';
   import { opponentCards } from './opponents';
   import { MODES } from './setup';
   import Soon from './Soon.svelte';
 
-  let { onnew }: { onnew: (opponent: OpponentId | null) => void } = $props();
+  interface Props {
+    onnew: (opponent: OpponentId | null) => void;
+    install?: InstallOffer;
+    updateReady?: boolean;
+    oninstall?: () => void;
+    onupdate?: () => void;
+  }
+  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {} }: Props = $props();
+
+  let stepsOpen = $state(false);
+  /** The browser's own prompt, or the steps where there is none (D-045). */
+  function installClicked(): void {
+    if (install === 'steps') stepsOpen = true;
+    else oninstall();
+  }
 
   const classic = opponentCards('classic');
   const color = opponentCards('color');
@@ -28,6 +45,13 @@
 
 <main class="menu">
   <div class="left">
+    {#if updateReady}
+      <div class="update" role="status">
+        <span class="update-text"><b>{t('update.title')}</b><span>{t('update.text')}</span></span>
+        <button type="button" class="restart" onclick={onupdate}>{t('update.restart')}</button>
+      </div>
+    {/if}
+
     <header class="brand">
       <span class="phone-only"><Logo width={240} /></span>
       <span class="desk-only"><Logo width={300} /></span>
@@ -46,6 +70,17 @@
         </button>
       {/each}
     </div>
+
+    {#if install}
+      <button type="button" class="install" onclick={installClicked}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14" /></svg>
+        <span class="install-text">
+          <b>{t('menu.install')}</b>
+          <span class="phone-only">{t('menu.installPhone')}</span>
+          <span class="desk-only">{t('menu.installDesk')}</span>
+        </span>
+      </button>
+    {/if}
   </div>
 
   <div class="right">
@@ -86,6 +121,8 @@
   </div>
 </main>
 
+<InstallSteps open={stepsOpen} onclose={() => (stepsOpen = false)} />
+
 <style>
   .menu {
     display: flex;
@@ -123,8 +160,12 @@
     order: 4;
   }
 
-  .opponents {
+  .install {
     order: 5;
+  }
+
+  .opponents {
+    order: 6;
     margin-top: auto;
   }
 
@@ -158,7 +199,76 @@
     cursor: pointer;
   }
 
+  .update {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 14px;
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    background: var(--card);
+  }
+
+  .update-text,
+  .install-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .update-text b,
+  .install-text b {
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .restart {
+    margin-left: auto;
+    flex: none;
+    min-height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--card);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .install {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 6px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .install-text b {
+    font-size: 15px;
+  }
+
+  .install svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   .new:focus-visible,
+  .restart:focus-visible,
+  .install:focus-visible,
   .opponent:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
@@ -270,6 +380,7 @@
     .continue,
     .new,
     .items,
+    .install,
     .opponents {
       order: 0;
     }

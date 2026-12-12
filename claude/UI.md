@@ -35,6 +35,8 @@ P-4 (the new-game screens) is adopted, with the menus' other rules, in D-041 (st
 | # | Screen | File | Contents |
 |---|--------|------|----------|
 | 1 | Main menu | `Main.dc.html` | *Yacht Dice Game* logo; Continue game, disabled "soon"; New game; High scores / Opponents / Rules / Settings, disabled "soon" (D-041); a strip of portraits — one opens the new game as a Battle against them |
+| 1b | Main menu: install, a new version | `MainInstall.dc.html` | step 021, D-045. "Install the game — plays offline, opens like an app" under the other items: only where it can do something (the browser's own prompt, or the iPhone's steps), gone once installed. "A new version is ready" with Restart at the top — on the main menu only, never in a match |
+| 1c | Install on iPhone or iPad | `InstallSteps.dc.html` | step 021, D-045. A modal over the menu: tap Share in Safari's toolbar, choose Add to Home Screen, tap Add — with a picture of the toolbar, Share ringed; Got it has the focus, Esc closes |
 | 2 | Mode and rules | `NewGame.dc.html` | Free game / Battle / Duplicate; Classic (13 boxes) / Color (17 boxes, colored dice). In Free game — the players: Solo, or Face to face with two names typed ("Player 1", "Player 2" if left empty; D-042) |
 | 3 | Choose opponent | `Opponent.dc.html` | a large card for the selected one: portrait, name, description, tier in Classic and in Color (basic / strong / top, the rules chosen marked — D-041); a grid of all seven with the tier for the chosen rules; Start battle (Start duplicate for a Duplicate) |
 | 4 | Match: rolling | `Game.dc.html` | turn N of 13/17; both players' scores and upper section progress (x / 63); the opponent's line; dice tray, hold = tap a die; "You can score" hint (three best boxes); Roll button with rolls left |
@@ -56,6 +58,7 @@ is used, in a centred column up to 560 px wide (D-039).
 | # | Screen | File | Contents |
 |---|--------|------|----------|
 | 1 | Main menu | `DeskMenu.dc.html` | logo, New game and the disabled items ("soon") on the left; on the right — Continue game ("soon"), the opponents with their tiers (Classic · Color), each opening a Battle against them, the three modes. No Quit (D-041) |
+| 1b | Main menu: install, a new version | `DeskMenuInstall.dc.html` | step 021, D-045. "Install the game — plays offline, in its own window" under the left column's items (Chrome, Edge: the browser's own prompt); "A new version is ready" with Restart above the logo |
 | 2 | New game | `DeskSetup.dc.html` | one screen (P-4, D-041): 1 · Mode, 2 · Rules, 3 · Opponent (Battle, Duplicate) or Players (Free game: solo or face to face with two names, D-042); summary and Start at the bottom |
 | 3 | Match | `DeskGame.dc.html` | three columns: players and line \| dice tray \| scorecard, always visible. The sketch is playable: rolling, holding, scoring all 17 boxes, bonus, scoring, turn change. Key hints and the selected die's dashed frame (D-026) |
 | 3b | Match: the bot's turn | `DeskBotTurn.dc.html` | step 012, D-028. The same three columns: the bot's panel "playing" and its last turn's summary \| the tray with its dice and, beneath, the reason (the move, the aim; the quirk and the options weighed with their values only with `?debug`, D-033, D-035) and "Skip to the end" (Enter) \| the card, the box it has just written marked in its column |
@@ -71,6 +74,12 @@ is used, in a centred column up to 560 px wide (D-039).
 | `Portrait.dc.html` | reusable portrait component: `who`, `size`, `shape` (circle / square) |
 
 ---
+
+### 2.4 App icon
+
+| File | Contents |
+|------|----------|
+| `AppIcon.dc.html` | step 021, D-045: the logo's red, green and blue dice, five pips each (a Yacht), the ink outline and its offset shadow, on the paper. Any (512, 192, rounded on its own); maskable (512, full bleed, the dice in the middle 80%), also the iPhone's 180, opaque; the tab's favicon at 32 and 16; the short name under it, "Yacht Dice" |
 
 ## 3. Characters
 

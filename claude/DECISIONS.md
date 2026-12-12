@@ -876,6 +876,50 @@ pressing Enter still rolls. The arrows and Esc stay the game's.
 tapped, and the keys would stop working after every tap. *Menu alone exempt*: the same fault on every
 other control reached by Tab.
 
+
+### D-045 · The PWA in one step, its screens included; the icon from the logo
+*2026-12-12*
+
+**Context.** Step 021 is the PWA (D-043). `BUILD-PLAN.md` §3.3 asks for more than the manifest and
+offline: an Install item through `beforeinstallprompt`, a picture of the steps on an iPhone, and a
+new version offered only between matches. None of these screens is sketched, and there is no icon.
+
+**Decision.** The user's: **all of it in 021**, the screens sketched first. **The icon is drawn from
+the logo** — its coloured dice on the paper background (the user's). Following §3.3: the Install
+item is in the main menu and only where it can do something — the browser's own prompt where there
+is one, the iPhone's steps on an iPhone or iPad Safari, nothing once installed; a new version is
+offered on the main menu only, so never mid-turn.
+
+**Rejected.** *Two steps, offline first and the screens after*: the user's choice was one. *An
+install banner over the match*: it would cover the game; the menu is where one goes between games.
+*Reloading for a new version without asking*: a reload mid-match loses the match until `SAVE`.
+
+
+### D-046 · The game on our website: home.gekht.us/e/yacht/, copied by hand
+*2026-12-12*
+
+**Context.** `BUILD-PLAN.md` §7 left the game's path open, and how a build gets there. The PWA (021)
+needs https, which our home server's nginx already has for `home.gekht.us`; its `/e/` serves the
+host's `/var/www/html/e/` straight from disk, where R2's bench was put (011).
+
+**Decision.** The user's: **https://home.gekht.us/e/yacht/**, the folder `/var/www/html/e/yacht/` on
+`app-server` (192.168.1.13), owned by our user, so a build is copied without sudo or a restart:
+`npm run build`, then `tar -cf - -C app/dist . | ssh 192.168.1.13 'tar -xf - -C
+/var/www/html/e/yacht'`. The build stays path-free (021), so the path could change — at the cost of
+installing it again.
+
+**The headers** (`BUILD-PLAN.md` §3.4). The nginx there served `manifest.webmanifest` as
+`application/octet-stream` and `sw.js` with no `Cache-Control`. Its config is
+`/docker/nginx/src/nginx.conf` on the server, built into the container's image: two exact locations
+were added to the `home.gekht.us` block — `/e/yacht/sw.js` and `/e/yacht/manifest.webmanifest`
+with `Cache-Control: no-cache`, the manifest as `application/manifest+json`, HSTS repeated (an
+`add_header` there replaces the server's). Tested first with the same `nginx:1.31.6` image (`nginx
+-t`; the old config and the new side by side); the user rebuilt and restarted the container. The old
+config is beside it, `nginx.conf.bak-20261212`.
+
+**Rejected.** *`/e/yacht-bench/game/`*: no sudo needed, but an address a player keeps. *Replacing the
+bench*: it may be wanted again for R2.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

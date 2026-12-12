@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- The app icon (step 021, D-045, UI.md §2.4): the logo's red, green and blue dice, five pips each, on the paper. -->
+<rect width="512" height="512" rx="112" fill="#F4EFE6"/>
+<g transform="translate(256 262)">
+  <g transform="translate(-100 -58) rotate(-12)">
+    <rect x="-76" y="-76" width="168" height="168" rx="34" fill="#1F2A44"/>
+    <rect x="-84" y="-84" width="168" height="168" rx="34" fill="#C8392F" stroke="#1F2A44" stroke-width="10"/>
+    <circle cx="-44" cy="-44" r="15" fill="#FFFDF8"/><circle cx="44" cy="-44" r="15" fill="#FFFDF8"/><circle cx="0" cy="0" r="15" fill="#FFFDF8"/><circle cx="-44" cy="44" r="15" fill="#FFFDF8"/><circle cx="44" cy="44" r="15" fill="#FFFDF8"/>
+  </g>
+  <g transform="translate(102 -58) rotate(11)">
+    <rect x="-76" y="-76" width="168" height="168" rx="34" fill="#1F2A44"/>
+    <rect x="-84" y="-84" width="168" height="168" rx="34" fill="#2C5BB8" stroke="#1F2A44" stroke-width="10"/>
+    <circle cx="-44" cy="-44" r="15" fill="#FFFDF8"/><circle cx="44" cy="-44" r="15" fill="#FFFDF8"/><circle cx="0" cy="0" r="15" fill="#FFFDF8"/><circle cx="-44" cy="44" r="15" fill="#FFFDF8"/><circle cx="44" cy="44" r="15" fill="#FFFDF8"/>
+  </g>
+  <g transform="translate(0 64) rotate(-4)">
+    <rect x="-76" y="-76" width="168" height="168" rx="34" fill="#1F2A44"/>
+    <rect x="-84" y="-84" width="168" height="168" rx="34" fill="#2E7D4F" stroke="#1F2A44" stroke-width="10"/>
+    <circle cx="-44" cy="-44" r="15" fill="#FFFDF8"/><circle cx="44" cy="-44" r="15" fill="#FFFDF8"/><circle cx="0" cy="0" r="15" fill="#FFFDF8"/><circle cx="-44" cy="44" r="15" fill="#FFFDF8"/><circle cx="44" cy="44" r="15" fill="#FFFDF8"/>
+  </g>
+</g>
+</svg>

@@ -152,6 +152,39 @@
       "w": 1440,
       "x": 9120,
       "y": 1640
+    },
+    "MainInstall.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1b · Main menu: install, a new version (step 021)",
+      "w": 390,
+      "x": 4690,
+      "y": 0
+    },
+    "InstallSteps.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1c · Install on iPhone or iPad (step 021)",
+      "w": 390,
+      "x": 5160,
+      "y": 0
+    },
+    "DeskMenuInstall.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 1b · Main menu: install, a new version (step 021)",
+      "w": 1440,
+      "x": 10640,
+      "y": 1640
+    },
+    "AppIcon.dc.html": {
+      "h": 640,
+      "title": "App icon (step 021)",
+      "w": 1200,
+      "x": 1800,
+      "y": 3140
     }
   },
   "createdOnFiles": {
@@ -178,7 +211,7 @@
     },
     "desk": {
       "kind": "title1",
-      "maxW": 10600,
+      "maxW": 12100,
       "text": "Full screen: tablet in landscape and PC",
       "w": 240,
       "x": 0,
@@ -186,7 +219,7 @@
     },
     "rivals": {
       "kind": "title1",
-      "maxW": 1720,
+      "maxW": 3050,
       "text": "Opponents",
       "w": 240,
       "x": 0,
@@ -194,7 +227,7 @@
     },
     "screens": {
       "kind": "title1",
-      "maxW": 4700,
+      "maxW": 5600,
       "text": "Phone: the player's path",
       "w": 240,
       "x": 0,
@@ -219,7 +252,11 @@
     "Leave.dc.html",
     "DeskLeave.dc.html",
     "FaceToFace.dc.html",
-    "DeskFaceToFace.dc.html"
+    "DeskFaceToFace.dc.html",
+    "MainInstall.dc.html",
+    "InstallSteps.dc.html",
+    "DeskMenuInstall.dc.html",
+    "AppIcon.dc.html"
   ],
   "pages": [],
   "title": "Yacht Dice Game — interface sketches"

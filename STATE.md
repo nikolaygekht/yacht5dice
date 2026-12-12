@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-12 · **Steps `001-skeleton` to `020-app-lineup` are committed and pushed; the
-tree is clean. Next: `021-pwa`.**
+**Updated:** 2026-12-12 · **Steps `001-skeleton` to `021-pwa` are committed and pushed; the tree is
+clean. The game is at https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -12,7 +12,7 @@ tree is clean. Next: `021-pwa`.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-044** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-046** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -27,7 +27,8 @@ tree is clean. Next: `021-pwa`.**
   adopted with the menus (D-041), the modes after them (D-040); the bots' risk to be fixed first, in 013 (D-036); the full screen from
   960 px (D-039); at most two players, face to face on one device (D-042); the code review fixed
   in full, in four steps before the PWA (D-043); Enter and Space on a keyboard-focused control are
-  its own (D-044).
+  its own (D-044); the PWA in one step with its screens, the icon from the logo (D-045); the game at
+  https://home.gekht.us/e/yacht/ (D-046).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -161,10 +162,18 @@ tree is clean. Next: `021-pwa`.**
   whole review is now fixed. I went on through 018–020 without stopping, which the user had not asked
   for; the user then asked to finish 020 and stop. The user played 019–020 by hand: good; the four
   steps committed a commit each and pushed with 016.
+- **Step `021-pwa`** (D-045): sketches reviewed (the icon from the logo, Install in the menu, the
+  iPhone's steps, a new version on the menu only); icons rendered by Playwright, `vite-plugin-pwa`,
+  the offers and the screens. `npm run verify` green (unit 652, integration 261, e2e 92). The user
+  installed it locally. Put on our website (**D-046**): https://home.gekht.us/e/yacht/ — installable
+  and offline in Chromium there; the server's nginx now serves `sw.js` and the manifest `no-cache`,
+  the manifest as `application/manifest+json`.
 
 ## 3. Next
 
-- **Step 021** — the PWA.
+- **`SAVE`** next: a match kept after every write, Continue game, high scores (`BUILD-PLAN.md` §4,
+  R4); then a new version can be offered between turns too.
+- By hand: the PWA on a phone and real Safari's Add to Home Screen, at https://home.gekht.us/e/yacht/.
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
   `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`,
   `sim/src/stats.ts`, `choose.ts`, `BotTurnPlayer.ts`, `matchView.ts` (D-018).

@@ -6,7 +6,8 @@
   // selection (selection.ts) to the session, reading the view again whenever the session says it
   // changed. The keys of D-026 are taken from the whole window, their default prevented, only on the
   // match with no question open: the menus and the dialog keep the browser's own keys. Enter and Space
-  // on a control the keyboard focused are that control's (D-044).
+  // on a control the keyboard focused are that control's (D-044). The main menu offers to install the
+  // game and a new version; only there, so never mid-turn (D-045).
   import { untrack } from 'svelte';
   import { version } from '@yacht/engine';
   import { t } from './strings';
@@ -18,8 +19,27 @@
   import NewGame from './menu/NewGame.svelte';
   import type { Setup } from './menu/setup';
   import * as nav from './navigation';
+  import { installOffer } from './pwa/offers';
+  import { NO_INSTALL, NO_UPDATES, type InstallSource, type UpdateSource } from './pwa/sources';
 
-  let { start, play }: { start: nav.Screen; play: (setup: Setup) => MatchSession } = $props();
+  interface Props {
+    start: nav.Screen;
+    play: (setup: Setup) => MatchSession;
+    pwa?: { install: InstallSource; updates: UpdateSource };
+  }
+  let { start, play, pwa = { install: NO_INSTALL, updates: NO_UPDATES } }: Props = $props();
+
+  let pwaChanges = $state(0);
+  $effect(() => pwa.install.subscribe(() => (pwaChanges += 1)));
+  $effect(() => pwa.updates.subscribe(() => (pwaChanges += 1)));
+  const install = $derived.by(() => {
+    void pwaChanges;
+    return installOffer(pwa.install.facts());
+  });
+  const updateReady = $derived.by(() => {
+    void pwaChanges;
+    return pwa.updates.ready();
+  });
 
   let screen = $state.raw<nav.Screen>(untrack(() => start));
   let session = $state.raw<MatchSession | null>(untrack(() => (start.kind === 'match' ? play(start.setup) : null)));
@@ -90,7 +110,13 @@
 
 <div data-engine-version={version()}>
   {#if screen.kind === 'menu'}
-    <MainMenu onnew={(opponent) => go(nav.newGame(screen, opponent))} />
+    <MainMenu
+      onnew={(opponent) => go(nav.newGame(screen, opponent))}
+      {install}
+      {updateReady}
+      oninstall={() => void pwa.install.prompt()}
+      onupdate={() => pwa.updates.apply()}
+    />
   {:else if screen.kind === 'newGame'}
     <NewGame
       step={screen.step}

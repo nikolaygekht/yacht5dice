@@ -121,7 +121,7 @@ what each step needs. **A capability is done when its gate passes**; when a step
 | `MATCH` | Turn and match flow; Free game, Battle, Duplicate | §2, §7 | **P1** | done (002, 003) — engine only; screens are `APP-MATCH` | — |
 | `BOT-CORE` | Value of a box, hold evaluation, horizon, profiles, standings | §8.1–8.7, §8.10 | **P1** | done — the decision in both modes at every horizon (004, 005), the standings (007); its time on phones measured (011); no dominated option chosen, by the criterion or by layer 1, two temperatures recalibrated (013, D-036–D-038); the decision's code split into its steps, no decision changed (018) | — |
 | `SIM` | Simulator, `UpperTable` / `Reserve` tables, calibration of the seven profiles | §10 | **P1** | done — simulator, measured tables, reports and §12 (006); the seven profiles calibrated in three tiers per mode, judged by `sim check` (009, D-020); `sim dominance`, two temperatures recalibrated (013); no empty or one-observation run passes for a result, the tables written atomically (017) | R3 |
-| `APP-SHELL` | Svelte app, PWA manifest and service worker, install, offline | — | **P1** | in progress — build, local run and test projects (001); PWA 021 (D-043) | — |
+| `APP-SHELL` | Svelte app, PWA manifest and service worker, install, offline | — | **P1** | done — build, local run and test projects (001); installable and offline: the manifest, the icons, the service worker, Install in the menu and the iPhone's steps, a new version on the menu (021, D-045); a phone and real Safari to try by hand | — |
 | `APP-MATCH` | Screens: menu, new game, opponent, match, scorecard — both layouts | `UI.md` | **P1** | in progress — the match screen for one person, both rule sets, both layouts, the keyboard, the end (010); the bot deciding in a Web Worker, the page as fallback (011); Battle against one bot, its turn shown, decided in the app's worker (012); the bots' dominated choices removed 013; the full screen scaling from 960 px (014, D-039); the menus — main menu, new game, opponent, leaving a match (015, D-040, D-041); Duplicate and face to face, two people on one device (016, D-042); the engine's turn result, the bot's turn its own controller, the keyboard's focused controls (019, D-044); the line-up in its three shapes, the end from the standings (020, D-043) | — |
 | `BOT-CHARACTER` | Randomness layers, mood, quirks, explainability | §8.8–8.9, §9.2 | **P2** | done in the engine (008) — layers 1–3, mood, quirks, explanations, the same decisions in every browser engine; calibration 009, display `APP-MATCH` | R1 |
 | `SAVE` | Saving mid-match, high scores, update flow | — | **P2** | not started | R4 |
@@ -157,5 +157,5 @@ project:
 
 ## 7. Open questions
 
-1. The game's path on our website, and how a build gets there (manual upload or a deploy script).
+1. ~~The game's path on our website, and how a build gets there~~ — https://home.gekht.us/e/yacht/, copied by hand over ssh; the manifest's MIME type and `no-cache` for `sw.js` set in the server's nginx (D-046).
 2. Store releases — whether and when.
