@@ -44,3 +44,20 @@ export function scriptedBattle(person: Script, bot: Script): ModeRules {
     opponentsAtRoundStart: false,
   };
 }
+
+/** Any line-up of `scripts.length` seats, each its own written dice — two people face to face (D-042). */
+export function scriptedSeats(...scripts: Script[]): ModeRules {
+  return {
+    allows: (lineUp) => lineUp.length === scripts.length,
+    dice: () => ({
+      sourceFor: (seat: number, round: number) => ({
+        dieFor: (roll: RollNumber, index: DieIndex): DieValue => {
+          const value = scripts[seat]?.[round - 1]?.[roll - 1]?.[index];
+          if (!value) throw new Error(`the script has no die for seat ${seat}, round ${round}, roll ${roll}, die ${index}`);
+          return value;
+        },
+      }),
+    }),
+    opponentsAtRoundStart: false,
+  };
+}

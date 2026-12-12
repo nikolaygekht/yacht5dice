@@ -4,8 +4,10 @@
 // due is played (step 012, D-028): its question goes to the Decider, the answer and a beat of the pace
 // are awaited together, the step is shown, and the listeners told; skip ends the beats for the rest of
 // that turn. A decision refused — a bug — writes the dice in the box that scores most (D-034). A
-// session closed — the match left (D-041) — plays no step more and tells no one. The rules are the
-// engine's: a command they refuse throws, and the selection never sends one.
+// session closed — the match left (D-041) — plays no step more and tells no one. Each match plays the
+// line-up in its own turn order: face to face, who moves first is drawn from that match's seed, again
+// on Play again (D-042). The rules are the engine's: a command they refuse throws, and the selection
+// never sends one.
 import {
   BotTurnController,
   Match,
@@ -25,13 +27,14 @@ import type { Decider } from '../bot/Decider';
 import { rulesConfig, type RulesName } from '../launch';
 import type { SeedSource } from '../seed';
 import type { BotShown } from './botTurnView';
-import { modeRules, profileOf, seatKinds, type LineUp } from './lineUp';
+import { inTurnOrder, modeRules, profileOf, seatKinds, type LineUp } from './lineUp';
 import { matchView, type MatchView, type Shown } from './matchView';
 import type { Pace } from './Pace';
 import type { Command } from './selection';
 
 export interface SessionSetup {
   readonly rules: RulesName;
+  /** As set up; each match puts it in turn order. */
   readonly lineUp: LineUp;
   readonly debug: boolean;
   readonly seed: number;
@@ -49,6 +52,8 @@ export class MatchSession {
   readonly #setup: SessionSetup;
   readonly #listeners = new Set<() => void>();
   #seed: number;
+  /** The line-up in the turn order of the match being played. */
+  #lineUp: LineUp;
   #match: Match;
   #turns: TurnController;
   #shown: { bot: BotShown | null; last: (ScoreOption | null)[] };
@@ -62,6 +67,7 @@ export class MatchSession {
     this.rules = setup.rules;
     this.#setup = setup;
     this.#seed = setup.seed;
+    this.#lineUp = inTurnOrder(setup.lineUp, this.#seed);
     this.#match = this.#newMatch();
     this.#turns = new TurnController(this.#match);
     this.#shown = this.#nothingShown();
@@ -73,9 +79,9 @@ export class MatchSession {
   }
 
   get view(): MatchView {
-    const { rules, lineUp, debug } = this.#setup;
+    const { rules, debug } = this.#setup;
     const shown: Shown = { bot: this.#shown.bot, last: this.#shown.last };
-    return matchView(this.#match, this.#turns.turn, { rules, lineUp, debug }, shown);
+    return matchView(this.#match, this.#turns.turn, { rules, lineUp: this.#lineUp, debug }, shown);
   }
 
   /** `listener` is called after every change the session makes on its own; returns the unsubscribe. */
@@ -124,6 +130,7 @@ export class MatchSession {
         break;
       case 'again':
         this.#seed = this.#setup.seeds();
+        this.#lineUp = inTurnOrder(this.#setup.lineUp, this.#seed);
         this.#match = this.#newMatch();
         this.#turns = new TurnController(this.#match);
         this.#shown = this.#nothingShown();
@@ -146,7 +153,7 @@ export class MatchSession {
   async #playBotTurn(match: Match): Promise<boolean> {
     const live = () => !this.#closed && this.#match === match;
     const seat = (match.current as TurnPosition).seat;
-    const who = this.#setup.lineUp.seats[seat];
+    const who = this.#lineUp.seats[seat];
     if (who?.kind !== 'bot') throw new Error(`seat ${seat} is the engine's bot but not the line-up's`);
     const profile = profileOf(who.id);
     const bots = new BotTurnController(match, this.#turns);
@@ -216,12 +223,12 @@ export class MatchSession {
   }
 
   #nothingShown(): { bot: BotShown | null; last: (ScoreOption | null)[] } {
-    return { bot: null, last: this.#setup.lineUp.seats.map(() => null) };
+    return { bot: null, last: this.#lineUp.seats.map(() => null) };
   }
 
   #newMatch(): Match {
-    const { rules, lineUp, mode } = this.#setup;
-    return new Match({ rules: rulesConfig(rules), mode: mode ?? modeRules(lineUp.mode), lineUp: seatKinds(lineUp), seed: this.#seed });
+    const { rules, mode } = this.#setup;
+    return new Match({ rules: rulesConfig(rules), mode: mode ?? modeRules(this.#lineUp.mode), lineUp: seatKinds(this.#lineUp), seed: this.#seed });
   }
 
   #dice() {

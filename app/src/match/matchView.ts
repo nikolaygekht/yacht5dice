@@ -2,7 +2,8 @@
 // totals and whose turn it is, the person's dice and every box written or open with what the roll
 // on the table would score in it (P-3), each seat's column of the card, a bot's turn as the session
 // shows it (D-028), the end. A projection of the engine's match, its open turn and what the session
-// shows; every score comes from the engine. The person is seat 0.
+// shows; every score comes from the engine. "Me" is the person whose turn it is — face to face, the
+// one of the two to play (D-042); otherwise the one person, seat 0.
 import {
   COLOR_BOXES,
   DIE_INDEXES,
@@ -39,7 +40,7 @@ export type BoxState =
 
 export interface BoxView {
   readonly box: BoxId;
-  /** The person's. */
+  /** Mine (the person to play's). */
   readonly state: BoxState;
   /** Each seat's written score, in seat order; null while empty. */
   readonly bySeat: readonly (number | null)[];
@@ -80,18 +81,22 @@ export interface MatchView {
   readonly rules: RulesName;
   readonly mode: ModeName;
   readonly seats: readonly SeatView[];
+  /** The seat of the person whose dice, open boxes and totals these are: the person to play. */
+  readonly me: number;
+  /** Two people on one device (D-042): each named, each "me" in turn. */
+  readonly faceToFace: boolean;
   /** The round being played; the last one once the match is over. */
   readonly round: number;
   readonly rounds: number;
-  /** The person's turn: rolls used; 0 on another seat's. */
+  /** My turn: rolls used; 0 on another seat's. */
   readonly rollsUsed: 0 | 1 | 2 | 3;
-  /** The person's dice; none before their first roll, or on another seat's turn. */
+  /** My dice; none before their first roll, or on another seat's turn. */
   readonly dice: readonly DieView[] | null;
   readonly canRoll: boolean;
   readonly sections: readonly SectionView[];
   /** Up to three boxes that score most now, ties in scorecard order; never a zero. */
   readonly best: readonly ScoreOption[];
-  /** The person's. */
+  /** Mine. */
   readonly totals: Totals;
   readonly upperThreshold: number;
   readonly isOver: boolean;
@@ -106,14 +111,14 @@ const SECTIONS: readonly (readonly [SectionId, readonly BoxId[]])[] = [
   ['color', COLOR_BOXES],
 ];
 const BEST = 3;
-const PERSON = 0;
 
-/** The person's view of `match`; `turn` is the open turn, if any; `shown`, what the session shows. */
+/** The view of `match`; `turn` is the open turn, if any; `shown`, what the session shows. */
 export function matchView(match: Match, turn: RollController | null, setup: ViewSetup, shown: Shown = NOTHING_SHOWN): MatchView {
-  const card = personCard(match);
   const bot = shown.bot ? botTurnView(shown.bot, opponentAt(setup.lineUp, shown.bot.seat)) : null;
   const onTurn = bot ? bot.seat : (match.current?.seat ?? null);
-  const mine = onTurn === PERSON ? turn : null; // the person's open turn, if it is theirs
+  const me = onTurn !== null && setup.lineUp.seats[onTurn]?.kind === 'person' ? onTurn : firstPerson(setup.lineUp);
+  const card = cardOf(match, me);
+  const mine = onTurn === me ? turn : null; // my open turn, if it is mine
   const roll = mine?.dice ?? null;
   const options = roll ? new ScoringController(match.rules).options(roll.values, card) : [];
   const open = new Map(options.map((o) => [o.box, o.score]));
@@ -144,6 +149,8 @@ export function matchView(match: Match, turn: RollController | null, setup: View
   return {
     rules: setup.rules,
     mode: setup.lineUp.mode,
+    me,
+    faceToFace: setup.lineUp.seats.filter((who) => who.kind === 'person').length > 1,
     seats: match.seats.map((seat, i) => ({
       who: setup.lineUp.seats[i] as Who, // the line-up made the match's seats
       totals: seat.card.totals,
@@ -159,7 +166,7 @@ export function matchView(match: Match, turn: RollController | null, setup: View
           return { face: die.value.face, color: die.value.color, held: die.held, canHold: die.canHold };
         })
       : null,
-    canRoll: onTurn !== PERSON ? false : mine ? mine.canRoll : !match.isOver,
+    canRoll: onTurn !== me ? false : mine ? mine.canRoll : !match.isOver,
     sections,
     best,
     totals: card.totals,
@@ -176,8 +183,15 @@ function opponentAt(lineUp: LineUp, seat: number) {
   return who.id;
 }
 
-function personCard(match: Match): Scorecard {
-  const seat = match.seats[PERSON];
-  if (!seat) throw new Error('a match has at least one seat');
-  return seat.card;
+/** The first person's seat: every line-up has one. */
+function firstPerson(lineUp: LineUp): number {
+  const seat = lineUp.seats.findIndex((who) => who.kind === 'person');
+  if (seat < 0) throw new Error('a line-up has a person');
+  return seat;
+}
+
+function cardOf(match: Match, seat: number): Scorecard {
+  const found = match.seats[seat];
+  if (!found) throw new Error(`the match has no seat ${seat}`);
+  return found.card;
 }

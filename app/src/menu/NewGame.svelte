@@ -1,15 +1,16 @@
 <script lang="ts">
   // Boundary (view): the new game (P-4, D-041). Full screen: one screen — mode and rules on the left,
   // the opponent (or the players) on the right, a summary and Start below. A phone: two steps by CSS,
-  // as the match's panes (D-023) — mode and rules, then the opponent for a Battle; the step is the
-  // navigation's. The choices are native radio groups: the arrows, Tab and screen readers work
-  // without our code. Duplicate and adding players are shown, disabled, "soon" (D-040).
+  // as the match's panes (D-023) — mode and rules, then the opponent for a Battle or a Duplicate; the
+  // step is the navigation's. Free game: solo, or face to face with the two names (D-042). The
+  // choices are native radio groups and text fields: the keyboard and screen readers work without
+  // our code.
   import type { RulesName } from '../launch';
   import type { OpponentId } from '../match/lineUp';
   import type { NewGameStep } from '../navigation';
   import { modeName, opponentName, t } from '../strings';
   import OpponentChoice from './OpponentChoice.svelte';
-  import { MODES, type MenuMode, type Setup } from './setup';
+  import { MODES, NAME_MAX, againstBot, nameOf, type MenuMode, type Players, type Setup } from './setup';
   import Soon from './Soon.svelte';
 
   interface Props {
@@ -18,31 +19,50 @@
     onmode: (mode: MenuMode) => void;
     onrules: (rules: RulesName) => void;
     onopponent: (opponent: OpponentId) => void;
+    onplayers: (players: Players) => void;
+    onname: (i: 0 | 1, name: string) => void;
     onnext: () => void;
     onback: () => void;
     onstart: () => void;
   }
-  let { step, setup, onmode, onrules, onopponent, onnext, onback, onstart }: Props = $props();
+  let { step, setup, onmode, onrules, onopponent, onplayers, onname, onnext, onback, onstart }: Props = $props();
 
   const RULES: readonly RulesName[] = ['classic', 'color'];
-  const battle = $derived(setup.mode === 'battle');
+  const PLAYERS: readonly Players[] = ['solo', 'faceToFace'];
+  const SEATS = [0, 1] as const;
+  /** Against a bot — Battle or Duplicate: an opponent is chosen. */
+  const battle = $derived(againstBot(setup.mode));
   const rulesName = $derived(t(`rules.${setup.rules}`));
   const summary = $derived(
     battle
-      ? t('newGame.summaryBattle', { mode: modeName('battle'), rules: rulesName, name: opponentName(setup.opponent) })
-      : t('newGame.summarySolo', { mode: modeName('freeGame'), rules: rulesName }),
+      ? t('newGame.summaryBattle', { mode: modeName(setup.mode), rules: rulesName, name: opponentName(setup.opponent) })
+      : setup.players === 'faceToFace'
+        ? t('newGame.summaryFaceToFace', { mode: modeName('freeGame'), rules: rulesName, first: nameOf(setup, 0), second: nameOf(setup, 1) })
+        : t('newGame.summarySolo', { mode: modeName('freeGame'), rules: rulesName }),
+  );
+  const note = $derived(
+    setup.mode === 'battle'
+      ? t('newGame.noteBattle')
+      : setup.mode === 'duplicate'
+        ? t('newGame.noteDuplicate')
+        : setup.players === 'faceToFace'
+          ? t('newGame.noteFaceToFace')
+          : t('newGame.noteSolo'),
   );
   const onOpponentStep = $derived(step === 'opponent' && battle);
+  /** What a phone shows (P-4): against a bot, the choices and then the opponent, a step each;
+   * Free game, both on one. Full screen shows both always. The one value the layout reads. */
+  const phoneShows = $derived(!battle ? 'both' : onOpponentStep ? 'who' : 'choose');
 </script>
 
-<main class="new-game" data-step={onOpponentStep ? 'opponent' : 'modeRules'} data-mode={setup.mode}>
+<main class="new-game" data-shows={phoneShows}>
   <header class="top">
     <button type="button" class="back" onclick={onback} aria-label={t('newGame.back')}>
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
     <div class="heading">
       <h1>{onOpponentStep ? t('newGame.opponentTitle') : t('newGame.title')}</h1>
-      {#if onOpponentStep}<span class="sub">{t('match.modeLine', { mode: modeName('battle'), rules: rulesName })}</span>{/if}
+      {#if onOpponentStep}<span class="sub">{t('match.modeLine', { mode: modeName(setup.mode), rules: rulesName })}</span>{/if}
     </div>
   </header>
 
@@ -104,28 +124,54 @@
         </section>
       {:else}
         <section class="players" aria-labelledby="players-legend">
-          <span class="legend" id="players-legend">{t('newGame.players', { count: 1 })}</span>
-          <div class="player">
-            <span class="you">{t('player.you')}</span>
-            <span class="player-name">{t('player.you')}</span>
-            <span class="player-kind">{t('newGame.solo')}</span>
+          <span class="legend" id="players-legend">{t('newGame.players')}</span>
+          <div class="choices" role="radiogroup" aria-labelledby="players-legend">
+            {#each PLAYERS as players (players)}
+              <label class="card choice">
+                <input
+                  type="radio"
+                  name="players"
+                  value={players}
+                  checked={players === setup.players}
+                  aria-label={t(`newGame.${players}`)}
+                  aria-describedby="players-sub-{players}"
+                  onchange={() => onplayers(players)}
+                />
+                <span class="name">{t(`newGame.${players}`)}</span>
+                <span class="desc" id="players-sub-{players}">{t(`newGame.${players}Sub`)}</span>
+              </label>
+            {/each}
           </div>
-          <button type="button" class="add" disabled aria-label={t('menu.soonLabel', { item: t('newGame.addPlayer') })}>
-            {t('newGame.addPlayer')}
-            <Soon />
-          </button>
+          {#if setup.players === 'faceToFace'}
+            <div class="names">
+              {#each SEATS as i (i)}
+                <label class="field">
+                  {t('newGame.name', { n: i + 1 })}
+                  <input
+                    type="text"
+                    maxlength={NAME_MAX}
+                    autocomplete="off"
+                    placeholder={t('player.default', { n: i + 1 })}
+                    value={setup.names[i]}
+                    oninput={(event) => onname(i, event.currentTarget.value)}
+                  />
+                </label>
+              {/each}
+            </div>
+            <span class="drawn">{t('newGame.drawn')}</span>
+          {/if}
         </section>
       {/if}
     </div>
   </div>
 
   <footer class="bottom">
-    <span class="summary desk-only"><b>{summary}</b> <span class="note">{battle ? t('newGame.noteBattle') : t('newGame.noteSolo')}</span></span>
+    <span class="summary desk-only"><b>{summary}</b> <span class="note">{note}</span></span>
     {#if battle && !onOpponentStep}
       <button type="button" class="go phone-only" onclick={onnext}>{t('newGame.next')}</button>
       <button type="button" class="go desk-only" onclick={onstart}>{t('newGame.start')}</button>
     {:else}
-      <button type="button" class="go" onclick={onstart}>{battle ? t('newGame.startBattle') : t('newGame.start')}</button>
+      <button type="button" class="go" onclick={onstart}>{setup.mode === 'battle' ? t('newGame.startBattle') : setup.mode === 'duplicate' ? t('newGame.startDuplicate') : t('newGame.start')}</button>
     {/if}
   </footer>
 </main>
@@ -350,47 +396,51 @@
     border-radius: 14px;
   }
 
-  .player {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 36px;
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
-  .you {
+  .choice {
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+  }
+
+  .names {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .field {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--ink);
-    color: var(--card);
-    font-weight: 700;
+    flex-direction: column;
+    gap: 4px;
     font-size: 12px;
-  }
-
-  .player-name {
-    flex-grow: 1;
-    font-weight: 600;
-  }
-
-  .player-kind {
-    font-size: 13px;
     color: var(--muted);
   }
 
-  .add {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 40px;
-    border: 2px dashed var(--line-strong);
+  .field input {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 2px solid var(--ink);
     border-radius: 10px;
-    background: transparent;
-    color: var(--off);
-    font-weight: 600;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+  }
+
+  .field input:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .drawn {
+    font-size: 12px;
+    color: var(--muted);
   }
 
   .bottom {
@@ -423,8 +473,8 @@
 
   /* A phone: one step at a time (P-4). */
   @media (max-width: 959.98px) {
-    [data-step='opponent'] .choose,
-    [data-step='modeRules'][data-mode='battle'] .who {
+    [data-shows='who'] .choose,
+    [data-shows='choose'] .who {
       display: none;
     }
   }
@@ -485,7 +535,8 @@
     }
 
     .go {
-      flex-grow: 0;
+      flex: none;
+      white-space: nowrap;
       min-height: 60px;
       padding: 0 40px;
       border-radius: 16px;

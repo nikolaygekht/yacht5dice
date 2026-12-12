@@ -814,6 +814,51 @@ show has nothing behind it yet, and some of it disagrees with decisions taken si
 *The 1–7 levels of the sketches*: the design has three tiers, and a scale would claim more
 precision than calibration measures.
 
+### D-042 · Free game is one person or two face to face; never more than two players
+*2026-12-11*
+
+**Context.** D-040 left Free game for up to four seats, people and bots in any mix, to step 016,
+with Duplicate. Four seats would need the match screen, the card and the panels redrawn for three
+and four columns, and a players' editor in the new game.
+
+**Decision.** The user's: **every match has at most two players.** Free game is one person alone
+(solo, for a high score) or **two people on one device**, face to face, handing it over turn by
+turn; it has no bots — a bot is played in Battle or Duplicate. Face to face: the two names are typed
+in the new game ("Player 1", "Player 2" until changed; not saved); who moves first is drawn at
+random from the match seed and shown at the start (as `GAME-DESIGN.md` §7.2 had it for a
+challenge); the next turn opens as soon as the last one writes, marked as that player's, with no
+pass screen. Step 016 is Duplicate and face to face, sketched first; this replaces D-040's "Free
+game for up to four seats". `GAME-DESIGN.md` §7.1 rewritten.
+
+**Rejected.** *Up to four, any mix* (D-040): three and four columns on a phone's card and panels,
+for a mix nobody has asked to play. *Dropping solo*: it is the high-score game. *A pass screen
+between turns*: both see the whole card anyway, so there is nothing to hide. *Player 1 always
+first*: the draw is what the design already said for two people.
+
+### D-043 · The code review is fixed in full, in four steps before the PWA
+*2026-12-12*
+
+**Context.** A code review ([`016-modes/CODEX-REVIEW.md`](dev/016-modes/CODEX-REVIEW.md), 2026-12-12, over the working tree with 016
+uncommitted) reproduced nine findings and made five maintainability recommendations (A–E), with
+notes on performance and security. Three findings were 016's own and were fixed in it (#2, #3, #9).
+
+**Decision.** The user's: **the whole review is done before moving on** — every finding, A–E, the
+performance notes and the security notes. By `DEV_APPROACH.md` §1 (one capability, 3–8 sub-steps,
+one gate) it is four steps. The two that touch none of 016's files come first, so they run while 016
+waits to be played by hand; the app's two follow 016's commit, since they change the files it
+changes. This replaces D-040's row for the PWA: it is now 021.
+
+| Step | Capability | What | Gate |
+|---|---|---|---|
+| 017-sim-guards | `SIM` | #1 (no empty run writes the tables; the write atomic), #6 (fewer than two observations are not precise), #7 (workers positive), C's Yacht count from the rules, E (narrow runner interfaces), observations only for the tables and the check keeping only what it compares | layers 1–2 for each; the tables' text the same at 1 and 4 workers |
+| 018-bot-decide | `BOT-CORE` | D: `Bot.#decide` split without a change in any decision | every regression snapshot and the cross-engine replay unchanged |
+| 019-match-turn | `APP-MATCH` | A (the engine returns a turn's result; the bot's turn its own controller), #8, #5, #4 with `decodeCard`'s bounds, the session's command returning nothing | e2e and integration for each finding |
+| 020-app-lineup | `APP-MATCH` | B (a playable line-up only in the three shapes, `lineUpFor` gone, strings off `setup`), C's `MatchEnd` from the standings, a name with markup shown as text | layers 1–3; 015–016's tests unchanged |
+| 021-pwa | `APP-SHELL` | as D-022's 013 | as D-022's 013 |
+
+**Rejected.** *One step 017 for all of it*: three capabilities, some fifteen sub-steps, no single
+gate. *The app's steps first*: their diffs would mix with 016's, uncommitted, in the same files.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

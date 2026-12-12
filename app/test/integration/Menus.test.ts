@@ -68,13 +68,13 @@ describe('the main menu (D-041)', () => {
 });
 
 describe('the new game (P-4)', () => {
-  it('opens on a Battle in Classic against Timmy; Duplicate cannot be chosen (D-040)', async () => {
+  it('opens on a Battle in Classic against Timmy; Duplicate can be chosen (016)', async () => {
     open();
     await fireEvent.click(button('New game'));
     expect(radio('Battle').checked).toBe(true);
     expect(radio('Classic').checked).toBe(true);
     expect(radio(/Timmy/).checked).toBe(true);
-    expect(radio('Duplicate — soon').disabled).toBe(true);
+    expect(radio('Duplicate').disabled).toBe(false);
   });
 
   it('Battle, Color, Iris → Start plays that Battle, the person first', async () => {
@@ -85,16 +85,16 @@ describe('the new game (P-4)', () => {
     expect(screen.getByText('Battle · Color · vs Iris')).toBeTruthy();
     await fireEvent.click(screen.getAllByRole('button', { name: /^Start/ })[0] as HTMLElement);
 
-    expect(played.map((p) => p.setup)).toEqual([{ mode: 'battle', rules: 'color', opponent: 'iris' }]);
+    expect(played.map((p) => p.setup)).toEqual([{ mode: 'battle', rules: 'color', opponent: 'iris', players: 'solo', names: ['', ''] }]);
     expect(heading()).toBe('Turn 1 / 17');
     expect(screen.getByText('Battle · Color')).toBeTruthy();
   });
 
-  it('Free game → Start plays a solo match; adding players is "soon"', async () => {
+  it('Free game → Start plays a solo match, solo chosen by default', async () => {
     const played = open();
     await fireEvent.click(button('New game'));
     await fireEvent.click(radio('Free game'));
-    expect((button('+ Add player — soon') as HTMLButtonElement).disabled).toBe(true);
+    expect(radio('Solo').checked).toBe(true);
     await fireEvent.click(button('Start →'));
 
     expect(played.map((p) => p.setup.mode)).toEqual(['freeGame']);
@@ -105,15 +105,29 @@ describe('the new game (P-4)', () => {
   it('a phone’s Next goes to the opponent; Back returns, and Back again goes to the menu', async () => {
     open();
     await fireEvent.click(button('New game'));
-    const step = () => document.querySelector('main')?.getAttribute('data-step');
-    expect(step()).toBe('modeRules');
+    const shows = () => document.querySelector('main')?.getAttribute('data-shows');
+    expect(shows()).toBe('choose');
     await fireEvent.click(button('Choose opponent →'));
-    expect(step()).toBe('opponent');
+    expect(shows()).toBe('who');
     expect(heading()).toBe('Opponent');
     await fireEvent.click(button('Back'));
-    expect(step()).toBe('modeRules');
+    expect(shows()).toBe('choose');
     await fireEvent.click(button('Back'));
     expect(heading()).toBe('Yacht Dice Game');
+  });
+
+  it('a phone shows Duplicate in two steps, as Battle, its Start its own; Free game in one (review #3)', async () => {
+    open();
+    await fireEvent.click(button('New game'));
+    const shows = () => document.querySelector('main')?.getAttribute('data-shows');
+    await fireEvent.click(radio('Duplicate'));
+    expect(shows()).toBe('choose');
+    await fireEvent.click(button('Choose opponent →'));
+    expect(shows()).toBe('who');
+    expect(button('Start duplicate →')).toBeTruthy();
+    await fireEvent.click(button('Back'));
+    await fireEvent.click(radio('Free game'));
+    expect(shows()).toBe('both');
   });
 
   it('the window keys are the browser’s on the menus: not prevented, nothing happens (layer 3)', async () => {

@@ -92,6 +92,8 @@
       onmode={(mode) => go(nav.chooseMode(screen, mode))}
       onrules={(rules) => go(nav.chooseRules(screen, rules))}
       onopponent={(opponent) => go(nav.chooseOpponent(screen, opponent))}
+      onplayers={(players) => go(nav.choosePlayers(screen, players))}
+      onname={(i, name) => go(nav.chooseName(screen, i, name))}
       onnext={() => go(nav.next(screen))}
       onback={() => go(nav.back(screen))}
       onstart={() => go(nav.start(screen))}

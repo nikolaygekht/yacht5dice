@@ -85,16 +85,19 @@ a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
       </sc-if>
 
       <sc-if value="{{isFree}}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
-          <div style="display: flex; align-items: center; gap: 14px; padding: 16px; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 18px">
-            <span style="width: 64px; height: 64px; border-radius: 50%; background: #1F2A44; color: #FFFDF8; display: flex; align-items: center; justify-content: center; font-family: Unbounded, Inter, sans-serif; font-weight: 700">You</span>
-            <span style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 17px">Player 1 · You</span><span style="font-size: 13px; color: #5A6175">solo, for a high score</span></span>
+        <div style="display: flex; flex-direction: column; gap: 12px; max-width: 560px">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">Players</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <button onClick="{{pickSolo}}" aria-pressed="{{solo}}" style="{{soloStyle}}"><span style="font-weight: 700">Solo</span><span style="font-size: 12px; color: #5A6175">for a high score</span></button>
+            <button onClick="{{pickF2F}}" aria-pressed="{{f2f}}" style="{{f2fStyle}}"><span style="font-weight: 700">Face to face</span><span style="font-size: 12px; color: #5A6175">two people, one device</span></button>
           </div>
-          <div style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; border: 2px dashed #B9AE9C; border-radius: 18px; min-height: 96px">
-            <button disabled style="min-height: 44px; padding: 0 16px; border: 2px dashed #CFC6B6; border-radius: 12px; background: transparent; font: inherit; font-weight: 600; color: #8A8F9E; cursor: default">+ Human</button>
-            <button disabled style="min-height: 44px; padding: 0 16px; border: 2px dashed #CFC6B6; border-radius: 12px; background: transparent; font: inherit; font-weight: 600; color: #8A8F9E; cursor: default">+ Bot</button>
-            <span style="padding: 1px 7px; border-radius: 999px; background: #E9E2D5; color: #5A6175; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase">soon</span>
-          </div>
+          <sc-if value="{{f2f}}" hint-placeholder-val="{{ false }}">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5A6175">Player 1<input value="Anna" maxlength="16" style="min-height: 40px; padding: 0 10px; border: 2px solid #1F2A44; border-radius: 10px; background: #FFFDF8; font: inherit; font-size: 16px; color: #1F2A44"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5A6175">Player 2<input value="Ben" maxlength="16" style="min-height: 40px; padding: 0 10px; border: 2px solid #1F2A44; border-radius: 10px; background: #FFFDF8; font: inherit; font-size: 16px; color: #1F2A44"></label>
+            </div>
+            <span style="font-size: 12px; color: #5A6175">Who moves first is drawn when the game starts.</span>
+          </sc-if>
         </div>
       </sc-if>
     </div>
@@ -102,7 +105,7 @@ a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
 
   <div style="display: flex; align-items: center; gap: 20px; padding: 16px 20px; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 20px">
     <span style="font-size: 16px; flex-grow: 1"><b>{{summary}}</b> <span style="color: #5A6175">{{summaryNote}}</span></span>
-    <a href="DeskGame.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 40px; background: #1F2A44; color: #FFFDF8; border-radius: 16px; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 18px; box-shadow: 4px 4px 0 #E0662B">Start →</a>
+    <a href="{{startHref}}" style="display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 40px; background: #1F2A44; color: #FFFDF8; border-radius: 16px; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 18px; box-shadow: 4px 4px 0 #E0662B">Start →</a>
   </div>
 
 </div>
@@ -116,9 +119,9 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state || { mode: 'battle', rules: 'color', sel: 'lekha' };
     const MODES = [
-      { id: 'free', badge: '1–4', title: 'Free game', desc: 'Play solo for a high score. People on one device and bots, in any mix — soon.' },
+      { id: 'free', badge: '1–4', title: 'Free game', desc: 'Play solo for a high score, or two people face to face on one device.' },
       { id: 'battle', badge: '1:1', title: 'Battle', desc: 'You vs one opponent, everyone rolls their own dice.' },
-      { id: 'duplicate', badge: '1=1', title: 'Duplicate', desc: 'Same dice for both players — whoever uses them better wins.', off: true }
+      { id: 'duplicate', badge: '1=1', title: 'Duplicate', desc: 'Same dice for you and your opponent — whoever uses them better wins.' }
     ];
     const modes = MODES.map(m => {
       const on = s.mode === m.id;
@@ -161,15 +164,21 @@ class Component extends DCLogic {
           (on ? 'background:#FFFDF8;border:2.5px solid #E0662B;' : 'background:transparent;border:2px solid #CFC6B6;') };
     });
     const c = R.find(o => o.id === s.sel) || R[2];
+    const choice = (on) => 'display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;font:inherit;color:#1F2A44;text-align:left;cursor:pointer;' +
+      (on ? 'background:#FFFDF8;border:2.5px solid #1F2A44;box-shadow:3px 3px 0 #E0662B;' : 'background:transparent;border:2px solid #CFC6B6;');
+    const f2f = (this.state && this.state.players) === 'f2f';
     const isFree = s.mode === 'free';
     const modeName = { free: 'Free game', battle: 'Battle', duplicate: 'Duplicate' }[s.mode];
     const rulesName = isColor ? 'Color' : 'Classic';
     return {
       modes, rules, roster, isFree, notFree: !isFree,
-      rightTitle: isFree ? '3 · Players (up to 4)' : '3 · Opponent',
+      rightTitle: isFree ? '3 · Players' : '3 · Opponent',
+      f2f, solo: !f2f, soloStyle: choice(!f2f), f2fStyle: choice(f2f),
+      pickSolo: () => this.setState({ players: 'solo' }), pickF2F: () => this.setState({ players: 'f2f' }),
+      startHref: isFree && f2f ? 'DeskFaceToFace.dc.html' : 'DeskGame.dc.html',
       cur: { ...c, classicTier: c.classic, colorTier: c.color, classicStyle: tierStyle(c.classic, !isColor), colorStyle: tierStyle(c.color, isColor) },
-      summary: isFree ? modeName + ' · ' + rulesName + ' · solo' : modeName + ' · ' + rulesName + ' · vs ' + c.name,
-      summaryNote: s.mode === 'duplicate' ? '— you play each turn first, then your opponent plays the same rolls' : (isFree ? '— for a high score' : '— everyone rolls their own dice')
+      summary: isFree ? modeName + ' · ' + rulesName + (f2f ? ' · Anna vs Ben' : ' · solo') : modeName + ' · ' + rulesName + ' · vs ' + c.name,
+      summaryNote: s.mode === 'duplicate' ? '— you play each turn first, then your opponent plays the same rolls' : (isFree ? (f2f ? '— who moves first is drawn' : '— for a high score') : '— everyone rolls their own dice')
     };
   }
 }

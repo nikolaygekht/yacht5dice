@@ -292,10 +292,16 @@ Three modes; there is no campaign (journey). In each mode the player chooses the
 
 ### 7.1 Free game
 
-- Line-up: 1–4 players, any mix of humans (hot-seat) and/or bots from the roster (§9)
-  **[proposal]**. Solo play (for a high score) is allowed.
+- Line-up: **one person alone** (solo, for a high score), or **two people on one device** who
+  hand it to each other turn by turn (*face to face*). No bots: playing a bot is Battle or
+  Duplicate (D-042).
+- Face to face, each person has a name, typed when the game is set up; who moves first is drawn at
+  random from the match seed and shown at the start. The next player's turn opens as soon as the
+  last one writes, marked as theirs; nothing is hidden between turns.
 - Rolls are random, each player has their own.
 - Win by Grand total. A high-score table is kept per rules mode.
+- The engine's Free game takes any line-up of one to four seats, bots included: the simulator and
+  the engine's tests play a bot alone in it. The game offers only the two line-ups above.
 
 ### 7.2 Battle
 
@@ -304,8 +310,8 @@ Three modes; there is no campaign (journey). In each mode the player chooses the
 - The player chooses an opponent from the roster (§9) and the rules (Classic / Color).
 - Rolls are ordinary and random, each player has their own.
 - Players alternate turns, **the player first**; the higher Grand total wins.
-- A match of one person against another (a *challenge*, not planned yet) would draw who moves
-  first at random from the match seed.
+- Two people against each other play face to face in Free game (§7.1), who moves first drawn at
+  random from the match seed.
 
 ### 7.3 Duplicate
 
@@ -895,7 +901,8 @@ Yacht 4.5% ± 0.1%, matching the row above.
 3. ~~Tie — shared place or tie-break.~~ Resolved: shared place, 1, 1, 3 (§2.2).
 
 **Modes**
-4. Number of players in Free game (adopted: 1–4).
+4. ~~Number of players in Free game (adopted: 1–4).~~ Resolved: one or two people, no bots (§7.1,
+   D-042).
 
 **Opponent logic**
 5. Randomness layer 4 (tilt, complacency) — decide after playtesting. Whether to show the

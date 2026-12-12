@@ -30,3 +30,4 @@ capability (an audit, a spike) still takes the next number.
 | [013-bot-risk](013-bot-risk/) | `BOT-CORE`, `SIM` | done | No dominated option chosen — by `μ + λσ` or by layer 1 (D-036–D-038); `sim dominance`; Mrs. Pemberton's and Lenny's T recalibrated |
 | [014-fluid-layout](014-fluid-layout/) | `APP-MATCH` (part) | done | The full screen scales from 1440 down to 960 px; below it, the phone layout in a centred column (D-039) |
 | [015-menus](015-menus/) | `APP-MATCH` (part) | done | The main menu, the new game (P-4), the opponent's choice, leaving a match with a question; a session per match (D-040, D-041) |
+| [016-modes](016-modes/) | `APP-MATCH` (part) | done | Duplicate against a bot and two people face to face on one device, chosen in the menus; who moves first drawn (D-042); the review's #2, #3, #9 (`CODEX-REVIEW.md` here) |

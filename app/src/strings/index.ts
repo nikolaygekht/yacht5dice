@@ -1,5 +1,5 @@
 import type { BoxId, RulesConfig, Tier } from '@yacht/engine';
-import type { OpponentId } from '../match/lineUp';
+import type { OpponentId, Who } from '../match/lineUp';
 import type { MenuMode } from '../menu/setup';
 import { en } from './en';
 
@@ -67,3 +67,8 @@ export function boxHint(box: BoxId, rules: RulesConfig): string {
 }
 
 const UPPER_FACE = { aces: 1, twos: 2, threes: 3, fours: 4, fives: 5, sixes: 6 } as const;
+
+/** A seat's name: a person's as typed face to face, else "You"; a bot's, in full or short. */
+export function whoName(who: Who, length: 'full' | 'short' = 'full'): string {
+  return who.kind === 'bot' ? opponentName(who.id, length) : (who.name ?? t('player.you'));
+}

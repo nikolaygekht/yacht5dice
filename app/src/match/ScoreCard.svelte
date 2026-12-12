@@ -1,11 +1,12 @@
 <script lang="ts">
   // Boundary: the scorecard by section (P-3) — written scores bold, "+N" in an empty box the roll
   // would score in, a grey 0 where it scores nothing, the chosen box filled; the bonuses and totals
-  // as rows of their own (D-025); a column for each other seat, the box a bot has just written marked
-  // (step 012). The confirm is ConfirmScore's.
+  // as rows of their own (D-025); a column for each seat, the box a bot has just written marked (step
+  // 012). The boxes that can be written are in my column — the person to play's, face to face the one
+  // of the two whose turn it is (D-042). The confirm is ConfirmScore's.
   import type { Totals } from '@yacht/engine';
   import Portrait from '../portraits/Portrait.svelte';
-  import { boxHint, boxName, opponentName, t } from '../strings';
+  import { boxHint, boxName, t, whoName } from '../strings';
   import { rulesConfig } from '../launch';
   import type { BoxView, MatchView, SectionView } from './matchView';
   import { chosenBox, type Input, type Selection } from './selection';
@@ -40,8 +41,6 @@
   }
 
   const sectionName = (s: SectionView): string => t(`section.${s.section}`);
-  /** The seats after the person's, with their index. */
-  const others = $derived(view.seats.map((seat, i) => ({ seat, i })).slice(1));
   const fresh = $derived(view.bot?.wrote?.box ?? null);
   const written = (score: number | null | undefined): string => (score === null || score === undefined ? '' : String(score));
 </script>
@@ -61,10 +60,11 @@
       </button>
       {t('card.title')}
     </span>
-    <span class="col">{t('player.you')}</span>
-    {#each others as { seat, i } (i)}
+    {#each view.seats as seat, i (i)}
       {#if seat.who.kind === 'bot'}
-        <span class="col other-col"><Portrait who={seat.who.id} size={20} />{opponentName(seat.who.id, 'short')}</span>
+        <span class="col other-col"><Portrait who={seat.who.id} size={20} />{whoName(seat.who, 'short')}</span>
+      {:else}
+        <span class="col" class:mine={view.faceToFace && i === view.me && !view.isOver}>{whoName(seat.who)}</span>
       {/if}
     {/each}
   </div>
@@ -92,11 +92,10 @@
           <span class="box-name">{boxName(b.box)}</span>
           <span class="box-hint">{boxHint(b.box, rules)}</span>
         </span>
-        <span class="value {c.kind}" data-seat="0">{c.text}</span>{#each others as { i } (i)}<span
-            class="value other"
-            data-seat={i}
-            class:fresh={fresh === b.box && view.bot?.seat === i}>{written(b.bySeat[i])}</span
-          >{/each}
+        {#each b.bySeat as score, i (i)}{#if i === view.me}<span class="value {c.kind}" data-seat={i}>{c.text}</span
+            >{:else}<span class="value other" data-seat={i} class:fresh={fresh === b.box && view.bot?.seat === i}
+              >{written(score)}</span
+            >{/if}{/each}
       </button>
     {/each}
 
@@ -174,6 +173,10 @@
   }
 
   .col {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     text-align: center;
   }
 
@@ -186,6 +189,10 @@
 
   .other {
     font-weight: 700;
+  }
+
+  .col.mine {
+    color: var(--hold);
   }
 
   .fresh {

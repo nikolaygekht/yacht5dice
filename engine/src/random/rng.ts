@@ -70,9 +70,11 @@ export function createRng(seed: number): Rng {
 /**
  * A uniform integer in 0 … n − 1 from a source of uniform 32-bit integers, by rejection: a raw
  * value in the incomplete top block (2³² is not a multiple of n) is discarded, so no result is
- * more likely than another.
+ * more likely than another. `n` is an integer 1 … 2³²: above 2³² no raw value would ever be
+ * accepted, so it is refused before the first draw.
  */
 export function uniformBelow(n: number, next: () => number): number {
+  if (!Number.isInteger(n) || n < 1 || n > TWO_POW_32) throw new RangeError(`the bound must be an integer 1 … 2³², not ${n}`);
   const limit = TWO_POW_32 - (TWO_POW_32 % n);
   for (;;) {
     const r = next();
@@ -81,7 +83,7 @@ export function uniformBelow(n: number, next: () => number): number {
 }
 
 /** The purposes a match draws randomness for — one place, so no two share a stream. */
-export const PURPOSE = { dice: 1, scenario: 2, simulation: 3, botChoice: 4, botQuirk: 5, botMood: 6 } as const;
+export const PURPOSE = { dice: 1, scenario: 2, simulation: 3, botChoice: 4, botQuirk: 5, botMood: 6, order: 7 } as const;
 
 /** A seed for one purpose of a match (header: keyed seeds). Arguments are integers in 0 … 2³² − 1. */
 export function deriveSeed(seed: number, purpose: number, ...keys: number[]): number {

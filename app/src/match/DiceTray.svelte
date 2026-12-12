@@ -1,8 +1,8 @@
 <script lang="ts">
   // Boundary: the dice tray — the rolls used, the five dice, a hint, and the buttons: Roll, and on a
-  // phone "Score…" to the card (P-1).
+  // phone "Score…" to the card (P-1). Face to face it names whose turn it is (D-042).
   import { DIE_INDEXES } from '@yacht/engine';
-  import { t } from '../strings';
+  import { t, whoName } from '../strings';
   import Die from './Die.svelte';
   import type { MatchView } from './matchView';
   import type { Input, Selection } from './selection';
@@ -12,9 +12,12 @@
   const ROLLS = 3;
   const left = $derived(ROLLS - view.rollsUsed);
   const allHeld = $derived(view.dice?.every((d) => d.held) ?? false);
+  const name = $derived(view.faceToFace && view.seats[view.me] ? whoName(view.seats[view.me].who) : null);
   const hint = $derived(
     view.dice === null
-      ? t('tray.hintStart')
+      ? name
+        ? t('tray.hintStartNamed', { name })
+        : t('tray.hintStart')
       : left === 0
         ? t('tray.hintOut')
         : allHeld
@@ -29,7 +32,7 @@
 <div class="tray">
   <div class="top">
     <span class="rolls">
-      {t('tray.rolls', { used: view.rollsUsed })}
+      {name ? t('tray.rollsNamed', { name, used: view.rollsUsed }) : t('tray.rolls', { used: view.rollsUsed })}
       <span class="dots" aria-hidden="true">
         {#each [0, 1, 2] as i (i)}<span class="dot" class:used={i < view.rollsUsed}></span>{/each}
       </span>

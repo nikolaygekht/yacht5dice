@@ -4,7 +4,9 @@ import {
   MENU,
   back,
   chooseMode,
+  chooseName,
   chooseOpponent,
+  choosePlayers,
   chooseRules,
   leave,
   matchOf,
@@ -16,8 +18,8 @@ import {
   type Screen,
 } from '../../src/navigation';
 
-const solo: Setup = { mode: 'freeGame', rules: 'color', opponent: 'tema' };
-const battle: Setup = { mode: 'battle', rules: 'classic', opponent: 'iris' };
+const solo: Setup = { ...DEFAULT_SETUP, mode: 'freeGame', rules: 'color', opponent: 'tema' };
+const battle: Setup = { ...DEFAULT_SETUP, mode: 'battle', rules: 'classic', opponent: 'iris' };
 const fresh = (setup: Setup = DEFAULT_SETUP, step: 'modeRules' | 'opponent' = 'modeRules'): Screen => ({ kind: 'newGame', step, setup });
 const playing = (setup: Setup = battle, leaving = false): Screen => ({ kind: 'match', setup, leaving });
 
@@ -38,7 +40,7 @@ describe('navigation — from the menu (D-041)', () => {
 describe('navigation — the new game (P-4)', () => {
   it('chooses the mode, the rules and the opponent', () => {
     const chosen = chooseOpponent(chooseRules(chooseMode(fresh(), 'battle'), 'color'), 'fedor');
-    expect(chosen).toEqual(fresh({ mode: 'battle', rules: 'color', opponent: 'fedor' }));
+    expect(chosen).toEqual(fresh({ ...DEFAULT_SETUP, mode: 'battle', rules: 'color', opponent: 'fedor' }));
   });
 
   it('keeps the opponent while Free game is chosen', () => {
@@ -46,13 +48,20 @@ describe('navigation — the new game (P-4)', () => {
     expect(chooseMode(away, 'battle')).toEqual(fresh({ ...DEFAULT_SETUP, opponent: 'margo' }));
   });
 
-  it('Duplicate cannot be chosen yet (D-040)', () => {
-    const screen = fresh(solo);
-    expect(chooseMode(screen, 'duplicate')).toBe(screen);
+  it('Duplicate can be chosen (016)', () => {
+    expect(chooseMode(fresh(solo), 'duplicate')).toEqual(fresh({ ...solo, mode: 'duplicate' }));
   });
 
-  it('a phone’s Next goes to the opponent for a Battle, not for Free game', () => {
+  it('Free game: solo or face to face, and the two names as typed, cut to 16 (D-042)', () => {
+    const f2f = choosePlayers(fresh(solo), 'faceToFace');
+    expect(f2f).toEqual(fresh({ ...solo, players: 'faceToFace' }));
+    const named = chooseName(chooseName(f2f, 0, 'Anna'), 1, 'Bartholomew the Great');
+    expect(named).toEqual(fresh({ ...solo, players: 'faceToFace', names: ['Anna', 'Bartholomew the '] }));
+  });
+
+  it('a phone’s Next goes to the opponent for a Battle or a Duplicate, not for Free game', () => {
     expect(next(fresh(battle))).toEqual(fresh(battle, 'opponent'));
+    expect(next(fresh({ ...battle, mode: 'duplicate' }))).toEqual(fresh({ ...battle, mode: 'duplicate' }, 'opponent'));
     const free = fresh(solo);
     expect(next(free)).toBe(free);
     const there = fresh(battle, 'opponent');
@@ -75,6 +84,8 @@ describe('navigation — the new game (P-4)', () => {
       expect(chooseMode(screen, 'freeGame')).toBe(screen);
       expect(chooseRules(screen, 'color')).toBe(screen);
       expect(chooseOpponent(screen, 'zina')).toBe(screen);
+      expect(choosePlayers(screen, 'faceToFace')).toBe(screen);
+      expect(chooseName(screen, 0, 'Anna')).toBe(screen);
       expect(next(screen)).toBe(screen);
       expect(back(screen)).toBe(screen);
       expect(start(screen)).toBe(screen);

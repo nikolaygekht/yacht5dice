@@ -11,6 +11,7 @@ import {
   TurnController,
   battle,
   classicRules,
+  duplicate,
   classicTables,
   colorRules,
   colorTables,
@@ -24,11 +25,11 @@ import {
 
 const RULES = { classic: [classicRules, classicTables], color: [colorRules, colorTables] } as const;
 
-/** The bot's score in every box, in card order, at the match's end. */
-export function botCard(rules: 'classic' | 'color', opponent: string, seed: number): (number | null)[] {
+/** The bot's score in every box, in card order, at the match's end — a Battle, or a Duplicate (016). */
+export function botCard(rules: 'classic' | 'color', opponent: string, seed: number, mode: 'battle' | 'duplicate' = 'battle'): (number | null)[] {
   const [config, data] = RULES[rules];
   const profile = roster.find((p) => p.id === opponent) as Profile;
-  const match = new Match({ rules: config, mode: battle, lineUp: ['human', 'bot'], seed });
+  const match = new Match({ rules: config, mode: mode === 'duplicate' ? duplicate : battle, lineUp: ['human', 'bot'], seed });
   const turns = new TurnController(match);
   const bots = new BotTurnController(match, turns);
   const bot = new Bot(profile, config, tablesFromData(config, data), moodStream(seed, 1));

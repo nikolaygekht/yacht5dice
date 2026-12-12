@@ -60,6 +60,11 @@ function play(setup: Setup): MatchSession {
 
 const start =
   launch.start === 'match'
-    ? matchOf({ mode: launch.opponent ? 'battle' : 'freeGame', rules: launch.rules, opponent: launch.opponent ?? DEFAULT_SETUP.opponent })
+    ? matchOf({
+        ...DEFAULT_SETUP,
+        mode: launch.opponent ? (launch.duplicate ? 'duplicate' : 'battle') : 'freeGame',
+        rules: launch.rules,
+        opponent: launch.opponent ?? DEFAULT_SETUP.opponent,
+      })
     : MENU;
 mount(App, { target, props: { start, play } });

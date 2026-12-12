@@ -4,7 +4,7 @@
   // bot's turn is shown (step 012); at the end, the result with the whole card (D-025). Menu in the
   // header, and beside Play again at the end (D-041). The breakpoint is CSS (app.css). Renders the
   // view, forwards input.
-  import { boxName, modeName, opponentName, t } from '../strings';
+  import { boxName, modeName, opponentName, t, whoName } from '../strings';
   import BotTurn from './BotTurn.svelte';
   import type { MatchView } from './matchView';
   import type { Input, Selection } from './selection';
@@ -18,11 +18,20 @@
 
   let { view, selection, act, onmenu }: { view: MatchView; selection: Selection; act: (input: Input) => void; onmenu: () => void } = $props();
 
-  const modeLine = $derived(t('match.modeLine', { mode: modeName(view.mode), rules: t(`rules.${view.rules}`) }));
+  const modeLine = $derived(
+    t('match.modeLine', { mode: modeName(view.mode), rules: t(`rules.${view.rules}`) }) + (view.faceToFace ? ` · ${t('match.faceToFace')}` : ''),
+  );
+  /** Face to face, before the first roll of the match: who the draw put first (D-042). */
+  const firstMove = $derived(
+    view.faceToFace && view.round === 1 && view.me === 0 && view.rollsUsed === 0 && !view.isOver && view.seats[0]
+      ? t('match.firstMove', { name: whoName(view.seats[0].who) })
+      : null,
+  );
   /** Over, and no bot's last write still on screen. */
   const ended = $derived(view.isOver && view.bot === null);
   const pane = $derived(ended ? 'end' : view.bot ? 'dice' : selection.focus);
-  const bots = $derived(view.seats.flatMap((seat) => (seat.who.kind === 'bot' ? [{ seat, id: seat.who.id }] : [])));
+  /** Every seat but mine that has written: its last turn, as a bot's has been since 012. */
+  const others = $derived(view.seats.map((seat, i) => ({ seat, i })).filter(({ seat, i }) => i !== view.me && seat.last));
   const keys = $derived(
     ended ? t('end.keys') : view.bot ? t('bot.keys', { name: opponentName(view.bot.opponent, 'short') }) : t('match.keys'),
   );
@@ -43,17 +52,21 @@
 
   <div class="layout">
     <aside class="side">
-      <div class="panels" class:two={bots.length > 0}>
-        <PlayerPanel {view} />
-        {#each bots as { seat, id } (id)}
-          <OpponentPanel {seat} threshold={view.upperThreshold} over={ended} />
+      <div class="panels" class:two={view.seats.length > 1}>
+        {#each view.seats as seat, i (i)}
+          {#if seat.who.kind === 'bot'}
+            <OpponentPanel {seat} threshold={view.upperThreshold} over={ended} />
+          {:else}
+            <PlayerPanel {view} seat={i} />
+          {/if}
         {/each}
       </div>
-      {#each bots as { seat, id } (id)}
+      {#each others as { seat, i } (i)}
         {#if seat.last}
-          <span class="last">{t('seat.last', { name: opponentName(id, 'short'), score: seat.last.score, box: boxName(seat.last.box) })}</span>
+          <span class="last">{t('seat.last', { name: whoName(seat.who, 'short'), score: seat.last.score, box: boxName(seat.last.box) })}</span>
         {/if}
       {/each}
+      {#if firstMove}<p class="first-move">{firstMove}</p>{/if}
     </aside>
 
     <section class="main">
@@ -149,6 +162,16 @@
   .panels {
     display: grid;
     gap: 10px;
+  }
+
+  .first-move {
+    margin: 0;
+    padding: 10px 14px;
+    border: 2px dashed var(--accent);
+    border-radius: 14px;
+    background: var(--chosen-row);
+    font-size: 14px;
+    line-height: 1.4;
   }
 
   .last {

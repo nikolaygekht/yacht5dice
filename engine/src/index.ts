@@ -43,6 +43,7 @@ export { DuplicateScenario } from './match/DuplicateScenario';
 export { standings, type Standing } from './match/standings';
 export { Match, type MatchSetup, type Seat, type TurnPosition } from './match/Match';
 export { TurnController } from './match/TurnController';
+export { firstSeat } from './match/order';
 
 // Bots
 export { checkParams, checkProfile, GROSS_REGRET, modeOf, resolve, type Horizon, type Profile, type ProfileParams, type RulesMode, type Tier } from './bot/profile';

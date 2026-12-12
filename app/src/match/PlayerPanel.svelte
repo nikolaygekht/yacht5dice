@@ -1,17 +1,22 @@
 <script lang="ts">
-  // Boundary: the person's total and the upper section's way to the bonus; the threshold and the
-  // bonus come from the rules config (GAME-DESIGN §6.1–6.2); their turn or up next (step 012).
-  import { t } from '../strings';
+  // Boundary: a person's total and the upper section's way to the bonus; the threshold and the
+  // bonus come from the rules config (GAME-DESIGN §6.1–6.2); their turn or up next (step 012). Face
+  // to face, a panel each, named (D-042); otherwise the one person, "You".
+  import { t, whoName } from '../strings';
   import type { MatchView } from './matchView';
 
-  let { view }: { view: MatchView } = $props();
+  let { view, seat }: { view: MatchView; seat: number } = $props();
 
-  const mine = $derived(view.seats[0]?.onTurn ?? true);
-  const upper = $derived(view.totals.upper);
+  const shown = $derived(view.seats[seat]);
+  const name = $derived(shown ? whoName(shown.who) : t('player.you'));
+  const mine = $derived(shown?.onTurn ?? true);
+  const totals = $derived(shown?.totals ?? view.totals);
+  const upper = $derived(totals.upper);
   const share = $derived(Math.min(100, Math.round((upper / view.upperThreshold) * 100)));
+  const toPlay = $derived(view.faceToFace ? t('player.named.toPlay') : t('player.toPlay'));
   const progress = $derived(
-    view.totals.upperBonus > 0
-      ? t('player.upperEarned', { upper, bonus: view.totals.upperBonus })
+    totals.upperBonus > 0
+      ? t('player.upperEarned', { upper, bonus: totals.upperBonus })
       : t('player.upperLeft', { upper, threshold: view.upperThreshold, left: Math.max(0, view.upperThreshold - upper) }),
   );
 </script>
@@ -19,10 +24,10 @@
 <div class="panel" class:off={!mine && !view.isOver}>
   <div class="row">
     <span class="who">
-      <span class="name">{t('player.you')}</span>
-      {#if !view.isOver}<span class="turn" class:waiting={!mine}>{mine ? t('player.toPlay') : t('seat.upNext')}</span>{/if}
+      <span class="name" title={name}>{name}</span>
+      {#if !view.isOver}<span class="turn" class:waiting={!mine}>{mine ? toPlay : t('seat.upNext')}</span>{/if}
     </span>
-    <span class="total" data-testid="player-total">{view.totals.grand}</span>
+    <span class="total" data-testid={seat === 0 ? 'player-total' : `player-total-${seat}`}>{totals.grand}</span>
   </div>
   <div class="bar" aria-hidden="true"><div class="fill" style:width="{share}%"></div></div>
   <span class="progress">{progress}</span>
@@ -50,12 +55,19 @@
     color: var(--muted);
   }
 
+  .panel,
+  .who {
+    min-width: 0;
+  }
+
   .row {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
   }
 
+  /* A long name shrinks and is cut, whole in its title; the total keeps its room (D-042). */
   .who {
     display: flex;
     flex-direction: column;
@@ -64,6 +76,9 @@
   .name {
     font-weight: 700;
     font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .turn {
@@ -73,6 +88,7 @@
   }
 
   .total {
+    flex: none;
     font-family: var(--font-head);
     font-weight: 700;
     font-size: 26px;

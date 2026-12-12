@@ -3,6 +3,7 @@
 // the edge; anything it does not recognise falls back to Classic, to a seed from the seed source, to
 // the solo game (steps 010, 012). An address naming a match — `rules`, `seed` or `opponent` — opens
 // it directly; any other opens the main menu, `debug` carried to every match started there (D-041).
+// `mode=duplicate` with an opponent plays a Duplicate instead of a Battle (step 016).
 import { classicRules, colorRules, type RulesConfig } from '@yacht/engine';
 import { isOpponent, type OpponentId } from './match/lineUp';
 
@@ -16,6 +17,8 @@ export interface Launch {
   readonly seed: number | null;
   /** A Battle against this bot; null — the solo Free game. */
   readonly opponent: OpponentId | null;
+  /** With an opponent: a Duplicate rather than a Battle. */
+  readonly duplicate: boolean;
   /** The bot's alternatives and quirk shown (D-033, D-035). */
   readonly debug: boolean;
 }
@@ -36,6 +39,7 @@ export function parseLaunch(query: string): Launch {
     rules: parseRules(params.get('rules')),
     seed: parseSeed(params.get('seed')),
     opponent: opponent !== null && isOpponent(opponent) ? opponent : null,
+    duplicate: params.get('mode') === 'duplicate',
     debug: params.has('debug'),
   };
 }

@@ -1,20 +1,25 @@
 <script lang="ts">
-  // Boundary: the match's end (D-025) — the final total; in a Battle who won, both totals and by how
-  // much (step 012); on full screen the breakdown, a column a seat, where the dice tray was. The whole
-  // card stays beside it (MatchScreen), and "Play again" below it.
+  // Boundary: the match's end (D-025) — the final total; with two players who won, both totals and by
+  // how much (step 012; face to face by name, D-042); on full screen the breakdown, a column a seat,
+  // where the dice tray was. The whole card stays beside it (MatchScreen), and "Play again" below it.
   import type { Totals } from '@yacht/engine';
-  import { opponentName, t } from '../strings';
+  import { t, whoName } from '../strings';
   import { rulesConfig } from '../launch';
   import type { MatchView } from './matchView';
 
   let { view }: { view: MatchView } = $props();
 
-  const totals = $derived(view.totals);
-  const opponent = $derived(view.seats[1]);
-  const opponentId = $derived(opponent?.who.kind === 'bot' ? opponent.who.id : null);
-  const margin = $derived(opponent ? totals.grand - opponent.totals.grand : 0);
+  const first = $derived(view.seats[0]);
+  const second = $derived(view.seats[1]);
+  const totals = $derived(first?.totals ?? view.totals);
+  const margin = $derived(second ? totals.grand - second.totals.grand : 0);
+  const winner = $derived(margin > 0 ? first : margin < 0 ? second : null);
   const verdict = $derived(
-    margin > 0 ? t('end.youWin') : margin < 0 && opponentId ? t('end.theyWin', { name: opponentName(opponentId, 'short') }) : t('end.draw'),
+    !winner
+      ? t('end.draw')
+      : winner.who.kind === 'person' && winner.who.name === undefined
+        ? t('end.youWin')
+        : t('end.theyWin', { name: whoName(winner.who, 'short') }),
   );
   const by = $derived(Math.abs(margin) === 1 ? t('end.byOne') : t('end.by', { points: Math.abs(margin) }));
   const plus = (points: number): string => (points > 0 ? `+${points}` : '—');
@@ -29,11 +34,11 @@
 </script>
 
 <div class="end" style:--seats={view.seats.length}>
-  {#if opponent && opponentId}
+  {#if second}
     <div class="result">
       <span class="label">{verdict}</span>
       <span class="total versus">
-        <span data-testid="final-total">{totals.grand}</span> : <span data-testid="opponent-final-total">{opponent.totals.grand}</span>
+        <span data-testid="final-total">{totals.grand}</span> : <span data-testid="opponent-final-total">{second.totals.grand}</span>
       </span>
       {#if margin !== 0}<span class="sub">{by}</span>{/if}
     </div>
@@ -47,8 +52,8 @@
 
   <div class="breakdown desk-only">
     <div class="line head">
-      <span>{t('end.breakdown')}</span><span>{t('player.you')}</span>
-      {#if opponentId}<span>{opponentName(opponentId, 'short')}</span>{/if}
+      <span>{t('end.breakdown')}</span>
+      {#each view.seats as seat, s (s)}<span class="who">{whoName(seat.who, 'short')}</span>{/each}
     </div>
     {#each parts as [name, value], i (name)}
       <div class="line" class:grand={i === parts.length - 1}>
@@ -138,6 +143,13 @@
 
   .line.head span:not(:first-child) {
     text-align: center;
+  }
+
+  .who {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .versus {

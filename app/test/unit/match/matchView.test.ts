@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Match, TurnController, classicRules, colorRules, type BoxId, type RulesConfig } from '@yacht/engine';
 import { matchView, type BoxView, type MatchView } from '../../../src/match/matchView';
-import { dice, scriptedBattle, scriptedMode, type Script } from '../../support/scripted';
-import { solo, versus } from '../../support/views';
+import { dice, scriptedBattle, scriptedMode, scriptedSeats, type Script } from '../../support/scripted';
+import { faceToFace, solo, versus } from '../../support/views';
 
 function start(rules: RulesConfig, script: Script) {
   const match = new Match({ rules, mode: scriptedMode(script), lineUp: ['human'], seed: 1 });
@@ -246,5 +246,59 @@ describe('matchView — a Battle (§7.2)', () => {
     const { match, turns } = battle();
     const view = matchView(match, turns.turn, versus('classic', 'margo'), { bot: null, last: [null, { box: 'sixes', score: 18 }] });
     expect(view.seats.map((s) => s.last)).toEqual([null, { box: 'sixes', score: 18 }]);
+  });
+});
+
+describe('matchView — face to face: "me" is the person to play (D-042)', () => {
+  /** Two people: the first rolls 33355, the second 12346, every turn. */
+  function twoPeople() {
+    const each = (faces: string): Script => Array.from({ length: 13 }, () => [dice(faces)]);
+    const match = new Match({ rules: classicRules, mode: scriptedSeats(each('33355'), each('12346')), lineUp: ['human', 'human'], seed: 1 });
+    return { match, turns: new TurnController(match) };
+  }
+
+  it('the first person’s turn: their dice, their open boxes, their totals', () => {
+    const { match, turns } = twoPeople();
+    turns.begin().roll();
+    const view = matchView(match, turns.turn, faceToFace('classic'));
+    expect(view.me).toBe(0);
+    expect(view.dice?.map((d) => d.face)).toEqual([3, 3, 3, 5, 5]);
+    expect(view.canRoll).toBe(true);
+    expect(view.seats.map((s) => s.onTurn)).toEqual([true, false]);
+  });
+
+  it('after the first writes, the second is "me": their roll, their "+N", the first’s write in its column', () => {
+    const { match, turns } = twoPeople();
+    turns.begin().roll();
+    turns.finish('fullHouse');
+    turns.begin().roll();
+    const view = matchView(match, turns.turn, faceToFace('classic'));
+    expect(view.me).toBe(1);
+    expect(view.dice?.map((d) => d.face)).toEqual([1, 2, 3, 4, 6]);
+    const box = (id: BoxId) => view.sections.flatMap((s) => s.boxes).find((b) => b.box === id) as BoxView;
+    // 12346: a Small Straight, 30 (§4.1) — open for the second; the first's Full House written, 25.
+    expect(box('smallStraight').state).toMatchObject({ kind: 'open', score: 30 });
+    expect(box('fullHouse').state).toMatchObject({ kind: 'open', score: 0 });
+    expect(box('fullHouse').bySeat).toEqual([25, null]);
+    expect(view.totals.grand).toBe(0);
+    expect(view.seats.map((s) => s.onTurn)).toEqual([false, true]);
+  });
+
+  it('before the second’s first roll: no dice, and they can roll', () => {
+    const { match, turns } = twoPeople();
+    turns.begin().roll();
+    turns.finish('chance');
+    const view = matchView(match, turns.turn, faceToFace('classic'));
+    expect(view).toMatchObject({ me: 1, dice: null, canRoll: true, rollsUsed: 0 });
+  });
+
+  it('a Battle keeps the person as "me" on the bot’s turn', () => {
+    const script: Script = Array.from({ length: 13 }, () => [dice('33355')]);
+    const match = new Match({ rules: classicRules, mode: scriptedBattle(script, script), lineUp: ['human', 'bot'], seed: 1 });
+    const turns = new TurnController(match);
+    turns.begin().roll();
+    turns.finish('chance');
+    const view = matchView(match, turns.turn, versus('classic', 'margo'));
+    expect(view).toMatchObject({ me: 0, canRoll: false, dice: null });
   });
 });

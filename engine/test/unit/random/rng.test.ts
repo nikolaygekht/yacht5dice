@@ -86,6 +86,19 @@ describe('G9 — uniform draw in 0…n−1 without modulo bias', () => {
     expect(uniformBelow(18, stream([4_294_967_291]))).toBe(17);
     expect(uniformBelow(18, stream([4_294_967_292, 5]))).toBe(5);
   });
+
+  it('takes any bound up to 2³²: at 2³² every raw value is its own result', () => {
+    expect(uniformBelow(1, stream([4_294_967_295]))).toBe(0);
+    expect(uniformBelow(2 ** 32, stream([4_294_967_295]))).toBe(4_294_967_295);
+  });
+
+  it('refuses a bound that is not an integer 1 … 2³², before drawing (above 2³² no value is ever accepted)', () => {
+    for (const n of [0, -1, 1.5, Number.NaN, 2 ** 32 + 1, 2 ** 33]) {
+      let draws = 0;
+      expect(() => uniformBelow(n, () => (draws += 1, 0))).toThrow(RangeError);
+      expect(draws).toBe(0);
+    }
+  });
 });
 
 describe('M9 — keyed seeds: deriveSeed', () => {

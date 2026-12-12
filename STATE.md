@@ -1,7 +1,8 @@
 # Project state
 
-**Updated:** 2026-12-11 · **Steps `001-skeleton` to `015-menus` are committed and pushed. The tree
-is clean.**
+**Updated:** 2026-12-12 · **Steps `001-skeleton` to `015-menus` are committed and pushed; `016-modes`
+is committed, not pushed. Not committed: step `017-sim-guards` (built and green) and step
+`018-bot-decide` (its snapshot written, the refactor not begun).**
 
 ## 1. What is ready
 
@@ -12,7 +13,7 @@ is clean.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-041** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-043** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -25,7 +26,8 @@ is clean.**
   https; English only for now (D-032); the bot's alternatives for debugging only (D-033); a bot that cannot decide writes
   its dice in the box that scores most (D-034); the characters play silently for now (D-035). P-4
   adopted with the menus (D-041), the modes after them (D-040); the bots' risk to be fixed first, in 013 (D-036); the full screen from
-  960 px (D-039).
+  960 px (D-039); at most two players, face to face on one device (D-042); the code review fixed
+  in full, in four steps before the PWA (D-043).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -99,8 +101,12 @@ is clean.**
   (P-4: one screen on full screen, two steps on a phone) for the solo Free game and Battle; leaving a
   match asks first. A session per match, closed when left. An address naming a match still opens it
   directly (D-040, D-041).
+- **The modes** ([`claude/dev/016-modes/`](claude/dev/016-modes/SUMMARY.md)) — every mode played:
+  solo, two people face to face on one device (names typed, who moves first drawn), Battle and
+  Duplicate against a bot, the same rolls for both (D-042). The code review of that tree is in the
+  step's folder; its other findings are steps 017–020 (D-043).
 
-## 2. Last session (2026-12-11)
+## 2. Last session (2026-12-11 and 12)
 
 - **Step `014-fluid-layout`**, found by the user in a window of about 978×655: the full screen
   squashed its dice into strips. Decided (**D-039**): the full screen scales from 1440 down to
@@ -117,13 +123,39 @@ is clean.**
   the main menu, the new game, the opponent's choice, the leave question, a session per match.
   `npm run verify` green (unit 610, integration 225, e2e 64). Shown to the user and kept as built:
   Esc at a match's end goes straight to the menu; a bot's turn plays on behind the open question.
+- **D-042**: at most two players. Free game is solo or two people face to face on one device (names
+  typed, who moves first drawn, no pass screen); no bots in it. `GAME-DESIGN.md` §7.1–7.2 changed;
+  016 is Duplicate and face to face.
+- **Step `016-modes`**: sketches reviewed; the engine draws who moves first (`firstSeat`); the view's
+  "me" is the person to play; the session puts each match in its own turn order; the new game offers
+  Solo / Face to face with names and Duplicate. `npm run verify` green (unit 629, integration 233,
+  e2e 72). The speech bubbles 015 missed on four boards removed.
+- **A code review** ([`CODEX-REVIEW.md`](claude/dev/016-modes/CODEX-REVIEW.md), Codex, 2026-12-12): nine reproduced findings and five
+  maintainability recommendations. The user: fix them all before moving on. In 016 (its step 7):
+  long names no longer widen the phone's page (#2), Duplicate is two steps on a phone with its own
+  Start (#3), `uniformBelow` refuses a bound above 2³² instead of drawing for ever (#9). `npm run
+  verify` green (unit 631, integration 234, e2e 78). The user had played 016 by hand on 2026-12-11
+  and found it good; it closed and was committed. The review moved into the step's folder.
+- **D-043**: the whole review before moving on, in four steps — 017 the simulator, 018
+  `Bot.#decide`, 019 the match's turn, 020 the line-up; the PWA is 021.
+- **Step `017-sim-guards`** done: no run from nothing (#1), one observation not precise (#6), no run
+  without workers (#7), the tables written atomically, Yachts by the rules (C), narrow runners (E),
+  observations only for the tables (a Color match 6,154 → 244 bytes; a solo job's peak heap 339 →
+  62 MiB). `npm run verify` green (unit 636, integration 247, e2e 78).
+- **Step `018-bot-decide`** begun: a regression snapshot of every decision with every layer on
+  (`data/everyLayer.ts`, a SHA-256 a match), written before the refactor; break-the-code turns it red
+  on 8 of 10 branches, and the other two (a forced box at horizon 0) are unreachable by the roster
+  and covered by `Bot.test.ts`.
 
 ## 3. Next
 
-- **Step 016** — Duplicate and Free game for up to four seats on the match screen, sketched first
-  (D-040). Then **017** the PWA.
+- **Step 017** — commit it (asked for).
+- **Step 018** — `Bot.#decide` split (`claude/dev/018-bot-decide/PLAN.md` steps 2–4), the snapshot
+  equal throughout.
+- **Steps 019, 020** — the review's app findings (D-043); then **021** the PWA.
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
-  `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts` (D-018).
+  `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`,
+  `sim/src/stats.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
   playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
   (`BUILD-PLAN.md` §7).

@@ -2,7 +2,7 @@
 // game, in one screen on full screen and two steps on a phone (P-4: mode and rules, then the
 // opponent); the match, with the question asked before leaving it. A move that does not apply where
 // one is changes nothing. The match itself is the session's; this knows only that one is played.
-import { DEFAULT_SETUP, isAvailable, type MenuMode, type Setup } from './menu/setup';
+import { DEFAULT_SETUP, NAME_MAX, againstBot, isAvailable, type MenuMode, type Players, type Setup } from './menu/setup';
 import type { OpponentId } from './match/lineUp';
 import type { RulesName } from './launch';
 
@@ -36,9 +36,21 @@ export function chooseOpponent(screen: Screen, opponent: OpponentId): Screen {
   return screen.kind === 'newGame' ? { ...screen, setup: { ...screen.setup, opponent } } : screen;
 }
 
-/** A phone's Next: from mode and rules to the opponent, for a Battle. */
+export function choosePlayers(screen: Screen, players: Players): Screen {
+  return screen.kind === 'newGame' ? { ...screen, setup: { ...screen.setup, players } } : screen;
+}
+
+/** The `i`th name as typed, cut to NAME_MAX (D-042). */
+export function chooseName(screen: Screen, i: 0 | 1, name: string): Screen {
+  if (screen.kind !== 'newGame') return screen;
+  const names: [string, string] = [screen.setup.names[0], screen.setup.names[1]];
+  names[i] = name.slice(0, NAME_MAX);
+  return { ...screen, setup: { ...screen.setup, names } };
+}
+
+/** A phone's Next: from mode and rules to the opponent, for a Battle or a Duplicate. */
 export function next(screen: Screen): Screen {
-  if (screen.kind !== 'newGame' || screen.step !== 'modeRules' || screen.setup.mode !== 'battle') return screen;
+  if (screen.kind !== 'newGame' || screen.step !== 'modeRules' || !againstBot(screen.setup.mode)) return screen;
   return { ...screen, step: 'opponent' };
 }
 

@@ -4,12 +4,12 @@ import { parseLaunch, rulesConfig } from '../../src/launch';
 
 describe('parseLaunch', () => {
   it('reads the rules and the seed from the query', () => {
-    expect(parseLaunch('?rules=color&seed=12345')).toEqual({ start: 'match', rules: 'color', seed: 12345, opponent: null, debug: false });
-    expect(parseLaunch('?seed=7&rules=classic')).toEqual({ start: 'match', rules: 'classic', seed: 7, opponent: null, debug: false });
+    expect(parseLaunch('?rules=color&seed=12345')).toEqual({ start: 'match', rules: 'color', seed: 12345, opponent: null, duplicate: false, debug: false });
+    expect(parseLaunch('?seed=7&rules=classic')).toEqual({ start: 'match', rules: 'classic', seed: 7, opponent: null, duplicate: false, debug: false });
   });
 
   it('with nothing asked, opens the menu; Classic with no seed chosen', () => {
-    expect(parseLaunch('')).toEqual({ start: 'menu', rules: 'classic', seed: null, opponent: null, debug: false });
+    expect(parseLaunch('')).toEqual({ start: 'menu', rules: 'classic', seed: null, opponent: null, duplicate: false, debug: false });
   });
 
   it('accepts the whole seed range, 0 to 2^32 - 1 (Match)', () => {
@@ -55,7 +55,14 @@ describe('parseLaunch — the menu or a match (D-041)', () => {
   });
 
   it('debug alone opens the menu with debugging on', () => {
-    expect(parseLaunch('?debug')).toEqual({ start: 'menu', rules: 'classic', seed: null, opponent: null, debug: true });
+    expect(parseLaunch('?debug')).toEqual({ start: 'menu', rules: 'classic', seed: null, opponent: null, duplicate: false, debug: true });
+  });
+});
+
+describe('parseLaunch — Duplicate (step 016)', () => {
+  it('mode=duplicate asks for a Duplicate; anything else does not', () => {
+    expect(parseLaunch('?opponent=margo&mode=duplicate').duplicate).toBe(true);
+    for (const query of ['?opponent=margo', '?opponent=margo&mode=battle', '?mode=Duplicate']) expect(parseLaunch(query).duplicate).toBe(false);
   });
 });
 
