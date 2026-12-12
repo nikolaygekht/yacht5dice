@@ -212,7 +212,7 @@ function botShown(): MatchView {
   turns.begin().roll();
   turns.finish('chance');
   turns.begin().roll();
-  const bot = { seat: 1, rollsUsed: 1 as const, dice: dice('33355'), kept: 0, decision: null, options: [] };
+  const bot = { round: 1, seat: 1, rollsUsed: 1 as const, dice: dice('33355'), kept: 0, decision: null, options: [] };
   return matchView(match, turns.turn, versus('classic', 'margo'), { bot, last: [] });
 }
 

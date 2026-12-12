@@ -25,7 +25,7 @@ const firstOptions = [
 ];
 
 function shown(over: Partial<BotShown>): BotShown {
-  return { seat: 1, rollsUsed: 1, dice: firstRoll, kept: 0, decision: null, options: firstOptions, ...over };
+  return { round: 1, seat: 1, rollsUsed: 1, dice: firstRoll, kept: 0, decision: null, options: firstOptions, ...over };
 }
 
 describe('botTurnView — before a decision', () => {

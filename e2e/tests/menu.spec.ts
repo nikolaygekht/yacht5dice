@@ -132,3 +132,36 @@ for (const width of [960, 959]) {
     await expect(heading(page)).toHaveText('Turn 1 / 13');
   });
 }
+
+/** Tabs until the match's Menu button has the focus, as a keyboard user would reach it. */
+async function tabToMenu(page: Page): Promise<void> {
+  for (let i = 0; i < 40; i += 1) {
+    await page.keyboard.press('Tab');
+    if (await page.evaluate(() => document.activeElement?.getAttribute('aria-label') === 'Menu')) return;
+  }
+  throw new Error('Tab never reached Menu');
+}
+
+test('Tab to Menu, then Enter, opens the question — before the first roll and with a box chosen; nothing else moves (D-044)', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name.endsWith('-phone'), 'the keyboard is for full screen');
+  await page.goto('./?opponent=margo&seed=7');
+
+  await tabToMenu(page);
+  await page.keyboard.press('Enter');
+  await expect(dialog(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Die/ })).toHaveCount(0); // no roll was spent
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+
+  await page.locator('body').click({ position: { x: 5, y: 5 } }); // the focus back to the page, by pointer
+  await page.keyboard.press('Enter'); // roll: a pointer's focus leaves the game's keys working
+  await expect(page.getByRole('button', { name: /^Die/ })).toHaveCount(5);
+  await page.keyboard.press('ArrowDown'); // into the card, a box chosen
+  const dice = await page.getByRole('button', { name: /^Die/ }).allTextContents();
+  const card = await page.getByRole('group', { name: 'Scorecard' }).textContent();
+  await tabToMenu(page);
+  await page.keyboard.press('Enter');
+  await expect(dialog(page)).toBeVisible();
+  expect(await page.getByRole('button', { name: /^Die/ }).allTextContents()).toEqual(dice);
+  expect(await page.getByRole('group', { name: 'Scorecard' }).textContent()).toBe(card);
+});

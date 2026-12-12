@@ -102,6 +102,8 @@ describe('the bot’s turn, a beat at a time (D-028)', () => {
     expect(s.view.bot?.move).toEqual({ kind: 'score', box: 'yacht', score: 50 });
     expect(s.view.sections.flatMap((x) => x.boxes).find((b) => b.box === 'yacht')?.bySeat).toEqual([null, 50]);
     expect(s.view.canRoll).toBe(false);
+    // the heading is the round of the turn on screen, not the engine's next one (CODEX-REVIEW #8)
+    expect(s.view.round).toBe(1);
 
     pace.beat();
     await s.idle();

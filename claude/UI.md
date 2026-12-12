@@ -22,7 +22,7 @@ adopted and proposed decisions — `DECISIONS.md` (not duplicated here, only ref
 | Name: Yacht Dice Game | D-004 |
 | The "5 of a kind" box is Yacht | D-005 |
 | Phone: dice and scorecard on separate screens, full screen: side by side; color doubled by a symbol; empty boxes show the roll's score, scoring = choose + confirm | D-023 (P-1, P-2, P-3) |
-| The keyboard on full screen | D-026 (replaces D-024, which replaced P-6) |
+| The keyboard on full screen | D-026 (replaces D-024, which replaced P-6); Enter and Space on a control the keyboard focused are its own, D-044 |
 
 P-4 (the new-game screens) is adopted, with the menus' other rules, in D-041 (step 015).
 

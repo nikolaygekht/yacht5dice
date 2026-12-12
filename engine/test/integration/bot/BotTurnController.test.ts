@@ -114,6 +114,8 @@ describe('BotTurnController — the turn as question and answer (011, D-029)', (
     const step = bots.apply(decision({ kind: 'score', box: 'chance' }));
     expect(step).toMatchObject({ kind: 'scored', box: 'chance' });
     expect(match.seats[0]?.card.score('chance')).not.toBe(null);
+    // the turn's result, the engine's (step 019)
+    expect(step.kind === 'scored' && step.result).toEqual({ round: 1, seat: 0, box: 'chance', score: match.seats[0]?.card.score('chance') });
     expect(turns.turn).toBe(null);
     expect(match.current).toEqual({ round: 2, seat: 0 });
   });

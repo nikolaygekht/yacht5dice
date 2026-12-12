@@ -14,7 +14,8 @@ export class ResultController {
     this.card = card;
   }
 
-  commit(box: BoxId, roll: Roll): void {
+  /** Writes `roll` into `box` and returns the score written there; the bonuses are the card's. */
+  commit(box: BoxId, roll: Roll): number {
     const rules = this.card.rules;
     if (!legalBoxes(roll, this.card, rules).includes(box)) {
       if (!rules.boxes.includes(box)) {
@@ -30,5 +31,6 @@ export class ResultController {
     this.card.write(box, score);
     if (bonuses.yacht) this.card.addYachtBonus();
     if (bonuses.colorYacht) this.card.addColorYachtBonus();
+    return score;
   }
 }

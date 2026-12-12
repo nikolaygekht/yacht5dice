@@ -8,7 +8,7 @@ import { DIE_INDEXES, type DiceSet } from '../dice/DiceSet';
 import type { Roll } from '../dice/Die';
 import type { RollController } from '../dice/RollController';
 import type { Match, TurnPosition } from '../match/Match';
-import type { TurnController } from '../match/TurnController';
+import type { TurnController, TurnResult } from '../match/TurnController';
 import type { BoxId } from '../rules/boxes';
 import { RuleViolation } from '../rules/RuleViolation';
 import type { Bot } from './Bot';
@@ -18,7 +18,7 @@ import { decisionSeeds, streamsFrom, type DecisionSeeds } from './streams';
 
 export type BotStep =
   | { readonly kind: 'rolled'; readonly dice: Roll; /** None for the first roll: nothing to decide. */ readonly decision: Decision | null }
-  | { readonly kind: 'scored'; readonly box: BoxId; readonly decision: Decision };
+  | { readonly kind: 'scored'; readonly box: BoxId; readonly decision: Decision; readonly result: TurnResult };
 
 /** What the bot is asked: what it may see, and the seeds of this decision's streams. */
 export interface BotQuestion {
@@ -53,8 +53,7 @@ export class BotTurnController {
     if (!rolls.dice) throw new RuleViolation('notRolled', 'the bot decides after the first roll');
     const { action } = decision;
     if (action.kind === 'score') {
-      this.#turns.finish(action.box);
-      return { kind: 'scored', box: action.box, decision };
+      return { kind: 'scored', box: action.box, decision, result: this.#turns.finish(action.box) };
     }
     for (const i of DIE_INDEXES) {
       const die = rolls.dice.get(i);

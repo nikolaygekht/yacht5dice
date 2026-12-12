@@ -13,7 +13,7 @@ import type { CardView } from '../result/CardView';
 import type { BoxId } from '../rules/boxes';
 import { classicRules, colorRules, type RulesConfig } from '../rules/config';
 import { RuleViolation } from '../rules/RuleViolation';
-import { legalBoxes } from '../scoring/scoring';
+import { legalBoxes, maxScoreFor } from '../scoring/scoring';
 import type { BotQuestion } from './BotTurnController';
 import type { BotView } from './BotView';
 import type { Action, Choice, Decision } from './Decision';
@@ -131,13 +131,16 @@ function decodeDice(data: unknown): Roll {
 function decodeCard(data: unknown, rules: RulesConfig): CardView {
   const c = record(data, 'a card');
   const card = new Scorecard(rules);
-  if (!Array.isArray(c.scores)) throw new WireError('a card’s scores');
-  const yachts = integer(c.yachtBonuses, 0, Infinity, 'the Yacht bonuses');
-  const colorYachts = integer(c.colorYachtBonuses, 0, Infinity, 'the Color Yacht bonuses');
+  if (!Array.isArray(c.scores) || c.scores.length > rules.boxes.length) throw new WireError('a card’s scores');
+  // a bonus is earned on a turn that writes a box: no more of them than boxes written (step 019)
+  const written = c.scores.length;
+  const yachts = integer(c.yachtBonuses, 0, written, 'the Yacht bonuses');
+  const colorYachts = integer(c.colorYachtBonuses, 0, rules.colorYachtBonus === null ? 0 : written, 'the Color Yacht bonuses');
   try {
     for (const entry of c.scores as unknown[]) {
       if (!Array.isArray(entry) || entry.length !== 2) throw new WireError('a written box');
-      card.write(box(entry[0], rules), integer(entry[1], 0, Infinity, 'a score'));
+      const b = box(entry[0], rules);
+      card.write(b, integer(entry[1], 0, maxScoreFor(b, rules), 'a score'));
     }
     for (let i = 0; i < yachts; i++) card.addYachtBonus();
     for (let i = 0; i < colorYachts; i++) card.addColorYachtBonus();
@@ -153,9 +156,14 @@ export function decodeDecision(data: unknown, request: BotRequest): Decision {
   const { profile, rules, view } = decodeRequest(request);
   const legal = legalBoxes(view.dice, view.card, rules);
   const d = record(data, 'a decision');
-  const action = decodeAction(d.action, rules);
-  if (action.kind === 'score' && !legal.includes(action.box)) throw new WireError(`"${action.box}" cannot be written now`);
-  if (action.kind === 'hold' && view.rollsUsed === 3) throw new WireError('no roll left to hold for');
+  /** An action the request allows — the chosen one and every alternative alike (step 019). */
+  const allowed = (data: unknown): Action => {
+    const action = decodeAction(data, rules);
+    if (action.kind === 'score' && !legal.includes(action.box)) throw new WireError(`"${action.box}" cannot be written now`);
+    if (action.kind === 'hold' && view.rollsUsed === 3) throw new WireError('no roll left to hold for');
+    return action;
+  };
+  const action = allowed(d.action);
   const reason = record(d.reason, 'the reason');
   const randomness = record(d.randomness, 'the randomness');
   const quirks = resolve(profile, rules).quirks.map((q) => q.id);
@@ -166,7 +174,7 @@ export function decodeDecision(data: unknown, request: BotRequest): Decision {
     value: finite(d.value, 'the value'),
     alternatives: list(d.alternatives, MAX_ALTERNATIVES, 'the alternatives').map((a): Choice => {
       const alt = record(a, 'an alternative');
-      return { action: decodeAction(alt.action, rules), value: finite(alt.value, 'an alternative’s value') };
+      return { action: allowed(alt.action), value: finite(alt.value, 'an alternative’s value') };
     }),
     reason: {
       targetBoxes: list(reason.targetBoxes, rules.boxes.length, 'the target boxes').map((b) => box(b, rules)),

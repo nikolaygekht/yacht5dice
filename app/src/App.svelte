@@ -5,7 +5,8 @@
   // In the match, holds its view and the selection and routes every key and tap through the
   // selection (selection.ts) to the session, reading the view again whenever the session says it
   // changed. The keys of D-026 are taken from the whole window, their default prevented, only on the
-  // match with no question open: the menus and the dialog keep the browser's own keys.
+  // match with no question open: the menus and the dialog keep the browser's own keys. Enter and Space
+  // on a control the keyboard focused are that control's (D-044).
   import { untrack } from 'svelte';
   import { version } from '@yacht/engine';
   import { t } from './strings';
@@ -66,11 +67,16 @@
     Escape: 'Escape',
   };
 
+  /** A control the keyboard brought the focus to: the browser shows it as focused (`:focus-visible`); a tap leaves none. */
+  const keyboardFocused = (target: EventTarget | null): boolean =>
+    target instanceof Element && target.matches('button, input, select, textarea, a[href]') && target.matches(':focus-visible');
+
   function onkeydown(event: KeyboardEvent): void {
     if (screen.kind !== 'match' || screen.leaving) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const key = KEYS[event.key];
     if (!key) return;
+    if ((key === 'Enter' || key === 'Space') && keyboardFocused(event.target)) return; // the control's own (D-044)
     event.preventDefault();
     act({ kind: 'key', key });
   }

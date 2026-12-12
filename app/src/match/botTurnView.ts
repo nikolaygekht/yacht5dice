@@ -7,6 +7,8 @@ import type { OpponentId } from './lineUp';
 
 /** What the session shows of a bot's turn now, as plain values (step 012). */
 export interface BotShown {
+  /** The round the turn is played in: the match's own moves on as soon as it writes (step 019). */
+  readonly round: number;
   readonly seat: number;
   readonly rollsUsed: 0 | 1 | 2 | 3;
   /** None before the turn's first roll. */

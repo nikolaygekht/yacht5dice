@@ -310,3 +310,28 @@ describe('M8 — out-of-order actions are refused and change nothing', () => {
     expect(turns.turn).toBe(null);
   });
 });
+
+describe('the result of a turn (step 019, CODEX-REVIEW A)', () => {
+  const twoSeats = (dice: string) => new Match({ rules: classicRules, mode: scripted(freeGame, () => dice), lineUp: ['human', 'human'], seed: 1 });
+
+  it('finish returns the round, the seat, the box and its score — a legal zero is 0', () => {
+    const match = twoSeats('3 3 3 5 5');
+    const turns = new TurnController(match);
+    turns.begin().roll();
+    expect(turns.finish('largeStraight')).toEqual({ round: 1, seat: 0, box: 'largeStraight', score: 0 });
+    turns.begin().roll();
+    expect(turns.finish('fullHouse')).toEqual({ round: 1, seat: 1, box: 'fullHouse', score: 25 });
+    turns.begin().roll();
+    expect(turns.finish('threes')).toEqual({ round: 2, seat: 0, box: 'threes', score: 9 });
+  });
+
+  it('a Yacht bonus is the card’s, not the box’s score', () => {
+    const match = new Match({ rules: classicRules, mode: scripted(freeGame, () => '6 6 6 6 6'), lineUp: ['human'], seed: 1 });
+    const turns = new TurnController(match);
+    turns.begin().roll();
+    turns.finish('yacht');
+    turns.begin().roll();
+    expect(turns.finish('sixes')).toEqual({ round: 2, seat: 0, box: 'sixes', score: 30 });
+    expect(match.seats[0]?.card.totals.yachtBonus).toBe(100);
+  });
+});

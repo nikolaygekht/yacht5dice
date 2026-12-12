@@ -234,12 +234,15 @@ describe('matchView — a Battle (§7.2)', () => {
     turns.finish('fullHouse');
     turns.begin().roll();
     turns.finish('sixes'); // the bot wrote; the match is back to the person
-    const bot = { seat: 1, rollsUsed: 1 as const, dice: dice('66612'), kept: 0, decision: null, options: [{ box: 'sixes' as const, score: 18 }] };
+    const bot = { round: 1, seat: 1, rollsUsed: 1 as const, dice: dice('66612'), kept: 0, decision: null, options: [{ box: 'sixes' as const, score: 18 }] };
     const view = matchView(match, turns.turn, versus('classic', 'margo', true), { bot, last: [null, null] });
 
     expect(view.bot).toMatchObject({ seat: 1, opponent: 'margo', rollsUsed: 1, move: null });
     expect(view.seats.map((s) => s.onTurn)).toEqual([false, true]);
     expect(view).toMatchObject({ canRoll: false, dice: null, debug: true });
+    // its round too: the match is in round 2 already (CODEX-REVIEW #8)
+    expect(match.current?.round).toBe(2);
+    expect(view.round).toBe(1);
   });
 
   it('carries each seat’s last write, as the session shows it', () => {

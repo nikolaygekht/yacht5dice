@@ -859,6 +859,23 @@ changes. This replaces D-040's row for the PWA: it is now 021.
 **Rejected.** *One step 017 for all of it*: three capabilities, some fifteen sub-steps, no single
 gate. *The app's steps first*: their diffs would mix with 016's, uncommitted, in the same files.
 
+### D-044 · Enter and Space on a control the keyboard focused are the control's
+*2026-12-12*
+
+**Context.** D-026 takes the match's keys from the whole window and prevents their default, so Tab
+stays the browser's but Enter does not: a keyboard user who tabs to Menu and presses Enter rolls the
+dice and opens nothing ([`016-modes/CODEX-REVIEW.md`](dev/016-modes/CODEX-REVIEW.md) #5).
+
+**Decision.** Following D-026's "Tab stays the browser's": when a button or a field has the focus
+**and the browser shows it as keyboard focus** (`:focus-visible`), Enter and Space are that
+control's — Menu opens its question, a die toggles, Roll rolls. Everywhere else, and after a
+pointer's tap (which leaves no `:focus-visible`), they are D-026's game keys, so tapping a die and
+pressing Enter still rolls. The arrows and Esc stay the game's.
+
+**Rejected.** *No window keys while any control has focus*: a tap leaves the focus on what was
+tapped, and the keys would stop working after every tap. *Menu alone exempt*: the same fault on every
+other control reached by Tab.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

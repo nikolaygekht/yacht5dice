@@ -21,8 +21,12 @@ describe('ResultController — committing a turn', () => {
 
   it('writes 0 when the dice do not meet the box (§2.1)', () => {
     const result = new ResultController(new Scorecard(classicRules));
-    result.commit('largeStraight', roll('3 3 3 5 5'));
+    expect(result.commit('largeStraight', roll('3 3 3 5 5'))).toBe(0);
     expect(result.card.score('largeStraight')).toBe(0);
+  });
+
+  it('returns the score it wrote in the box (step 019)', () => {
+    expect(new ResultController(new Scorecard(classicRules)).commit('fullHouse', roll('3 3 3 5 5'))).toBe(25);
   });
 
   it('a Color Yacht into the Yacht box: 50 and the Color Yacht bonus (§5.1)', () => {

@@ -85,7 +85,7 @@ export interface MatchView {
   readonly me: number;
   /** Two people on one device (D-042): each named, each "me" in turn. */
   readonly faceToFace: boolean;
-  /** The round being played; the last one once the match is over. */
+  /** The round of the turn on screen — a bot's being shown, else the match's; the last one once the match is over. */
   readonly round: number;
   readonly rounds: number;
   /** My turn: rolls used; 0 on another seat's. */
@@ -157,7 +157,7 @@ export function matchView(match: Match, turn: RollController | null, setup: View
       onTurn: i === onTurn,
       last: shown.last[i] ?? null,
     })),
-    round: match.current?.round ?? match.rules.boxes.length,
+    round: shown.bot?.round ?? match.current?.round ?? match.rules.boxes.length,
     rounds: match.rules.boxes.length,
     rollsUsed: mine?.rollsUsed ?? 0,
     dice: roll

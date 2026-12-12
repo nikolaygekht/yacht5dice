@@ -77,6 +77,13 @@ describe('the deciders’ contract: a match decided through them is the direct p
  * A worker that behaves until its `from`-th request, then does `fault` instead of answering;
  * `healthy` is what it would have replied.
  */
+/** A healthy reply whose alternatives also offer to write the first box the request's card has written. */
+function withWrittenAlternative(m: RequestMessage, reply: unknown): unknown {
+  const written = (m.request.view.card.scores[0] ?? fail())[0]; // the fifth request comes after a write
+  const r = reply as { id: number; decision: Decision };
+  return { ...r, decision: { ...r.decision, alternatives: [{ action: { kind: 'score', box: written }, value: 0 }] } };
+}
+
 class FaultyPort extends InProcessPort {
   constructor(
     readonly from: number,
@@ -98,6 +105,9 @@ describe('a worker that misbehaves: the page decides from then on, the decisions
     ['a malformed decision', () => new FaultyPort(5, (port, m) => port.reply({ id: m.id, decision: { action: { kind: 'hold', mask: 31 } } }))],
     ['an error reply', () => new FaultyPort(5, (port, m) => port.reply({ id: m.id, error: 'WireError: no' }))],
     ['a reply without an id', () => new FaultyPort(5, (port) => port.reply({ decision: null }))],
+    // CODEX-REVIEW #4: the chosen action legal, an alternative not — once it was accepted, and the
+    // screen threw while showing it; now it is refused like any bad reply (step 019)
+    ['an alternative writing a box already written', () => new FaultyPort(5, (port, m, healthy) => port.reply(withWrittenAlternative(m, healthy())))],
   ];
 
   it.each(faults)('%s', async (_name, make) => {

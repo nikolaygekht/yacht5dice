@@ -129,6 +129,11 @@ describe('the wire refuses a malformed request (parse at the edge)', () => {
     ['a negative score', broken((r) => (card(r).scores = [['sixes', -6], ['yacht', 50], ['redFlush', 0]]))],
     ['a fractional score', broken((r) => (card(r).scores = [['sixes', 2.5], ['yacht', 50], ['redFlush', 0]]))],
     ['a negative bonus count', broken((r) => (card(r).yachtBonuses = -1))],
+    // step 019 (CODEX-REVIEW, worker data): a bonus is earned on a turn that writes a box, so no more
+    // of them than boxes written — and a count of a billion is not restored by a billion calls
+    ['more Yacht bonuses than boxes written', broken((r) => (card(r).yachtBonuses = 4))],
+    ['a billion Color Yacht bonuses', broken((r) => (card(r).colorYachtBonuses = 1e9))],
+    ['a score beyond its box’s most', broken((r) => (card(r).scores = [['sixes', 31], ['yacht', 50], ['redFlush', 0]]))],
     ['no opponents', broken((r) => delete view(r).opponents)],
     ['four opponents', broken((r) => (view(r).opponents = [1, 2, 3, 4].map(() => card(r))))],
   ])('%s', (_what, data) => {
@@ -176,6 +181,8 @@ describe('the wire checks a reply — the whole decision — against its request
     ['an infinite value', with_({ value: Infinity })],
     ['a malformed alternative', with_({ alternatives: [{ action: { kind: 'hold', mask: 31 }, value: 1 }] })],
     ['four alternatives', with_({ alternatives: [1, 2, 3, 4].map(() => ({ action: { kind: 'hold', mask: 1 }, value: 1 })) })],
+    // step 019 (CODEX-REVIEW #4): an alternative is checked as the chosen action is
+    ['an alternative scoring a box already written', with_({ alternatives: [{ action: { kind: 'score', box: 'sixes' }, value: 1 }] })],
     ['a target that is not a box', with_({ reason: { targetBoxes: ['nope'], bonusEffect: 0, tableEffect: 0 } })],
     ['a quirk that is not the profile’s', with_({ randomness: { regret: 0, quirk: 'zina.yachtFrivolous' } })],
     ['a mood weight of an unknown box', with_({ mood: { risk: 0, bonusW: 0, boxW: { nope: 0.1 } } })],
@@ -187,6 +194,13 @@ describe('the wire checks a reply — the whole decision — against its request
     const r = request() as unknown as { view: { rollsUsed: number } };
     r.view.rollsUsed = 3;
     expect(() => decodeDecision(with_({ action: { kind: 'hold', mask: 1 } }), r as unknown as BotRequest)).toThrow(WireError);
+  });
+
+  it('an alternative holding after the third roll is refused, as the chosen action would be (CODEX-REVIEW #4)', () => {
+    const r = request() as unknown as { view: { rollsUsed: number } };
+    r.view.rollsUsed = 3;
+    const alternatives = [{ action: { kind: 'hold', mask: 1 }, value: 1 }];
+    expect(() => decodeDecision(with_({ action: { kind: 'score', box: 'chance' }, alternatives }), r as unknown as BotRequest)).toThrow(WireError);
   });
 
   it('the profile’s own quirk is accepted', () => {
