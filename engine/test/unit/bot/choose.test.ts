@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choose, type Option } from '../../../src/bot/choose';
+import { choose, chooseOrForced, type Option } from '../../../src/bot/choose';
 import { exp } from '../../../src/random/exp';
 import { createRng, type Rng } from '../../../src/random/rng';
 
@@ -52,5 +52,29 @@ describe('R4 — layer 1 at its edges', () => {
     // 400 and 399 at T 1: weights 1 and e⁻¹, as for 10 and 9 — a draw at 0.1 the first, at 0.9 the second
     expect(choose(opts(400, 399), 1, 3, words(0.1))).toEqual({ index: 0, regret: 0 });
     expect(choose(opts(400, 399), 1, 3, words(0.9))).toEqual({ index: 1, regret: 1 });
+  });
+});
+
+describe('chooseOrForced — a quirk’s forced option, or layer 1’s draw (step 018)', () => {
+  const counting = (inner: Rng) => {
+    let draws = 0;
+    return { rng: { nextUint32: () => (draws++, inner.nextUint32()) }, draws: () => draws };
+  };
+
+  it('forced: that option, its regret from the best, and no draw — even beyond the cutoff', () => {
+    const c = counting(words(0.5));
+    expect(chooseOrForced(opts(10, 9, 2), 2, 1, 3, c.rng)).toEqual({ index: 2, regret: 8 });
+    expect(c.draws()).toBe(0);
+  });
+
+  it('not forced: exactly layer 1’s choice, with the same draws', () => {
+    const o = opts(10, 9, 6.9);
+    for (const u of [0.1, 0.8, 0.9999]) {
+      const a = counting(words(u));
+      const b = counting(words(u));
+      expect(chooseOrForced(o, -1, 1, 3, a.rng)).toEqual(choose(o, 1, 3, b.rng));
+      expect(a.draws()).toBe(b.draws());
+    }
+    expect(chooseOrForced(o, -1, 1, 3)).toEqual({ index: 0, regret: 0 });
   });
 });

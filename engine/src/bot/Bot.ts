@@ -10,7 +10,7 @@ import type { BoxId } from '../rules/boxes';
 import type { RulesConfig } from '../rules/config';
 import { legalBoxes } from '../scoring/scoring';
 import type { BotView } from './BotView';
-import { choose, type Option } from './choose';
+import { chooseOrForced, type Option } from './choose';
 import type { Action, Choice, Decision } from './Decision';
 import { spaceFor, type DiceSpace } from './diceSpace';
 import { targetBoxes } from './explain';
@@ -19,7 +19,7 @@ import { holdOptions, reachedValues } from './expectation';
 import { contributing } from './naiveHold';
 import { checkParams, modeOf, resolve, type Profile, type ProfileParams, type QuirkId } from './profile';
 import { drawMood, NO_MOOD, withMood, type Mood } from './mood';
-import { triggered } from './quirks';
+import { triggered, type QuirkEffect } from './quirks';
 import { scoreNow } from './scoreNow';
 import type { BotStreams } from './streams';
 import { deficit, effectiveRisk, lossCertain, winningBoxes } from './standings';
@@ -58,111 +58,138 @@ export class Bot {
     return this.#decide(view, streams, this.params);
   }
 
-  /** `fired`: a quirk that already changed `params` for this decision (no second one). */
+  /**
+   * One decision, in its order: the close-out; layer 3's quirk; the last roll; the risk the standings
+   * give; then horizon 0's target or the look-ahead's options, and the one choice among them.
+   * `fired`: a quirk that already changed `params` for this decision (no second one).
+   */
   #decide(view: BotView, streams: BotStreams | undefined, params: ProfileParams, fired?: QuirkId): Decision {
     const ctx: ValueContext = { card: view.card, turnsLeft: view.turnsLeft, params, tables: this.tables };
     // A view exists only during a turn, and then the card has an empty box: there is at least one.
     const boxes = this.#rankBoxes(view.dice, ctx);
-    const score = (r: Ranked): Choice => ({ action: { kind: 'score', box: r.box }, value: r.value });
-    const scoring = (bonus: number): Option[] =>
-      boxes.map((r) => ({ choice: { action: { kind: 'score', box: r.box }, value: r.value + bonus }, u: r.value + bonus }));
     // layer 1 (§8.8): T, and × endgameT in the last 3 turns
     const t = params.temperature * (view.turnsLeft <= ENDGAME ? params.endgameT : 1);
-    const same = (a: Action, b: Action) =>
-      a.kind === 'score'
-        ? b.kind === 'score' && a.box === b.box
-        : b.kind === 'hold' && this.#space.held(view.dice, a.mask) === this.#space.held(view.dice, b.mask);
-    let quirk = fired;
-    let forced: Action | null = null;
-    let risk = params.risk;
-    /** §8.9: the decision with why. `aims` — what a hold aims at. */
-    const explained = (choice: Choice, alternatives: readonly Choice[], regret: number, aims: (mask: number) => BoxId[]): Decision => {
-      const { action } = choice;
-      return {
-        ...choice,
-        alternatives,
-        reason: {
-          targetBoxes: action.kind === 'score' ? [action.box] : aims(action.mask),
-          bonusEffect: action.kind === 'score' ? bonusEffectOf(action.box, view.dice, ctx) : 0,
-          tableEffect: risk - params.risk,
-        },
-        randomness: quirk ? { regret, quirk } : { regret },
-        mood: this.mood,
-      };
-    };
-    const pick = (options: readonly Option[], aims: (mask: number) => BoxId[]): Decision => {
-      const at = forced ? options.findIndex((o) => same(o.choice.action, forced as Action)) : -1;
-      const { index, regret } =
-        at >= 0 ? { index: at, regret: (options[0] as Option).u - (options[at] as Option).u } : choose(options, t, params.cutoffK, streams?.choice);
-      const others = options.filter((_, i) => i !== index).slice(0, ALTERNATIVES);
-      return explained((options[index] as Option).choice, others.map((o) => o.choice), regret, aims);
-    };
-    const none = (): BoxId[] => [];
-
+    const settled: Turn = { view, ctx, params, boxes, t, streams, quirk: fired, forced: null, risk: params.risk };
     const rollsLeft = 3 - view.rollsUsed;
-    // the close-out (§8.7): a box that wins outright now — no reroll, no randomness, no quirk; on the
-    // last turn one box is open, so there is no other to offer
-    if (rollsLeft > 0 && params.tableAwareness > 0 && view.turnsLeft === 1) {
-      const winners = winningBoxes(view);
-      const win = boxes.find((r) => winners.includes(r.box));
-      if (win) return explained(score(win), [], 0, none);
-    }
 
-    // layer 3 (§8.8, §9.2): the first quirk that triggers and whose draw falls below its p
+    const win = rollsLeft > 0 ? this.#closeOut(view, params, boxes) : undefined;
+    if (win) return this.#explain(settled, scoreOf(win), [], 0, NONE);
+
+    let turn = settled;
     if (!fired && streams) {
-      for (const q of params.quirks) {
-        const effect = triggered(q.id, view, (box) => boxValue(box, view.dice, ctx));
-        if (!effect || uniform(streams.quirk) >= q.p) continue;
-        if (effect.kind === 'params') return this.#decide(view, streams, { ...params, ...effect.params }, q.id);
-        quirk = q.id;
-        forced = effect.kind === 'hold' ? { kind: 'hold', mask: effect.mask } : { kind: 'score', box: effect.box };
-        break;
+      const drawn = this.#drawQuirk(view, streams.quirk, params, ctx);
+      if (drawn?.effect.kind === 'params') return this.#decide(view, streams, { ...params, ...drawn.effect.params }, drawn.id);
+      if (drawn) {
+        const { effect } = drawn;
+        const forced: Action = effect.kind === 'hold' ? { kind: 'hold', mask: effect.mask } : { kind: 'score', box: effect.box };
+        turn = { ...turn, quirk: drawn.id, forced };
       }
     }
 
-    if (rollsLeft === 0) return pick(scoring(0), none);
+    if (rollsLeft === 0) return this.#pick(turn, scoreOptions(boxes, 0), NONE);
 
-    // the standings (§8.7), for a bot that reads them; with no opponent they change nothing
-    if (params.tableAwareness > 0) {
-      risk =
-        view.turnsLeft === 1 && lossCertain(view)
-          ? params.riskMax // playing for a miracle
-          : effectiveRisk(params, deficit(view, this.tables));
+    turn = { ...turn, risk: this.#risk(view, params) };
+    if (params.horizon === 0) return this.#horizonZero(turn);
+    return this.#lookAhead(turn, rollsLeft);
+  }
+
+  /** The close-out (§8.7): on the last turn, a box that wins outright now — no reroll, no randomness, no quirk. */
+  #closeOut(view: BotView, params: ProfileParams, boxes: readonly Ranked[]): Ranked | undefined {
+    if (params.tableAwareness <= 0 || view.turnsLeft !== 1) return undefined;
+    const winners = winningBoxes(view);
+    return boxes.find((r) => winners.includes(r.box));
+  }
+
+  /** Layer 3 (§8.8, §9.2): the first quirk that triggers and whose draw falls below its p — a draw only for one that triggers. */
+  #drawQuirk(view: BotView, stream: Rng, params: ProfileParams, ctx: ValueContext): { readonly id: QuirkId; readonly effect: QuirkEffect } | null {
+    for (const q of params.quirks) {
+      const effect = triggered(q.id, view, (box) => boxValue(box, view.dice, ctx));
+      if (effect && uniform(stream) < q.p) return { id: q.id, effect };
     }
+    return null;
+  }
 
-    const { horizon, impatience, stopValue } = params;
-    if (horizon === 0) {
-      const best = boxes[0] as Ranked;
-      if (forced?.kind === 'hold') return explained({ action: forced, value: best.value }, [], 0, () => [best.box]);
-      // the target box is the choice (§8.8, D-019) — or the quirk's box; then its contributing dice (§8.5)
-      const at = forced ? boxes.findIndex((r) => same(score(r).action, forced as Action)) : -1;
-      const { index, regret } = at >= 0 ? { index: at, regret: best.value - (boxes[at] as Ranked).value } : choose(scoring(0), t, params.cutoffK, streams?.choice);
-      const target = boxes[index] as Ranked;
-      const mask = contributing(target.box, view.dice);
-      const stop = forced !== null || (stopValue !== null && target.value + impatience >= stopValue);
-      if (mask === ALL_HELD || stop) {
-        return explained(score(target), boxes.filter((r) => r !== target).slice(0, ALTERNATIVES).map(score), regret, none);
-      }
-      return explained({ action: { kind: 'hold', mask }, value: target.value }, [], regret, () => [target.box]);
+  /** λ after the standings (§8.7), for a bot that reads them; with no opponent they change nothing. */
+  #risk(view: BotView, params: ProfileParams): number {
+    if (params.tableAwareness <= 0) return params.risk;
+    return view.turnsLeft === 1 && lossCertain(view)
+      ? params.riskMax // playing for a miracle
+      : effectiveRisk(params, deficit(view, this.tables));
+  }
+
+  /** Horizon 0: the target box is the choice (§8.8, D-019) — or the quirk's; then its contributing dice (§8.5). */
+  #horizonZero(turn: Turn): Decision {
+    const { view, boxes, params, forced } = turn;
+    const best = boxes[0] as Ranked;
+    if (forced?.kind === 'hold') return this.#explain(turn, { action: forced, value: best.value }, [], 0, () => [best.box]);
+    const options = scoreOptions(boxes, 0);
+    const { index, regret } = chooseOrForced(options, this.#forcedAt(turn, options), turn.t, params.cutoffK, turn.streams?.choice);
+    const target = boxes[index] as Ranked;
+    const mask = contributing(target.box, view.dice);
+    const stop = forced !== null || (params.stopValue !== null && target.value + params.impatience >= params.stopValue);
+    if (mask === ALL_HELD || stop) {
+      return this.#explain(turn, scoreOf(target), boxes.filter((r) => r !== target).slice(0, ALTERNATIVES).map(scoreOf), regret, NONE);
     }
+    return this.#explain(turn, { action: { kind: 'hold', mask }, value: target.value }, [], regret, () => [target.box]);
+  }
 
+  /**
+   * Horizons 1 and 2 (§8.3–8.5): every hold by μ + λσ and every legal box "score now" (+ impatience);
+   * on equal U the stable sort keeps the boxes first, by V, then the holds in mask order; then no
+   * dominated option may be chosen, by the criterion or by layer 1 (D-037, D-038) — a quirk's excepted.
+   */
+  #lookAhead(turn: Turn, rollsLeft: number): Decision {
+    const { view, ctx, params, risk, forced } = turn;
     const space = this.#space;
     const { e0, best } = scoreNow(space, view.card, this.rules, (box, roll) => boxValue(box, roll, ctx));
-    const reached = reachedValues(space, horizon === 2 && rollsLeft === 2 ? 2 : 1, e0, risk);
+    const reached = reachedValues(space, params.horizon === 2 && rollsLeft === 2 ? 2 : 1, e0, risk);
     const holds: Weighed[] = holdOptions(space, view.dice, reached, e0)
       .filter((o) => o.mask !== ALL_HELD)
       .map((o) => {
         const u = o.mu + risk * o.sigma;
         return { choice: { action: { kind: 'hold', mask: o.mask }, value: u }, u, mu: o.mu, prospect: { kind: 'hold', held: o.held } };
       });
-    const scores: Weighed[] = scoring(impatience).map((o) => ({ ...o, mu: o.u, prospect: { kind: 'certain', value: o.u } }));
-    // every legal box "score now" (+ impatience) beside the holds; on equal U the stable sort keeps
-    // the boxes first, by V, then the holds in mask order; then no dominated option may be chosen,
-    // by the criterion or by layer 1 (D-037, D-038) — a quirk's excepted
+    const scores: Weighed[] = scoreOptions(turn.boxes, params.impatience).map((o) => ({ ...o, mu: o.u, prospect: { kind: 'certain', value: o.u } }));
     const sorted = [...scores, ...holds].sort((a, b) => b.u - a.u);
     const judge = new Judge(space, reached);
-    const choosable = undominated(sorted, params.cutoffK * t, judge, (c) => forced !== null && same(c.choice.action, forced));
-    return pick(choosable, (mask) => targetBoxes(space, view.dice, mask, best));
+    const choosable = undominated(sorted, params.cutoffK * turn.t, judge, (c) => forced !== null && this.#same(view, c.choice.action, forced));
+    return this.#pick(turn, choosable, (mask) => targetBoxes(space, view.dice, mask, best));
+  }
+
+  /** The one choice among `options`, best first: the quirk's if it forces one, else layer 1's draw; with the next three beside it. */
+  #pick(turn: Turn, options: readonly Option[], aims: (mask: number) => BoxId[]): Decision {
+    const { index, regret } = chooseOrForced(options, this.#forcedAt(turn, options), turn.t, turn.params.cutoffK, turn.streams?.choice);
+    const others = options.filter((_, i) => i !== index).slice(0, ALTERNATIVES);
+    return this.#explain(turn, (options[index] as Option).choice, others.map((o) => o.choice), regret, aims);
+  }
+
+  /** Where the quirk's forced action is among `options`; −1 without one. */
+  #forcedAt(turn: Turn, options: readonly Option[]): number {
+    const { forced } = turn;
+    return forced ? options.findIndex((o) => this.#same(turn.view, o.choice.action, forced)) : -1;
+  }
+
+  /** The same action on these dice: the same box, or holds that keep the same dice. */
+  #same(view: BotView, a: Action, b: Action): boolean {
+    return a.kind === 'score'
+      ? b.kind === 'score' && a.box === b.box
+      : b.kind === 'hold' && this.#space.held(view.dice, a.mask) === this.#space.held(view.dice, b.mask);
+  }
+
+  /** §8.9: the decision with why. `aims` — what a hold aims at. */
+  #explain(turn: Turn, choice: Choice, alternatives: readonly Choice[], regret: number, aims: (mask: number) => BoxId[]): Decision {
+    const { action } = choice;
+    return {
+      ...choice,
+      alternatives,
+      reason: {
+        targetBoxes: action.kind === 'score' ? [action.box] : aims(action.mask),
+        bonusEffect: action.kind === 'score' ? bonusEffectOf(action.box, turn.view.dice, turn.ctx) : 0,
+        tableEffect: turn.risk - turn.params.risk,
+      },
+      randomness: turn.quirk ? { regret, quirk: turn.quirk } : { regret },
+      mood: this.mood,
+    };
   }
 
   /**
@@ -190,3 +217,26 @@ interface Ranked {
 
 /** An option weighed for dominance (D-037). */
 type Weighed = Option & Candidate;
+
+/** What one decision has settled by each of its steps, for the ones after. */
+interface Turn {
+  readonly view: BotView;
+  readonly ctx: ValueContext;
+  readonly params: ProfileParams;
+  /** The legal boxes, best first. */
+  readonly boxes: readonly Ranked[];
+  /** Layer 1's temperature for this decision. */
+  readonly t: number;
+  readonly streams: BotStreams | undefined;
+  /** The quirk that fired, and the action it forces (none for one that changed the parameters). */
+  readonly quirk: QuirkId | undefined;
+  readonly forced: Action | null;
+  /** λ after the standings. */
+  readonly risk: number;
+}
+
+const NONE = (): BoxId[] => [];
+const scoreOf = (r: Ranked): Choice => ({ action: { kind: 'score', box: r.box }, value: r.value });
+/** Every legal box as an option to score now, its U its value plus `bonus`. */
+const scoreOptions = (boxes: readonly Ranked[], bonus: number): Option[] =>
+  boxes.map((r) => ({ choice: { action: { kind: 'score', box: r.box }, value: r.value + bonus }, u: r.value + bonus }));

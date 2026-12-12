@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-12 · **Steps `001-skeleton` to `017-sim-guards` are committed (016 and 017 not
-pushed yet); steps `018-bot-decide` to `020-app-lineup` are closed and green, not yet committed.**
+**Updated:** 2026-12-12 · **Steps `001-skeleton` to `018-bot-decide` are committed (016–018 not
+pushed yet); steps `019-match-turn` and `020-app-lineup` are closed and green, not yet committed.**
 
 ## 1. What is ready
 

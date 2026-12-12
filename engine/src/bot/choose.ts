@@ -24,3 +24,12 @@ export function choose(options: readonly Option[], t: number, cutoffK: number, r
   const index = weightedIndex(weights, rng);
   return { index, regret: best - (options[index] as Option).u };
 }
+
+/**
+ * A quirk's forced option, at `forcedAt` (−1: none), or layer 1's draw: forced, that option with its
+ * regret from the best and no draw (§8.8: a quirk is taken, not drawn); otherwise `choose`.
+ */
+export function chooseOrForced(options: readonly Option[], forcedAt: number, t: number, cutoffK: number, rng?: Rng): { index: number; regret: number } {
+  if (forcedAt < 0) return choose(options, t, cutoffK, rng);
+  return { index: forcedAt, regret: (options[0] as Option).u - (options[forcedAt] as Option).u };
+}
