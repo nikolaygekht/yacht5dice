@@ -10,7 +10,8 @@ import { DEFAULT_SETUP, type Setup } from '../../../src/menu/setup';
 import { NO_SCORES, parseHighScores, storedScores, type NewBest, type StoredScores } from '../../../src/save/highScores';
 import { idbStore, type ScoreStore } from '../../../src/save/MatchStore';
 import { parseRecord, type MatchRecord } from '../../../src/save/record';
-import { ScoreBook, keepScores } from '../../../src/save/scoreKeeper';
+import { NO_RESULTS, parseResults, storedResults, type StoredResults } from '../../../src/save/results';
+import { ResultBook, ScoreBook, keepScores } from '../../../src/save/scoreKeeper';
 import { instantPace, settle } from '../../support/paces';
 import { dice, scriptedMode, type Script } from '../../support/scripted';
 import { session } from '../../support/sessions';
@@ -31,6 +32,10 @@ describe('idbStore — the high scores beside the kept match', () => {
     await scores.save(storedScores(NO_SCORES));
     await idbStore(factory).save(record);
     expect(parseRecord(await match.load())).toEqual(record);
+    const results = idbStore(factory, undefined, 'results');
+    await results.save(storedResults({ margo: { 'battle.classic': { won: 1, lost: 0, drawn: 0, best: 250 } } }));
+    expect(parseResults(await idbStore(factory, undefined, 'results').load())).toEqual({ margo: { 'battle.classic': { won: 1, lost: 0, drawn: 0, best: 250 } } });
+    expect(parseHighScores(await scores.load())).toEqual(NO_SCORES); // each key its own
   });
 });
 
@@ -137,10 +142,12 @@ describe('keepScores — a session’s match counted once, at its end', () => {
     expect(book.scores).toEqual(NO_SCORES);
   });
 
-  it('a Battle counts the person’s total, won or lost', { timeout: 60_000 }, async () => {
+  it('a Battle counts the person’s total, won or lost — and the outcome against that bot, once (D-050)', { timeout: 60_000 }, async () => {
     const book = new ScoreBook(NO_SCORES, new MemoryScores());
+    const saved: StoredResults[] = [];
+    const results = new ResultBook(NO_RESULTS, { load: () => Promise.resolve(null), save: (r) => (saved.push(r), Promise.resolve()), clear: () => Promise.resolve() });
     const s = new MatchSession({ rules: 'classic', lineUp: { mode: 'battle', seats: [{ kind: 'person' }, { kind: 'bot', id: 'magistr' }] }, debug: false, seed: 20261213, seeds: () => 1, decider: new LocalDecider(), pace: instantPace });
-    keepScores(s, { ...DEFAULT_SETUP, mode: 'battle', opponent: 'magistr' }, book);
+    keepScores(s, { ...DEFAULT_SETUP, mode: 'battle', opponent: 'magistr' }, book, undefined, results);
     while (!s.view.isOver) {
       s.run({ kind: 'roll' });
       const open = s.view.sections.flatMap((x) => x.boxes).find((b) => b.state.kind === 'open');
@@ -148,6 +155,18 @@ describe('keepScores — a session’s match counted once, at its end', () => {
       s.run({ kind: 'write', box: open.box });
       while (!s.view.isOver && s.view.seats[1]?.onTurn) await settle();
     }
-    expect(book.scores).toEqual({ 'battle.classic': s.view.seats[0]?.totals.grand });
+    const [mine, theirs] = s.view.seats.map((x) => x.totals.grand) as [number, number];
+    expect(book.scores).toEqual({ 'battle.classic': mine });
+    const outcome = mine > theirs ? 'won' : mine < theirs ? 'lost' : 'drawn';
+    expect(results.results).toEqual({ magistr: { 'battle.classic': { won: 0, lost: 0, drawn: 0, [outcome]: 1, best: mine } } });
+    expect(saved).toEqual([storedResults(results.results)]);
+  });
+
+  it('Free game counts against no one', () => {
+    const results = new ResultBook(NO_RESULTS, { load: () => Promise.resolve(null), save: () => Promise.resolve(), clear: () => Promise.resolve() });
+    const s = session({ rules: 'classic', mode: scriptedMode(thirteen) });
+    keepScores(s, solo, new ScoreBook(NO_SCORES, new MemoryScores()), undefined, results);
+    playOut(s);
+    expect(results.results).toEqual(NO_RESULTS);
   });
 });

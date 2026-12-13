@@ -345,6 +345,15 @@ The best Grand total a person has made, kept on the device (D-048).
   it — or, for a row's first score, as the first in that row.
 - **Clearing:** the table can be cleared, all rows at once, after a question (Cancel focused).
 
+### 7.5 Your record against each opponent
+
+Kept on the device beside the high scores (D-050).
+
+- **Per opponent, per mode and rules** — Battle and Duplicate, each in Classic and in Color: the
+  matches won, lost and drawn, and the person's best Grand total against that opponent.
+- **What counts:** every finished Battle or Duplicate match, by the standings at its end (§2.2).
+- The record is shown on the Opponents screen, with each opponent's tiers (§9) and how they play.
+
 ---
 
 ## 8. Opponent logic

@@ -993,6 +993,27 @@ basic · Color: strong" on one line, did not fit beside the portrait and broke a
 **Rejected.** *Scoring by tapping a box, no confirm*: a mis-tap writes a box for good. *The phone's
 two panes merged into one button*: Roll and the confirm are never on the same pane there.
 
+### D-050 · The Opponents screen: who they are, how they play, your record against each
+*2026-12-13*
+
+**Context.** The main menu's Opponents item and its full-screen line "Your record against each" were
+"soon" (D-041). The user asked what the screen should hold; asked to proceed with the proposal.
+
+**Decision.** The user's, on the proposal.
+- **One screen**: the seven, one chosen at a time — a phone shows the chosen one's card above a grid
+  of the seven, full screen the grid on the left and the card on the right. The card: portrait,
+  name, role, tiers in Classic and in Color, how they play (a few lines from `GAME-DESIGN.md` §9.2's
+  "how they differ"), your record against them, and Battle and Duplicate to start a new game
+  against them.
+- **Your record** (`GAME-DESIGN.md` §7.5): Battle and Duplicate, each in Classic and in Color — won,
+  lost, drawn, and your best total against them. Every finished match against a bot counts.
+- **No quirk named**: what fires a quirk stays the debugging view's (D-033, D-035); the player finds
+  a character out by playing.
+- The menu's Opponents item opens it; on full screen "Your record against each" does too.
+
+**Rejected.** *A screen per opponent*: seven screens to step through for what fits on one. *Every
+match listed*: a record is its sums.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opponents</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 14px">
+
+  <div style="display: flex; align-items: center; gap: 8px; min-height: 48px">
+    <a href="Main.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 2px solid #1F2A44; background: #FFFDF8"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <h1 style="margin: 0 0 0 6px; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 22px">Opponents</h1>
+  </div>
+
+  <!-- D-050: the chosen one's card above the seven -->
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 14px; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 20px; box-shadow: 4px 4px 0 #1F2A44">
+    <div style="display: flex; gap: 12px; align-items: center">
+      <dc-import name="Portrait" who="{{cur.id}}" size="80" shape="square" hint-size="80px,80px"></dc-import>
+      <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+        <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 18px; line-height: 1.15">{{cur.name}}</span>
+        <span style="font-size: 13px; line-height: 1.35; color: #5A6175">{{cur.role}}</span>
+        <span style="display: flex; flex-wrap: wrap; gap: 8px">
+          <span style="{{cur.classicStyle}}">Classic · {{cur.classic}}</span>
+          <span style="{{cur.colorStyle}}">Color · {{cur.color}}</span>
+        </span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">How they play</span>
+      <p style="margin: 0; font-size: 14px; line-height: 1.45">{{cur.how}}</p>
+    </div>
+    <!-- D-050: your record against them — Battle and Duplicate, each in Classic and in Color -->
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">Your record</span>
+      <div style="display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch">
+        <span></span>
+        <span style="font-size: 12px; font-weight: 700; color: #5A6175">Classic</span>
+        <span style="font-size: 12px; font-weight: 700; color: #5A6175">Color</span>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="2">
+          <span style="align-self: center; font-weight: 700; font-size: 14px">{{r.title}}</span>
+          <span style="{{r.classic.style}}"><b style="font-family: Unbounded, Inter, sans-serif; font-size: 17px">{{r.classic.score}}</b><span style="font-size: 12px">{{r.classic.sub}}</span></span>
+          <span style="{{r.color.style}}"><b style="font-family: Unbounded, Inter, sans-serif; font-size: 17px">{{r.color.score}}</b><span style="font-size: 12px">{{r.color.sub}}</span></span>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <a href="NewGame.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; background: #1F2A44; color: #FFFDF8; border-radius: 16px; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 15px; box-shadow: 4px 4px 0 #E0662B">Battle →</a>
+      <a href="NewGame.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 48px; border: 2px solid #1F2A44; background: #FFFDF8; border-radius: 16px; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 15px">Duplicate →</a>
+    </div>
+  </div>
+
+  <div style="margin-top: auto; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+    <sc-for list="{{roster}}" as="o" hint-placeholder-count="7">
+      <button onClick="{{o.pick}}" aria-pressed="{{o.on}}" aria-label="{{o.name}}" style="{{o.btnStyle}}">
+        <dc-import name="Portrait" who="{{o.id}}" size="40" shape="circle" hint-size="40px,40px"></dc-import>
+        <span style="font-size: 10px; font-weight: 600; line-height: 1.1; text-align: center">{{o.short}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'lekha' };
+  }
+  renderVals() {
+    const sel = (this.state && this.state.sel) || 'lekha';
+    const R = [
+      { id: 'tema', name: 'Timmy', short: 'Timmy', classic: 'basic', color: 'basic', role: 'Schoolkid rookie. Keeps whatever looks pretty, never heard of the bonus.',
+        how: 'Holds what looks nice, rolls once more and scores whatever came up. The bonus means nothing to him — but now and then a flush lands by accident.' },
+      { id: 'zina', name: 'Mrs. Pemberton', short: 'Mrs. P.', classic: 'basic', color: 'basic', role: 'Accountant. Methodically chases the upper bonus, never takes risks.',
+        how: 'Goes for the upper bonus box by box: three fives go in Fives, even with a straight in sight. A Yacht only if it comes on its own. Steady, rarely low.' },
+      { id: 'lekha', name: 'Lenny All-In', short: 'Lenny', classic: 'basic', color: 'basic', role: 'Gambler. Chases Yachts, straights and flushes. Lots of zeros, huge swings.',
+        how: 'Chases a Yacht at the first hint of one and a straight to the very last roll; loves a flush in Color. 280 one game, 140 the next.' },
+      { id: 'iris', name: 'Iris', short: 'Iris', classic: 'basic', color: 'strong', role: 'Artist. Color specialist, average at Classic.',
+        how: 'In Color she thinks two rolls ahead and collects the color boxes with care. In Classic she sees one step ahead — good, but no more.' },
+      { id: 'fedor', name: 'Old Frank', short: 'Frank', classic: 'strong', color: 'basic', role: 'Veteran. Strong at Classic, doesn’t “believe in” colors.',
+        how: 'The best Classic player short of the Magister. In Color he all but ignores the color boxes and gives them up first.' },
+      { id: 'margo', name: 'Margo', short: 'Margo', classic: 'strong', color: 'strong', role: 'Strategist. Behind — she gambles; ahead — she plays it safe.',
+        how: 'Plays like Frank, with an eye on the score: behind, she raises the risk; ahead, she takes the sure thing. Strong in both rule sets.' },
+      { id: 'magistr', name: 'The Magister', short: 'Magister', classic: 'top', color: 'top', role: 'The strongest. Full calculation in both modes, ice-cold.',
+        how: 'Weighs every roll to the end of the match and keeps track of the score. The one the others are measured against.' }
+    ];
+    // Your record: [won, lost, drawn, best] per mode and rules; none — no finished match yet.
+    const REC = {
+      lekha: { 'battle.classic': [3, 1, 0, 254], 'battle.color': [1, 2, 0, 301], 'duplicate.color': [0, 1, 1, 288] },
+      margo: { 'battle.classic': [2, 4, 0, 262] },
+      magistr: { 'battle.classic': [0, 3, 0, 231], 'duplicate.classic': [1, 1, 0, 247] },
+      tema: { 'battle.classic': [5, 0, 0, 268] }
+    };
+    const tierStyle = (tier) => 'padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;' +
+      (tier === 'top' ? 'background:#E0662B;color:#1F2A44;' : tier === 'strong' ? 'background:#1F2A44;color:#FFFDF8;' : 'background:#EFE8DB;color:#1F2A44;');
+    const c = R.find((o) => o.id === sel) || R[0];
+    const rec = REC[c.id] || {};
+    const cell = (mode, rules) => {
+      const r = rec[mode + '.' + rules];
+      if (!r) return { has: false, none: true, score: '—', sub: 'no game yet', style: 'display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:12px;border:2px dashed #CFC6B6;color:#8A8F9E;' };
+      const [w, l, d, best] = r;
+      return { has: true, none: false, score: d ? w + '–' + l + '–' + d : w + '–' + l, sub: (d ? 'won–lost–drawn' : 'won–lost') + ' · best ' + best,
+        style: 'display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:12px;background:#FFFDF8;border:2px solid #1F2A44;color:#1F2A44;' };
+    };
+    const rows = [['Battle', 'battle'], ['Duplicate', 'duplicate']].map(([title, mode]) => ({ title, classic: cell(mode, 'classic'), color: cell(mode, 'color') }));
+    const roster = R.map((o) => {
+      const on = o.id === sel;
+      return { ...o, on, pick: () => this.setState({ sel: o.id }),
+        btnStyle: 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:12px;font:inherit;color:#1F2A44;cursor:pointer;' + (on ? 'background:#FFFDF8;border:2.5px solid #1F2A44;box-shadow:3px 3px 0 #E0662B;' : 'background:transparent;border:2px solid #CFC6B6;') };
+    });
+    return { cur: { ...c, classicStyle: tierStyle(c.classic), colorStyle: tierStyle(c.color) }, rows, roster };
+  }
+}
+</script>
+</body>
+</html>

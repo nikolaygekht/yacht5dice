@@ -1,10 +1,11 @@
-// Boundary: where the game keeps things on this device — the kept match (D-047) and the high scores
-// (D-048), each one value under its own key of the browser's IndexedDB. Read back as plain data:
-// whether it is a record or a table is parseRecord's or parseHighScores' to say. The first save asks
+// Boundary: where the game keeps things on this device — the kept match (D-047), the high scores
+// (D-048) and your record against each opponent (D-050), each one value under its own key of the
+// browser's IndexedDB. Read back as plain data: what it is, is the parse functions' to say. The first save asks
 // the browser to keep the site's storage (`navigator.storage.persist()`), so a tab's data is not
 // cleared under pressure (BUILD-PLAN §3.3, R4). The only place IndexedDB appears.
 import type { StoredScores } from './highScores';
 import type { MatchRecord } from './record';
+import type { StoredResults } from './results';
 
 export interface Store<T> {
   /** What was kept, as stored; null if nothing. */
@@ -15,11 +16,13 @@ export interface Store<T> {
 
 export type MatchStore = Store<MatchRecord>;
 export type ScoreStore = Store<StoredScores>;
+export type ResultStore = Store<StoredResults>;
 
 /** What each key holds. The database's version stays 1: a key is not a schema change. */
 export interface Keys {
   readonly match: MatchRecord;
   readonly scores: StoredScores;
+  readonly results: StoredResults;
 }
 
 const DB = 'yacht-dice';

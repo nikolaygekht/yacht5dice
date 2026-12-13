@@ -14,6 +14,9 @@ import {
   chooseRules,
   continueMatch,
   highScores,
+  opponents,
+  playOpponent,
+  showOpponent,
   matchOf,
   menu,
   newGame,
@@ -149,5 +152,27 @@ describe('navigation — the high scores (D-048)', () => {
     }
     expect(answerClear(scores())).toEqual(scores());
     expect(askClear(MENU)).toBe(MENU);
+  });
+});
+
+describe('navigation — the opponents (D-050)', () => {
+  it('Opponents opens from the menu on the first of the roster; another is shown; Back returns', () => {
+    expect(opponents(MENU)).toEqual({ kind: 'opponents', shown: 'tema' });
+    expect(showOpponent(opponents(MENU), 'margo')).toEqual({ kind: 'opponents', shown: 'margo' });
+    expect(back({ kind: 'opponents', shown: 'iris' })).toEqual(MENU);
+  });
+
+  it('Battle → and Duplicate → open the new game on that mode, against the one shown', () => {
+    const at: Screen = { kind: 'opponents', shown: 'magistr' };
+    expect(playOpponent(at, 'battle')).toEqual(fresh({ ...DEFAULT_SETUP, mode: 'battle', opponent: 'magistr' }));
+    expect(playOpponent(at, 'duplicate')).toEqual(fresh({ ...DEFAULT_SETUP, mode: 'duplicate', opponent: 'magistr' }));
+  });
+
+  it('nowhere else do they act', () => {
+    for (const screen of [fresh(), playing()]) {
+      expect(opponents(screen)).toBe(screen);
+      expect(showOpponent(screen, 'margo')).toBe(screen);
+      expect(playOpponent(screen, 'battle')).toBe(screen);
+    }
   });
 });

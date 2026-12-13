@@ -3,8 +3,8 @@
 // fails, the page deciding from then on — D-030), the factory of a session per match with the real
 // seed source and pace (step 015), the first screen — the menu, or the match the address names
 // (D-041) — mounted on the page; the service worker registered, so the game plays offline (step 021);
-// the kept match and the high scores read from IndexedDB before the menu shows (D-047, D-048). Nothing
-// else constructs a boundary.
+// the kept match, the high scores and your record against each read from IndexedDB before the menu
+// shows (D-047, D-048, D-050). Nothing else constructs a boundary.
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -23,9 +23,10 @@ import { DEFAULT_SETUP, lineUpOf, type Setup } from './menu/setup';
 import { MENU, matchOf } from './navigation';
 import { browserInstall, workerUpdates } from './pwa/sources';
 import { NO_SCORES, parseHighScores } from './save/highScores';
-import { idbStore, noStore, NO_STORE, type ScoreStore } from './save/MatchStore';
+import { idbStore, noStore, NO_STORE, type ResultStore, type ScoreStore } from './save/MatchStore';
 import { parseRecord, type MatchRecord } from './save/record';
-import { ScoreBook } from './save/scoreKeeper';
+import { NO_RESULTS, parseResults } from './save/results';
+import { ResultBook, ScoreBook } from './save/scoreKeeper';
 import { timerPace } from './match/Pace';
 import { cryptoSeed } from './seed';
 
@@ -82,14 +83,16 @@ const pwa = { install: browserInstall(window), updates: workerUpdates(registerSW
 const persist = () => navigator.storage?.persist?.() ?? Promise.resolve(false);
 const store = typeof indexedDB === 'undefined' ? NO_STORE : idbStore(indexedDB, persist);
 const scoreStore: ScoreStore = typeof indexedDB === 'undefined' ? noStore() : idbStore(indexedDB, persist, 'scores');
+const resultStore: ResultStore = typeof indexedDB === 'undefined' ? noStore() : idbStore(indexedDB, persist, 'results');
 
 void (async () => {
   // both read at once: the first screen waits for the slower, not for the two in turn
-  const [stored, table] = await Promise.all([store.load().catch(() => null), scoreStore.load().catch(() => null)]);
+  const [stored, table, record] = await Promise.all([store.load().catch(() => null), scoreStore.load().catch(() => null), resultStore.load().catch(() => null)]);
   const kept = parseRecord(stored);
   const dropped = stored !== null && kept === null; // there was something, and it is no match
   if (dropped) await store.clear().catch(() => {});
   // a table that does not read is started afresh: the first new best writes over it
   const book = new ScoreBook(parseHighScores(table) ?? NO_SCORES, scoreStore);
-  mount(App, { target, props: { start, play, pwa, store, kept, dropped, book } });
+  const resultBook = new ResultBook(parseResults(record) ?? NO_RESULTS, resultStore);
+  mount(App, { target, props: { start, play, pwa, store, kept, dropped, book, resultBook } });
 })();

@@ -55,6 +55,6 @@ the built app: a changed `sw.js` brings the notice; Restart loads it and the not
 
 ## Left for later
 
-- A phone, by hand, at https://home.gekht.us/e/yacht/ (an iPad's Safari installs it: 2026-12-13).
+- ~~A phone, by hand~~ — done by the user, 2026-12-13: good on a phone and an iPad.
 - `SAVE` — a match kept after every write, Continue game; then a new version could be offered
   between turns too.

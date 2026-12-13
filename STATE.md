@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-13 · **Steps `001-skeleton` to `024-match-feedback` are committed and pushed;
-the tree is clean. The game is at https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-13 · **Steps `001-skeleton` to `025-opponents` are committed and pushed; the
+tree is clean. The game is at https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -12,7 +12,7 @@ the tree is clean. The game is at https://home.gekht.us/e/yacht/.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-049** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-050** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -30,7 +30,8 @@ the tree is clean. The game is at https://home.gekht.us/e/yacht/.**
   its own (D-044); the PWA in one step with its screens, the icon from the logo (D-045); the game at
   https://home.gekht.us/e/yacht/ (D-046); a match kept, leaving without a question (D-047); high
   scores in six rows, the best score each, clearable (D-048); one button for Roll and Score on full
-  screen, a bot's first roll held, a low window, the tiers a line each (D-049).
+  screen, a bot's first roll held, a low window, the tiers a line each (D-049); the Opponents
+  screen with your record against each (D-050).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -192,16 +193,25 @@ the tree is clean. The game is at https://home.gekht.us/e/yacht/.**
   user's) scrolls, the tray inside its column, the card beside it to the bottom; the menu's tiers a
   line each. `npm run verify` green at the first run (unit 709, integration 289, e2e 110). On the live
   site; the user played it: "much better". Committed at the user's word.
+- **The PWA on a phone**: the user, by hand — good (2026-12-13).
+- **Settings and Opponents**, asked by the user what they should hold: Opponents first (**D-050**) —
+  the seven one at a time, how each plays, your record against each, Battle and Duplicate from the
+  card; Settings later, its items the user's to choose (the bot's pace, the hints, the key line,
+  the data, About). **Step `025-opponents`**: `GAME-DESIGN.md` §7.5; sketches reviewed (Phone 1g,
+  Full screen 1f); built — the record (`results.ts`, the store's `results` key, `ResultBook` written
+  by the end's keeper), the screen, the menu's Opponents and "Your record against each". `npm run
+  verify` green at the first run (unit 732, integration 294, e2e 114). On the live site; the user
+  played it: it works. Committed at the user's word.
 
 ## 3. Next
 
 - **`pwa.spec.ts`'s flaky offline test** (021's): about 1 run in 9 under load — the user to decide
   whether to make it wait for the fonts before its reload.
-- By hand: the PWA on a phone, at https://home.gekht.us/e/yacht/ (an iPad's Safari installs it).
+- **Step 026, Settings** — its items the user's to choose.
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
   `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`,
   `sim/src/stats.ts`, `choose.ts`, `BotTurnPlayer.ts`, `matchView.ts`, `highScores.ts`,
-  `scoreKeeper.ts` (D-018).
+  `scoreKeeper.ts`, `results.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
   playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
   (`BUILD-PLAN.md` §7).

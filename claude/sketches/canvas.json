@@ -270,6 +270,23 @@
       "w": 1440,
       "x": 18240,
       "y": 1640
+    },
+    "OpponentsScreen.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1g · Opponents (step 025)",
+      "w": 390,
+      "x": 7980,
+      "y": 0
+    },
+    "DeskOpponents.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 1f · Opponents (step 025)",
+      "w": 1440,
+      "x": 19760,
+      "y": 1640
     }
   },
   "createdOnFiles": {
@@ -296,7 +313,7 @@
     },
     "desk": {
       "kind": "title1",
-      "maxW": 19760,
+      "maxW": 21280,
       "text": "Full screen: tablet in landscape and PC",
       "w": 240,
       "x": 0,
@@ -312,7 +329,7 @@
     },
     "screens": {
       "kind": "title1",
-      "maxW": 7910,
+      "maxW": 8380,
       "text": "Phone: the player's path",
       "w": 240,
       "x": 0,
@@ -351,7 +368,9 @@
     "EndBest.dc.html",
     "DeskHighScores.dc.html",
     "DeskHighScoresClear.dc.html",
-    "DeskEndBest.dc.html"
+    "DeskEndBest.dc.html",
+    "OpponentsScreen.dc.html",
+    "DeskOpponents.dc.html"
   ],
   "pages": [],
   "title": "Yacht Dice Game — interface sketches"

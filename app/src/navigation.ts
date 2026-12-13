@@ -2,9 +2,10 @@
 // game, in one screen on full screen and two steps on a phone (P-4: mode and rules, then the
 // opponent), its Start asking first while a match is kept (D-047); the match — a new one, or the kept
 // one continued — left without a question, since it is kept (D-047); the high scores, cleared after a
-// question (D-048). A move that does not apply where one is changes nothing. The match itself is the session's; this knows only that one is played.
+// question (D-048); the opponents, one shown at a time, a new game started from one (D-050). A move
+// that does not apply where one is changes nothing. The match itself is the session's; this knows only that one is played.
 import { DEFAULT_SETUP, NAME_MAX, againstBot, isAvailable, type MenuMode, type Players, type Setup } from './menu/setup';
-import type { OpponentId } from './match/lineUp';
+import { OPPONENTS, type OpponentId } from './match/lineUp';
 import type { RulesName } from './launch';
 import type { MatchRecord } from './save/record';
 
@@ -15,7 +16,8 @@ export type Screen =
   | { readonly kind: 'menu' }
   | { readonly kind: 'newGame'; readonly step: NewGameStep; readonly setup: Setup; /** Start asked first: a match is kept (D-047). */ readonly asking: boolean }
   | { readonly kind: 'match'; readonly setup: Setup; /** The kept match it continues; null for a new one. */ readonly from: MatchRecord | null }
-  | { readonly kind: 'scores'; /** Clear asked first (D-048). */ readonly asking: boolean };
+  | { readonly kind: 'scores'; /** Clear asked first (D-048). */ readonly asking: boolean }
+  | { readonly kind: 'opponents'; /** The one whose card is shown (D-050). */ readonly shown: OpponentId };
 
 export const MENU: Screen = { kind: 'menu' };
 
@@ -62,6 +64,21 @@ export function next(screen: Screen): Screen {
   return { ...screen, step: 'opponent' };
 }
 
+/** From the menu: the opponents, the first of the roster shown (D-050). */
+export function opponents(screen: Screen): Screen {
+  return screen.kind === 'menu' ? { kind: 'opponents', shown: OPPONENTS[0] } : screen;
+}
+
+export function showOpponent(screen: Screen, shown: OpponentId): Screen {
+  return screen.kind === 'opponents' ? { kind: 'opponents', shown } : screen;
+}
+
+/** Battle → or Duplicate → on the card: the new game on that mode, against the one shown. */
+export function playOpponent(screen: Screen, mode: 'battle' | 'duplicate'): Screen {
+  if (screen.kind !== 'opponents') return screen;
+  return { kind: 'newGame', step: 'modeRules', setup: { ...DEFAULT_SETUP, mode, opponent: screen.shown }, asking: false };
+}
+
 /** From the menu: the high scores (D-048). */
 export function highScores(screen: Screen): Screen {
   return screen.kind === 'menu' ? { kind: 'scores', asking: false } : screen;
@@ -77,9 +94,9 @@ export function answerClear(screen: Screen): Screen {
   return screen.kind === 'scores' && screen.asking ? { kind: 'scores', asking: false } : screen;
 }
 
-/** Back one step of the new game, or from it — or from the high scores — to the menu. */
+/** Back one step of the new game, or from it — or from the high scores or the opponents — to the menu. */
 export function back(screen: Screen): Screen {
-  if (screen.kind === 'scores') return MENU;
+  if (screen.kind === 'scores' || screen.kind === 'opponents') return MENU;
   if (screen.kind !== 'newGame') return screen;
   return screen.step === 'opponent' ? { ...screen, step: 'modeRules' } : MENU;
 }

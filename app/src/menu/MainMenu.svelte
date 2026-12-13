@@ -5,7 +5,8 @@
   // items, a strip of portraits. Full screen: the brand and the items on the left; Continue, the
   // opponents and the modes on the right. Step 021 (D-045): Install under the items, where it can do
   // something — the browser's own prompt, or the iPhone's steps; a new version above them all. High
-  // scores open their screen (D-048).
+  // scores open their screen (D-048); Opponents, and full screen's "Your record against each", theirs
+  // (D-050).
   import type { OpponentId } from '../match/lineUp';
   import Portrait from '../portraits/Portrait.svelte';
   import { modeName, opponentName, t, tierName } from '../strings';
@@ -28,8 +29,9 @@
     /** The kept match no longer played: said once. */
     dropped?: boolean;
     onscores?: () => void;
+    onopponents?: () => void;
   }
-  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {}, canContinue = false, oncontinue = () => {}, dropped = false, onscores = () => {} }: Props = $props();
+  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {}, canContinue = false, oncontinue = () => {}, dropped = false, onscores = () => {}, onopponents = () => {} }: Props = $props();
 
   let stepsOpen = $state(false);
   /** The browser's own prompt, or the steps where there is none (D-045). */
@@ -70,8 +72,8 @@
 
     <div class="items">
       {#each ITEMS as item (item.key)}
-        {#if item.key === 'menu.highScores'}
-          <button type="button" class="item on" onclick={onscores}>
+        {#if item.key === 'menu.highScores' || item.key === 'menu.opponents'}
+          <button type="button" class="item on" onclick={item.key === 'menu.highScores' ? onscores : onopponents}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={item.icon} /></svg>
             <span class="label">{t(item.key)}</span>
           </button>
@@ -125,7 +127,7 @@
             </span>
           </button>
         {/each}
-        <span class="record desk-only">{t('menu.record')} <Soon /></span>
+        <button type="button" class="record desk-only" onclick={onopponents}>{t('menu.record')} →</button>
       </div>
     </section>
 
@@ -522,11 +524,19 @@
       justify-content: center;
       gap: 8px;
       padding: 12px;
-      border: 2px dashed var(--line-strong);
+      border: 2px solid var(--ink);
       border-radius: 16px;
-      color: var(--off);
+      background: var(--card);
+      color: var(--ink);
       font-size: 14px;
+      font-weight: 600;
       text-align: center;
+      cursor: pointer;
+    }
+
+    .record:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
     }
 
     .modes {

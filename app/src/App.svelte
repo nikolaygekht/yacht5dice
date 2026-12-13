@@ -20,6 +20,7 @@
   import MainMenu from './menu/MainMenu.svelte';
   import NewGame from './menu/NewGame.svelte';
   import HighScores from './menu/HighScores.svelte';
+  import Opponents from './menu/Opponents.svelte';
   import Question from './menu/Question.svelte';
   import type { Setup } from './menu/setup';
   import * as nav from './navigation';
@@ -29,7 +30,8 @@
   import { NO_SCORES, type NewBest } from './save/highScores';
   import { NO_STORE, noStore, type MatchStore } from './save/MatchStore';
   import type { MatchRecord } from './save/record';
-  import { ScoreBook, keepScores } from './save/scoreKeeper';
+  import { NO_RESULTS } from './save/results';
+  import { ResultBook, ScoreBook, keepScores } from './save/scoreKeeper';
   import { keptMatch } from './strings';
 
   interface Props {
@@ -44,8 +46,10 @@
     dropped?: boolean;
     /** The high scores, as read when the page opened (D-048). */
     book?: ScoreBook;
+    /** Your record against each opponent, as read when the page opened (D-050). */
+    resultBook?: ResultBook;
   }
-  let { start, play, pwa = { install: NO_INSTALL, updates: NO_UPDATES }, store = NO_STORE, kept: keptAtStart = null, dropped: droppedAtStart = false, book = new ScoreBook(NO_SCORES, noStore()) }: Props = $props();
+  let { start, play, pwa = { install: NO_INSTALL, updates: NO_UPDATES }, store = NO_STORE, kept: keptAtStart = null, dropped: droppedAtStart = false, book = new ScoreBook(NO_SCORES, noStore()), resultBook = new ResultBook(NO_RESULTS, noStore()) }: Props = $props();
 
   let kept = $state.raw<MatchRecord | null>(untrack(() => keptAtStart));
   let dropped = $state(untrack(() => droppedAtStart));
@@ -53,6 +57,7 @@
   let stopScores: () => void = () => {};
   /** The table as the screens show it: read again after each change the book makes. */
   let scores = $state.raw(untrack(() => book.scores));
+  let results = $state.raw(untrack(() => resultBook.results));
   /** The match's new best, for its end; null until it sets one. */
   let best = $state.raw<NewBest | null>(null);
 
@@ -97,10 +102,17 @@
       dropped = false;
       stopKeeping = keep(session, to.setup, store, (record) => (kept = record));
       best = null;
-      stopScores = keepScores(session, to.setup, book, (b) => {
-        best = b;
-        scores = book.scores;
-      });
+      stopScores = keepScores(
+        session,
+        to.setup,
+        book,
+        (b) => {
+          best = b;
+          scores = book.scores;
+          results = resultBook.results;
+        },
+        resultBook,
+      );
       selection = START;
     }
     screen = to;
@@ -168,6 +180,15 @@
       oncontinue={() => kept && go(nav.continueMatch(screen, kept))}
       {dropped}
       onscores={() => go(nav.highScores(screen))}
+      onopponents={() => go(nav.opponents(screen))}
+    />
+  {:else if screen.kind === 'opponents'}
+    <Opponents
+      shown={screen.shown}
+      {results}
+      onshow={(id) => go(nav.showOpponent(screen, id))}
+      onback={() => go(nav.back(screen))}
+      onplay={(mode) => go(nav.playOpponent(screen, mode))}
     />
   {:else if screen.kind === 'scores'}
     <HighScores
