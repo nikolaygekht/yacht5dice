@@ -96,6 +96,10 @@ describe('the bot’s turn, a beat at a time (D-028)', () => {
     expect(s.view.bot).toMatchObject({ rollsUsed: 1, move: null });
     expect(s.view.bot?.dice?.map((d) => d.face)).toEqual([6, 6, 6, 6, 6]);
 
+    pace.beat(); // the first roll held a second beat (D-049): still nothing decided
+    await settle();
+    expect(s.view.bot).toMatchObject({ rollsUsed: 1, move: null });
+
     pace.beat();
     await settle();
     // 66666 with Yacht open: 50 (§4.1) — the write shown, the card written, the turn not yet handed back.

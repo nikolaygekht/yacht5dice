@@ -1,11 +1,13 @@
 <script lang="ts">
   // Boundary: the dice tray — the rolls used, the five dice, a hint, and the buttons: Roll, and on a
-  // phone "Score…" to the card (P-1). Face to face it names whose turn it is (D-042).
+  // phone "Score…" to the card (P-1). Face to face it names whose turn it is (D-042). On full screen
+  // Roll is the one button (D-049): "Score N in X" while a box is chosen, "Pick a box to score" when
+  // no roll is left; a phone's confirm is under its card.
   import { DIE_INDEXES } from '@yacht/engine';
-  import { t, whoName } from '../strings';
+  import { boxName, t, whoName } from '../strings';
   import Die from './Die.svelte';
   import type { MatchView } from './matchView';
-  import type { Input, Selection } from './selection';
+  import { chosenBox, type Input, type Selection } from './selection';
 
   let { view, selection, act }: { view: MatchView; selection: Selection; act: (input: Input) => void } = $props();
 
@@ -27,6 +29,9 @@
   const rollLabel = $derived(
     view.rollsUsed === 0 ? t('tray.roll') : view.canRoll ? t('tray.rollLeft', { left }) : t('tray.noRolls'),
   );
+  /** Only ever chosen on full screen while the dice show: a phone's card is its own pane. */
+  const chosen = $derived(chosenBox(view, selection));
+  const outOfRolls = $derived(view.dice !== null && left === 0);
 </script>
 
 <div class="tray">
@@ -60,7 +65,16 @@
     <button type="button" class="to-card phone-only" disabled={view.dice === null} onclick={() => act({ kind: 'showCard' })}>
       {t('tray.toScore')}
     </button>
-    <button type="button" class="roll" disabled={!view.canRoll} onclick={() => act({ kind: 'roll' })}>{rollLabel}</button>
+    {#if chosen}
+      <button type="button" class="roll score" onclick={() => act({ kind: 'confirm' })}>
+        <span>{t('card.confirm', { score: chosen.score, box: boxName(chosen.box) })}</span>
+        <span class="sub">{t('card.confirmSub', { total: chosen.totalAfter })}</span>
+      </button>
+    {:else}
+      <button type="button" class="roll" disabled={!view.canRoll} onclick={() => act({ kind: 'roll' })}>
+        {#if outOfRolls}<span class="phone-only">{rollLabel}</span><span class="desk-only">{t('card.pick')}</span>{:else}{rollLabel}{/if}
+      </button>
+    {/if}
   </div>
 </div>
 
@@ -156,6 +170,22 @@
     border: 2px solid var(--ink-deep);
     box-shadow: 4px 4px 0 var(--ink-deep);
     cursor: pointer;
+  }
+
+  .score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: var(--paper);
+    box-shadow: 4px 4px 0 var(--accent);
+  }
+
+  .sub {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
   }
 
   .roll:disabled,

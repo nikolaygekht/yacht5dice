@@ -97,7 +97,8 @@
           </button>
         </div>
       {:else}
-        <ConfirmScore {view} {selection} {act} />
+        <!-- on full screen the tray's one button confirms (D-049) -->
+        <div class="phone-only"><ConfirmScore {view} {selection} {act} /></div>
       {/if}
     </div>
   </div>
@@ -306,15 +307,19 @@
       min-height: 0;
       gap: 20px;
       grid-template-columns: minmax(210px, 290fr) minmax(0, 592fr) minmax(350px, 470fr);
-      grid-template-rows: minmax(0, 1fr) auto;
+      /* A window too low for the middle column (D-049): its row grows to it and the page scrolls,
+         rather than the tray spilling over the button below it. */
+      grid-template-rows: minmax(min-content, 1fr) auto;
       grid-template-areas:
         'side main card'
         'side below card';
     }
 
+    /* Sized by the rows, never by its own content: it reaches the bottom and scrolls inside. */
     .card-pane {
       min-height: 0;
       overflow-y: auto;
+      contain: size;
     }
 
     .main {

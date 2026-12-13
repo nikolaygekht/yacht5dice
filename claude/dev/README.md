@@ -38,3 +38,4 @@ capability (an audit, a spike) still takes the next number.
 | [021-pwa](021-pwa/) | `APP-SHELL` | done | Installable and offline: manifest and icons from the logo, the service worker precaching the whole app, Install in the main menu or the iPhone's steps, a new version offered on the menu only (D-045) |
 | [022-save](022-save/) | `SAVE` (part) | done | A match kept on the device after every action and played again from its seed; Continue game; leaving asks nothing, a new game asks first (D-047) |
 | [023-high-scores](023-high-scores/) | `SAVE` | done | The high scores: six rows, a best Grand total each, the new best marked at the end, cleared after a question (D-048) |
+| [024-match-feedback](024-match-feedback/) | `APP-MATCH` (part) | done | From the user's play: one button for Roll and Score on full screen, a bot's first roll held two beats, a low window scrolls with the card beside it, the tiers a line each (D-049) |

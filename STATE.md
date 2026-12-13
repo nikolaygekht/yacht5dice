@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-13 · **Steps `001-skeleton` to `023-high-scores` are committed and pushed; the
-tree is clean. The game, with matches kept and high scores, is at https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-13 · **Steps `001-skeleton` to `024-match-feedback` are committed and pushed;
+the tree is clean. The game is at https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -12,7 +12,7 @@ tree is clean. The game, with matches kept and high scores, is at https://home.g
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-048** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-049** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -29,7 +29,8 @@ tree is clean. The game, with matches kept and high scores, is at https://home.g
   in full, in four steps before the PWA (D-043); Enter and Space on a keyboard-focused control are
   its own (D-044); the PWA in one step with its screens, the icon from the logo (D-045); the game at
   https://home.gekht.us/e/yacht/ (D-046); a match kept, leaving without a question (D-047); high
-  scores in six rows, the best score each, clearable (D-048).
+  scores in six rows, the best score each, clearable (D-048); one button for Roll and Score on full
+  screen, a bot's first roll held, a low window, the tiers a line each (D-049).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -185,17 +186,15 @@ tree is clean. The game, with matches kept and high scores, is at https://home.g
   load, on 022's app too (its reload cancels fonts still loading). On the live site. The user
   played it: the high scores as built; what it found is the match screen's — step 024. Committed at
   the user's word.
+- **Step `024-match-feedback`** (**D-049**), from the user's play of 023 on a PC: on full screen one
+  button — Roll, "Score N in X" while a box is chosen (a second tap or a die unchooses it), "Pick a box
+  to score" with no rolls left; a bot's first roll held two beats; a window 315 CSS px high (the
+  user's) scrolls, the tray inside its column, the card beside it to the bottom; the menu's tiers a
+  line each. `npm run verify` green at the first run (unit 709, integration 289, e2e 110). On the live
+  site; the user played it: "much better". Committed at the user's word.
 
 ## 3. Next
 
-- **Step `024`, the match screen from the user's play** (2026-12-13), its decision and sketch first:
-  (1) a bot's first roll held two beats before it marks what it keeps — it flashes by now; (2) on
-  full screen one button: Roll becomes "Score N in X" while a box is chosen, back to Roll when it is
-  not; the confirm under the tray goes (D-023's P-3 changed; the phone unchanged); (3) a low window
-  (the user's: 315 CSS px high, and a little higher): the middle column overflows, the confirm lies
-  on Roll and the dice, the card stops short — the grid's first row grows to its content
-  (`minmax(min-content, 1fr)`) and the card pane, `contain: size`, spans it; tried by an injected
-  style at 1400×315, unchanged at 1440×900. An e2e at 1400×315.
 - **`pwa.spec.ts`'s flaky offline test** (021's): about 1 run in 9 under load — the user to decide
   whether to make it wait for the fonts before its reload.
 - By hand: the PWA on a phone, at https://home.gekht.us/e/yacht/ (an iPad's Safari installs it).

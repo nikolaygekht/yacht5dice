@@ -40,6 +40,8 @@ function open(seed: number) {
 }
 
 const button = (name: RegExp | string) => screen.getByRole('button', { name });
+/** The confirm: the tray's one button on full screen and the phone's under its card both write it (D-049); the first. */
+const confirm = (name: RegExp) => screen.getAllByRole('button', { name })[0] as HTMLElement;
 const radio = (name: RegExp | string) => screen.getByRole('radio', { name }) as HTMLInputElement;
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent?.trim();
 const key = (k: string) => fireEvent.keyDown(window, { key: k });
@@ -89,7 +91,7 @@ describe('face to face (§7.1, D-042)', () => {
     // The first writes Full House (33355: 25); the second's turn opens, named.
     await key('Enter');
     await fireEvent.click(within(card()).getByRole('button', { name: /^Full House/ }));
-    await fireEvent.click(button(/^Score 25 in Full House/));
+    await fireEvent.click(confirm(/^Score 25 in Full House/));
     expect(screen.getByText(`${second} — roll the dice to start your turn`)).toBeTruthy();
     expect(screen.queryByText(/moves first/)).toBeNull();
 

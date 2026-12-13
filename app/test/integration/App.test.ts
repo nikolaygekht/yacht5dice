@@ -21,6 +21,8 @@ function play(script: Script, rules: RulesName = 'classic') {
 }
 
 const button = (name: RegExp | string) => screen.getByRole('button', { name });
+/** The confirm: the tray's one button on full screen and the phone's under its card both write it (D-049); the first. */
+const confirm = (name: RegExp) => screen.getAllByRole('button', { name })[0] as HTMLElement;
 const rollButton = () => button(/^(Roll|No rolls left)/);
 const card = () => screen.getByRole('group', { name: 'Scorecard' });
 const row = (box: string) => within(card()).getByRole('button', { name: new RegExp(`^${box}`) });
@@ -73,9 +75,9 @@ describe('the match screen — by pointer', () => {
     await fireEvent.click(row('Full House'));
 
     expect(row('Full House').getAttribute('aria-pressed')).toBe('true');
-    const confirm = button(/^Score 25 in Full House/);
-    expect(confirm.textContent).toContain('grand total becomes 25');
-    await fireEvent.click(confirm);
+    const write = confirm(/^Score 25 in Full House/);
+    expect(write.textContent).toContain('grand total becomes 25');
+    await fireEvent.click(write);
 
     expect(heading()).toBe('Turn 2 / 13');
     expect(row('Full House').textContent).toMatch(/25$/);
@@ -84,16 +86,33 @@ describe('the match screen — by pointer', () => {
     expect(screen.getByTestId('player-total').textContent).toBe('25');
   });
 
+  it('full screen: the tray’s button is Score while a box is chosen, Roll again once it is not (D-049)', async () => {
+    play(repeat(13));
+    const trayButton = () => document.querySelector('.tray .roll') as HTMLButtonElement;
+    await fireEvent.click(rollButton());
+    await fireEvent.click(row('Full House'));
+    expect(trayButton().textContent).toContain('Score 25 in Full House');
+    await fireEvent.click(row('Full House')); // tapped again: unchosen
+    expect(trayButton().textContent?.trim()).toBe('Roll · 2 left');
+    await fireEvent.click(row('Chance'));
+    await fireEvent.click(screen.getAllByRole('button', { name: /^Die/ })[0] as HTMLElement); // a die held: unchosen
+    expect(trayButton().textContent?.trim()).toBe('Roll · 2 left');
+    await fireEvent.click(row('Full House'));
+    await fireEvent.click(trayButton());
+    expect(heading()).toBe('Turn 2 / 13');
+    expect(row('Full House').textContent).toMatch(/25$/);
+  });
+
   it('a Joker Yacht shows its bonus as a row and counts it in the grand total (§4.3–4.4, D-025)', async () => {
     // Yacht 50, then five sixes again with Sixes empty: Sixes 30, Yacht bonus +100 → 180.
     play([[dice('66666')], [dice('66666')], ...repeat(11)]);
     await fireEvent.click(rollButton());
     await fireEvent.click(row('Yacht'));
-    await fireEvent.click(button(/^Score 50 in Yacht/));
+    await fireEvent.click(confirm(/^Score 50 in Yacht/));
     await fireEvent.click(rollButton());
     await fireEvent.click(row('Sixes'));
-    expect(button(/^Score 30 in Sixes/).textContent).toContain('grand total becomes 180');
-    await fireEvent.click(button(/^Score 30 in Sixes/));
+    expect(confirm(/^Score 30 in Sixes/).textContent).toContain('grand total becomes 180');
+    await fireEvent.click(confirm(/^Score 30 in Sixes/));
 
     expect(within(card()).getByText('Yacht bonus').parentElement?.textContent).toContain('+100');
     expect(screen.getByTestId('grand-total').textContent).toBe('180');
@@ -139,7 +158,7 @@ describe('the match screen — by pointer', () => {
       const open = screen.getAllByRole('button').find((b) => /^(Aces|Twos|Threes|Fours|Fives|Sixes|Three|Four|Full|Small|Large|Yacht|Chance)/.test(b.textContent?.trim() ?? '') && !(b as HTMLButtonElement).disabled);
       if (!open) throw new Error(`no open box on turn ${turn}`);
       await fireEvent.click(open);
-      await fireEvent.click(button(/^Score \d+ in/));
+      await fireEvent.click(confirm(/^Score \d+ in/));
     }
 
     expect(heading()).toBe('Match over');
@@ -229,7 +248,8 @@ describe('the match screen — what is not allowed does nothing (layer 3)', () =
     for (let i = 0; i < 3; i += 1) await key('Enter');
     await key('Enter');
     expect(pane()).toBe('dice');
-    expect(rollButton().textContent?.trim()).toBe('No rolls left');
+    expect(rollButton().querySelector('.phone-only')?.textContent).toBe('No rolls left');
+    expect(rollButton().querySelector('.desk-only')?.textContent).toBe('Pick a box to score'); // full screen (D-049)
     expect((rollButton() as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getAllByRole('button', { name: /^Die/ }).every((d) => (d as HTMLButtonElement).disabled)).toBe(true);
     await key(' ');
@@ -241,7 +261,7 @@ describe('the match screen — what is not allowed does nothing (layer 3)', () =
     play([[dice('44444')], [dice('44444')], ...repeat(11)]);
     await fireEvent.click(rollButton());
     await fireEvent.click(row('Yacht'));
-    await fireEvent.click(button(/^Score 50 in Yacht/));
+    await fireEvent.click(confirm(/^Score 50 in Yacht/));
     await fireEvent.click(rollButton());
 
     expect((row('Chance') as HTMLButtonElement).disabled).toBe(true);

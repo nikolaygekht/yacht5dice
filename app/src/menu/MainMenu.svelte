@@ -117,7 +117,11 @@
             <span class="desk-only"><Portrait who={o.id} size={56} /></span>
             <span class="who desk-only">
               <span class="name">{opponentName(o.id)}</span>
-              <span class="tiers">{t('tier.both', { classic: tierName(o.classic), color: tierName(o.color) })}</span>
+              <!-- a line each: one line did not fit beside the portrait and broke anywhere (D-049) -->
+              <span class="tiers">
+                <span>{t('tier.of', { rules: t('rules.classic'), tier: tierName(o.classic) })}</span>
+                <span>{t('tier.of', { rules: t('rules.color'), tier: tierName(o.color) })}</span>
+              </span>
             </span>
           </button>
         {/each}
@@ -506,6 +510,8 @@
     }
 
     .tiers {
+      display: flex;
+      flex-direction: column;
       font-size: 12px;
       color: var(--muted);
     }

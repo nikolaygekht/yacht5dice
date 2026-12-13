@@ -77,3 +77,34 @@ test.describe('at 959×655, just below it', () => {
     expect(Math.abs(column.x - (width - column.x - column.width))).toBeLessThan(1);
   });
 });
+
+// Step 024 (D-049): the user's window, 315 CSS px high — and one a little higher. The middle column
+// does not fit: its row grows and the page scrolls; nothing lies on the dice, and the card reaches the
+// bottom of the page beside them. One button under the dice: Roll, Score while a box is chosen.
+for (const height of [315, 560]) {
+  test.describe(`at 1400×${height}, a window lower than the middle column`, () => {
+    test.use({ viewport: { width: 1400, height } });
+
+    test('the button stays under the dice, the card reaches the bottom; Roll becomes Score while a box is chosen', async ({ page }, testInfo) => {
+      once(testInfo.project.name);
+      await page.goto('./?opponent=tema&seed=20261211');
+      await page.getByRole('button', { name: /^Roll/ }).click();
+      await expectDiceFit(page, page.getByRole('button', { name: /^Die/ }));
+      const button = page.locator('.tray .roll');
+      const dice = await page.getByRole('button', { name: /^Die/ }).evaluateAll((all) => Math.max(...all.map((d) => d.getBoundingClientRect().bottom)));
+      const under = await button.boundingBox();
+      if (!under) throw new Error('no button');
+      expect(under.y, 'the button below the dice').toBeGreaterThanOrEqual(dice);
+      const bottoms = await page.evaluate(() => ['.tray', '.main', '.card-pane'].map((s) => document.querySelector(s)?.getBoundingClientRect().bottom ?? 0));
+      const [trayBottom = 0, mainBottom = 0, cardBottom = 0] = bottoms;
+      expect(trayBottom, 'the tray inside its column, not spilling below it').toBeLessThanOrEqual(mainBottom + 0.5);
+      expect(cardBottom, 'the card as low as the tray').toBeGreaterThanOrEqual(trayBottom);
+      await expectNoSidewaysScroll(page);
+
+      await card(page).getByRole('button', { name: /^Chance/ }).click();
+      await expect(button).toHaveText(/^Score \d+ in Chance/);
+      await card(page).getByRole('button', { name: /^Chance/ }).click(); // tapped again: unchosen
+      await expect(button).toHaveText('Roll · 2 left');
+    });
+  });
+}

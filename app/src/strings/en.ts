@@ -72,7 +72,7 @@ export const en = {
   'tier.strong': 'strong',
   'tier.top': 'top',
   'tier.in': '{rules} · {tier}',
-  'tier.both': 'Classic: {classic} · Color: {color}',
+  'tier.of': '{rules}: {tier}',
   'role.tema': 'Schoolkid rookie. Keeps whatever looks pretty, never heard of the bonus.',
   'role.zina': 'Accountant. Methodically chases the upper bonus, never takes risks.',
   'role.lekha': 'Gambler. Chases Yachts, straights and flushes. Lots of zeros, huge swings.',

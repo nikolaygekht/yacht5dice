@@ -58,6 +58,9 @@ export class BotTurnPlayer {
         shown = { ...empty, rollsUsed: 1, dice: rolled(bots.apply(null)) }; // the first roll: nothing to decide
         screen.rolled(0);
         screen.show(shown);
+        // held a beat more than the later rolls, which follow a beat showing what is kept (D-049)
+        await this.#beat();
+        if (this.#cancelled) return null;
         continue;
       }
       const request = encodeRequest(question, profile, moodSeed(match.seed, seat));

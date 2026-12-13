@@ -57,11 +57,12 @@ describe('the main menu (D-041)', () => {
     expect(screen.queryByRole('button', { name: /Quit/ })).toBeNull();
   });
 
-  it('shows the seven with their tiers in both rule sets (GAME-DESIGN §9)', () => {
+  it('shows the seven with their tiers in both rule sets, a line each (GAME-DESIGN §9, D-049)', () => {
     open();
-    expect(screen.getByText('Classic: basic · Color: strong')).toBeTruthy(); // Iris
-    expect(screen.getByText('Classic: strong · Color: basic')).toBeTruthy(); // Old Frank
-    expect(screen.getByText('Classic: top · Color: top')).toBeTruthy(); // the Magister
+    const tiers = (name: string) => [...button(name).querySelectorAll('.tiers > span')].map((s) => s.textContent);
+    expect(tiers('Iris')).toEqual(['Classic: basic', 'Color: strong']);
+    expect(tiers('Old Frank')).toEqual(['Classic: strong', 'Color: basic']);
+    expect(tiers('The Magister')).toEqual(['Classic: top', 'Color: top']);
   });
 
   it('a disabled item does nothing', async () => {

@@ -969,6 +969,30 @@ rules mode"; D-047 left a finished match's result to this step.
 row*: Color would always hold it. *Only won matches in Battle and Duplicate*: a strong game lost to
 the Magister is still a person's best. *Clearing without a question*: one tap would lose them all.
 
+### D-049 · One button for Roll and Score on full screen; a bot's first roll held; a low window; tiers a line each
+*2026-12-13*
+
+**Context.** The user's play of 023 on a PC. Several times a box was chosen and Roll pressed again,
+the confirm being a second button under the tray (D-023's P-3). A bot's first roll flashed by: the
+later rolls follow a beat showing what it keeps, the first has nothing before it. In a window 315
+CSS px high, and a little higher, the middle column did not fit: the confirm lay on Roll and on the
+dice, and the card stopped short of the page. On the full-screen menu an opponent's tiers, "Classic:
+basic · Color: strong" on one line, did not fit beside the portrait and broke anywhere.
+
+**Decision.** The user's.
+- **One button on full screen**: Roll while no box is chosen; "Score N in X", with the total it
+  leaves, while one is; with no rolls left and none chosen, "Pick a box to score", disabled. The
+  confirm under the tray goes. A box is unchosen by tapping it again, or by holding or releasing a
+  die. The phone keeps its two panes (P-1): Roll on the dice, the confirm under the card. P-3's
+  "choose, then confirm" stands; only where the confirm is changes.
+- **A bot's first roll stays two beats** before it marks what it keeps (D-028's pace otherwise).
+- **A low full-screen window** (D-039): the grid's rows grow to the middle column's content and the
+  page scrolls; the card spans them to the bottom.
+- **An opponent's tiers a line each** on the menu: "Classic: basic", then "Color: strong".
+
+**Rejected.** *Scoring by tapping a box, no confirm*: a mis-tap writes a box for good. *The phone's
+two panes merged into one button*: Roll and the confirm are never on the same pane there.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

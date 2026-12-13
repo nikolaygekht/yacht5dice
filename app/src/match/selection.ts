@@ -2,7 +2,9 @@
 // — and the command a key or a tap asks for (D-026, P-3, D-025). The keyboard and the pointer go
 // through this one rule; a key or tap that is not allowed now does nothing. On a phone the focus
 // is also the pane on screen (P-1). While a bot's turn is shown, only skip acts (D-028) — and Esc,
-// which asks for the menu from anywhere but the card, where it goes back to the dice (D-041).
+// which asks for the menu from anywhere but the card, where it goes back to the dice (D-041). The
+// chosen box tapped again is unchosen; a die held or released unchooses it — the player rolls on
+// (D-049).
 import { DIE_INDEXES, type BoxId, type DieIndex } from '@yacht/engine';
 import type { BoxState, MatchView } from './matchView';
 
@@ -92,11 +94,12 @@ export function next(selection: Selection, view: MatchView, input: Input): Step 
     case 'tapDie': {
       const tapped = view.dice?.[input.die];
       if (!tapped?.canHold) return stay;
-      const after = { ...selection, focus: 'dice' as const, die: input.die };
+      const after = { ...selection, focus: 'dice' as const, die: input.die, box: null };
       return run(tapped.held ? { kind: 'release', die: input.die } : { kind: 'hold', die: input.die }, after);
     }
     case 'tapBox':
-      return open.includes(input.box) ? to({ focus: 'card', box: input.box }) : stay;
+      if (!open.includes(input.box)) return stay;
+      return to({ focus: 'card', box: selection.box === input.box ? null : input.box });
     case 'key':
       break;
   }

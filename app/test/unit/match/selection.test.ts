@@ -121,6 +121,18 @@ describe('selection — the card (D-026, P-3)', () => {
     expect(next(chosen.selection, view, { kind: 'confirm' }).command).toEqual({ kind: 'write', box: 'fullHouse' });
   });
 
+  it('the chosen box tapped again is unchosen, the card still in view (D-049)', () => {
+    const view = rolled();
+    expect(next(sel({ focus: 'card', box: 'fullHouse' }), view, { kind: 'tapBox', box: 'fullHouse' })).toEqual({ selection: sel({ focus: 'card' }), command: null });
+    expect(next(sel({ focus: 'card', box: 'fullHouse' }), view, { kind: 'tapBox', box: 'chance' }).selection).toEqual(sel({ focus: 'card', box: 'chance' }));
+  });
+
+  it('holding or releasing a die unchooses the box: the next press rolls (D-049)', () => {
+    const chosen = sel({ focus: 'card', box: 'chance' });
+    expect(next(chosen, rolled(), { kind: 'tapDie', die: 3 })).toEqual({ selection: sel({ die: 3 }), command: { kind: 'hold', die: 3 } });
+    expect(next(chosen, holding(3), { kind: 'tapDie', die: 3 })).toEqual({ selection: sel({ die: 3 }), command: { kind: 'release', die: 3 } });
+  });
+
   it('the phone shows the card and the dice on request (P-1)', () => {
     expect(next(START, game().view(), { kind: 'showCard' }).selection).toEqual(sel({ focus: 'card' }));
     expect(next(sel({ focus: 'card', box: 'aces' }), rolled(), { kind: 'showDice' }).selection).toEqual(START);

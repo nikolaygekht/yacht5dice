@@ -25,6 +25,8 @@ function play({ person = '12346', bot = '66666', pace = instantPace as Pace, deb
 }
 
 const button = (name: RegExp | string) => screen.getByRole('button', { name });
+/** The confirm: the tray's one button on full screen and the phone's under its card both write it (D-049); the first. */
+const confirm = (name: RegExp) => screen.getAllByRole('button', { name })[0] as HTMLElement;
 const card = () => screen.getByRole('group', { name: 'Scorecard' });
 const row = (box: string) => within(card()).getByRole('button', { name: new RegExp(`^${box}`) });
 const key = (k: string) => fireEvent.keyDown(window, { key: k });
@@ -34,7 +36,7 @@ const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
 async function personWrites(box: string): Promise<void> {
   await fireEvent.click(button(/^Roll/));
   await fireEvent.click(row(box));
-  await fireEvent.click(button(/^Score \d+ in/));
+  await fireEvent.click(confirm(/^Score \d+ in/));
 }
 
 describe('the Battle screen', () => {
@@ -60,6 +62,11 @@ describe('the Battle screen', () => {
     await settle();
     expect(screen.getByText('Margo · roll 1 of 3')).toBeTruthy();
     expect(screen.getByText('Margo looks at the dice…')).toBeTruthy();
+
+    pace.beat(); // the first roll held a second beat (D-049)
+    await settle();
+    expect(screen.getByText('Margo · roll 1 of 3')).toBeTruthy();
+    expect(screen.queryAllByText('Scores 50 in Yacht')).toHaveLength(0);
 
     pace.beat();
     await settle();
@@ -99,7 +106,7 @@ describe('the Battle screen', () => {
     await fireEvent.click(button('Score…'));
     expect(pane()).toBe('card');
     await fireEvent.click(row('Small Straight'));
-    await fireEvent.click(button(/^Score \d+ in/));
+    await fireEvent.click(confirm(/^Score \d+ in/));
     await settle();
     expect(pane()).toBe('dice');
   });
@@ -109,10 +116,10 @@ describe('the Battle screen', () => {
     play({ pace, debug });
     await personWrites('Small Straight');
     await settle();
-    pace.beat();
-    await settle();
-    pace.beat();
-    await settle();
+    for (let beat = 0; beat < 3; beat += 1) {
+      pace.beat(); // the first roll, its second beat (D-049), the write
+      await settle();
+    }
     expect(screen.getAllByText('Scores 50 in Yacht').length).toBeGreaterThan(0);
     expect(screen.queryAllByText('Debug · weighed').length > 0).toBe(debug);
   });
@@ -124,7 +131,7 @@ describe('the Battle screen', () => {
       const open = within(card()).getAllByRole('button').find((b) => !(b as HTMLButtonElement).disabled && /^[A-Z]/.test(b.textContent?.trim() ?? ''));
       if (!open) throw new Error(`no open box on turn ${turn}`);
       await fireEvent.click(open);
-      await fireEvent.click(button(/^Score \d+ in/));
+      await fireEvent.click(confirm(/^Score \d+ in/));
       await s.idle();
       await settle();
     }
