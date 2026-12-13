@@ -950,6 +950,25 @@ match asked first (D-041) only because nothing was kept: "one stray key would lo
 at the turn's start, its rolls gone. *Storing the engine's state*: the actions are a few hundred bytes
 and the engine already turns them into the state.
 
+### D-048 · High scores: the best score in each of six rows, clearable
+*2026-12-13*
+
+**Context.** `SAVE`'s other half. `GAME-DESIGN.md` §7.1 said only "a high-score table is kept per
+rules mode"; D-047 left a finished match's result to this step.
+
+**Decision.** The user's.
+- **Six rows**: Solo, Battle and Duplicate, each in Classic and in Color. Duplicate is split by rules
+  like the others: Color's scores run far higher, one row would be Color's alone.
+- **A row is its mode and its best score** — not a list of the ten best.
+- **Every finished match counts** in Battle and Duplicate, won or lost.
+- **A new best is marked at the match's end**, with the previous best beside it.
+- **The table can be cleared**, after a question.
+- Face to face is not in the table — the user named the six rows without it.
+
+**Rejected.** *A ten-best list per rules mode*: more to show than one player needs. *One Duplicate
+row*: Color would always hold it. *Only won matches in Battle and Duplicate*: a strong game lost to
+the Magister is still a person's best. *Clearing without a question*: one tap would lose them all.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

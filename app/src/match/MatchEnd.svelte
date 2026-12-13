@@ -3,12 +3,14 @@
   // how much (step 012; face to face by name, D-042); on full screen the breakdown, a column a seat,
   // where the dice tray was. The whole card stays beside it (MatchScreen), and "Play again" below it.
   // Who won and by how much is the view's outcome, from the engine's standings; the words are here.
+  // A new high score is marked under the result, with the best it replaced (D-048).
   import type { Totals } from '@yacht/engine';
-  import { t, whoName } from '../strings';
+  import type { NewBest } from '../save/highScores';
+  import { newBestLine, t, whoName } from '../strings';
   import { rulesConfig } from '../launch';
   import type { MatchView } from './matchView';
 
-  let { view }: { view: MatchView } = $props();
+  let { view, best = null }: { view: MatchView; best?: NewBest | null } = $props();
 
   const first = $derived(view.seats[0]);
   const second = $derived(view.seats[1]);
@@ -49,6 +51,16 @@
       <span class="label">{t('end.yourTotal')}</span>
       <span class="total" data-testid="final-total">{totals.grand}</span>
       <span class="sub">{totals.upperBonus > 0 ? t('end.bonus') : t('end.noBonus')}</span>
+    </div>
+  {/if}
+
+  {#if best}
+    <div class="best" role="status">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></svg>
+      <span class="best-text">
+        <b>{t('newBest.title')}</b>
+        <span>{newBestLine(best)}</span>
+      </span>
     </div>
   {/if}
 
@@ -104,6 +116,63 @@
   .sub {
     font-size: 13px;
     color: var(--muted);
+  }
+
+  .best {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--ink);
+    color: var(--card);
+  }
+
+  .best svg {
+    flex: none;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .best-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    color: var(--tray-text);
+  }
+
+  .best-text b {
+    font-family: var(--font-head);
+    font-size: 16px;
+    color: var(--card);
+  }
+
+  /* Full screen: the sketch's orange mark (UI.md §2.2, 4b). */
+  @media (min-width: 960px) {
+    .best {
+      border: 2px solid var(--ink-deep);
+      background: var(--accent);
+      color: var(--ink);
+      box-shadow: 4px 4px 0 var(--ink-deep);
+    }
+
+    .best svg {
+      stroke: var(--ink);
+    }
+
+    .best-text {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .best-text b {
+      font-size: 17px;
+      color: var(--ink);
+    }
   }
 
   .breakdown {
@@ -202,6 +271,20 @@
 
     .line {
       grid-template-columns: minmax(0, 1fr) repeat(var(--seats, 1), clamp(64px, 100cqi * 88 / 592, 88px));
+    }
+
+    /* A low window (960×655, D-039): the lines and gaps give way, so the new-best mark (D-048) does not
+       push the Grand total under the buttons; at 900 high they are the sketch's. */
+    .end {
+      gap: clamp(12px, 3vh, 22px);
+    }
+
+    .line {
+      min-height: clamp(28px, 4.4vh, 36px);
+    }
+
+    .grand {
+      min-height: clamp(34px, 5.4vh, 44px);
     }
   }
 </style>

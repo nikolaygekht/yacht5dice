@@ -4,7 +4,8 @@
   // the new game as a Battle against them. A phone: one column — the brand, Continue, New game, the
   // items, a strip of portraits. Full screen: the brand and the items on the left; Continue, the
   // opponents and the modes on the right. Step 021 (D-045): Install under the items, where it can do
-  // something — the browser's own prompt, or the iPhone's steps; a new version above them all.
+  // something — the browser's own prompt, or the iPhone's steps; a new version above them all. High
+  // scores open their screen (D-048).
   import type { OpponentId } from '../match/lineUp';
   import Portrait from '../portraits/Portrait.svelte';
   import { modeName, opponentName, t, tierName } from '../strings';
@@ -26,8 +27,9 @@
     oncontinue?: () => void;
     /** The kept match no longer played: said once. */
     dropped?: boolean;
+    onscores?: () => void;
   }
-  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {}, canContinue = false, oncontinue = () => {}, dropped = false }: Props = $props();
+  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {}, canContinue = false, oncontinue = () => {}, dropped = false, onscores = () => {} }: Props = $props();
 
   let stepsOpen = $state(false);
   /** The browser's own prompt, or the steps where there is none (D-045). */
@@ -68,11 +70,18 @@
 
     <div class="items">
       {#each ITEMS as item (item.key)}
-        <button type="button" class="item" disabled aria-label={t('menu.soonLabel', { item: t(item.key) })}>
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={item.icon} /></svg>
-          <span class="label">{t(item.key)}</span>
-          <Soon />
-        </button>
+        {#if item.key === 'menu.highScores'}
+          <button type="button" class="item on" onclick={onscores}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={item.icon} /></svg>
+            <span class="label">{t(item.key)}</span>
+          </button>
+        {:else}
+          <button type="button" class="item" disabled aria-label={t('menu.soonLabel', { item: t(item.key) })}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={item.icon} /></svg>
+            <span class="label">{t(item.key)}</span>
+            <Soon />
+          </button>
+        {/if}
       {/each}
     </div>
 
@@ -316,17 +325,20 @@
     border-radius: 18px;
   }
 
-  .continue.on {
+  .item.on {
     border: 2px solid var(--ink);
     background: var(--card);
     color: var(--ink);
-    font-weight: 700;
     cursor: pointer;
   }
 
-  .continue.on:focus-visible {
+  .item.on:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
+  }
+
+  .continue.on {
+    font-weight: 700;
   }
 
   .dropped {

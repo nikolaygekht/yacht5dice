@@ -1,19 +1,29 @@
-// Boundary: where the kept match lives (D-047) — one record in the browser's IndexedDB, on this
-// device. Read back as plain data: whether it is a record is parseRecord's to say. The first save
-// asks the browser to keep the site's storage (`navigator.storage.persist()`), so a tab's data is not
+// Boundary: where the game keeps things on this device — the kept match (D-047) and the high scores
+// (D-048), each one value under its own key of the browser's IndexedDB. Read back as plain data:
+// whether it is a record or a table is parseRecord's or parseHighScores' to say. The first save asks
+// the browser to keep the site's storage (`navigator.storage.persist()`), so a tab's data is not
 // cleared under pressure (BUILD-PLAN §3.3, R4). The only place IndexedDB appears.
+import type { StoredScores } from './highScores';
 import type { MatchRecord } from './record';
 
-export interface MatchStore {
+export interface Store<T> {
   /** What was kept, as stored; null if nothing. */
   load(): Promise<unknown>;
-  save(record: MatchRecord): Promise<void>;
+  save(value: T): Promise<void>;
   clear(): Promise<void>;
+}
+
+export type MatchStore = Store<MatchRecord>;
+export type ScoreStore = Store<StoredScores>;
+
+/** What each key holds. The database's version stays 1: a key is not a schema change. */
+export interface Keys {
+  readonly match: MatchRecord;
+  readonly scores: StoredScores;
 }
 
 const DB = 'yacht-dice';
 const STORE = 'kept';
-const KEY = 'match';
 
 function request<T>(r: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -22,8 +32,8 @@ function request<T>(r: IDBRequest<T>): Promise<T> {
   });
 }
 
-/** `persist` is the browser's `navigator.storage.persist`, asked once, at the first save. */
-export function idbStore(factory: IDBFactory, persist: () => Promise<boolean> = () => Promise.resolve(false)): MatchStore {
+/** The value under `key`; `persist` is the browser's `navigator.storage.persist`, asked once a store, at its first save. */
+export function idbStore<K extends keyof Keys = 'match'>(factory: IDBFactory, persist: () => Promise<boolean> = () => Promise.resolve(false), key: K = 'match' as K): Store<Keys[K]> {
   let db: Promise<IDBDatabase> | null = null;
   let asked = false;
   const open = (): Promise<IDBDatabase> => {
@@ -41,20 +51,24 @@ export function idbStore(factory: IDBFactory, persist: () => Promise<boolean> = 
   const store = async (mode: IDBTransactionMode) => (await open()).transaction(STORE, mode).objectStore(STORE);
   return {
     async load() {
-      return (await request((await store('readonly')).get(KEY))) ?? null;
+      return (await request((await store('readonly')).get(key))) ?? null;
     },
-    async save(record) {
+    async save(value) {
       if (!asked) {
         asked = true;
         void persist().catch(() => false);
       }
-      await request((await store('readwrite')).put(record, KEY));
+      await request((await store('readwrite')).put(value, key));
     },
     async clear() {
-      await request((await store('readwrite')).delete(KEY));
+      await request((await store('readwrite')).delete(key));
     },
   };
 }
 
 /** No storage (tests, or a browser without IndexedDB): nothing is kept. */
-export const NO_STORE: MatchStore = { load: () => Promise.resolve(null), save: () => Promise.resolve(), clear: () => Promise.resolve() };
+export function noStore<T>(): Store<T> {
+  return { load: () => Promise.resolve(null), save: () => Promise.resolve(), clear: () => Promise.resolve() };
+}
+
+export const NO_STORE: MatchStore = noStore();

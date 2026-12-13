@@ -3,7 +3,8 @@
   // while a match is kept, the match. A match gets a session of its own from the root's `play`, made
   // when the match opens — new, or the kept one continued — and closed when it is left, so nothing of
   // a left match plays on (step 015); its record is kept after every action (D-047), and a kept match
-  // that no longer plays is dropped and said once.
+  // that no longer plays is dropped and said once. Its end counts in the high scores (D-048), whose
+  // screen opens from the menu.
   // In the match, holds its view and the selection and routes every key and tap through the
   // selection (selection.ts) to the session, reading the view again whenever the session says it
   // changed. The keys of D-026 are taken from the whole window, their default prevented, only on the
@@ -18,14 +19,17 @@
   import { START, next, type Input, type Key } from './match/selection';
   import MainMenu from './menu/MainMenu.svelte';
   import NewGame from './menu/NewGame.svelte';
-  import NewGameQuestion from './menu/NewGameQuestion.svelte';
+  import HighScores from './menu/HighScores.svelte';
+  import Question from './menu/Question.svelte';
   import type { Setup } from './menu/setup';
   import * as nav from './navigation';
   import { installOffer } from './pwa/offers';
   import { NO_INSTALL, NO_UPDATES, type InstallSource, type UpdateSource } from './pwa/sources';
   import { keep } from './save/keeper';
-  import { NO_STORE, type MatchStore } from './save/MatchStore';
+  import { NO_SCORES, type NewBest } from './save/highScores';
+  import { NO_STORE, noStore, type MatchStore } from './save/MatchStore';
   import type { MatchRecord } from './save/record';
+  import { ScoreBook, keepScores } from './save/scoreKeeper';
   import { keptMatch } from './strings';
 
   interface Props {
@@ -38,12 +42,19 @@
     kept?: MatchRecord | null;
     /** What was kept no longer was a match: dropped, to be said once. */
     dropped?: boolean;
+    /** The high scores, as read when the page opened (D-048). */
+    book?: ScoreBook;
   }
-  let { start, play, pwa = { install: NO_INSTALL, updates: NO_UPDATES }, store = NO_STORE, kept: keptAtStart = null, dropped: droppedAtStart = false }: Props = $props();
+  let { start, play, pwa = { install: NO_INSTALL, updates: NO_UPDATES }, store = NO_STORE, kept: keptAtStart = null, dropped: droppedAtStart = false, book = new ScoreBook(NO_SCORES, noStore()) }: Props = $props();
 
   let kept = $state.raw<MatchRecord | null>(untrack(() => keptAtStart));
   let dropped = $state(untrack(() => droppedAtStart));
   let stopKeeping: () => void = () => {};
+  let stopScores: () => void = () => {};
+  /** The table as the screens show it: read again after each change the book makes. */
+  let scores = $state.raw(untrack(() => book.scores));
+  /** The match's new best, for its end; null until it sets one. */
+  let best = $state.raw<NewBest | null>(null);
 
   let pwaChanges = $state(0);
   $effect(() => pwa.install.subscribe(() => (pwaChanges += 1)));
@@ -69,6 +80,7 @@
   function go(to: nav.Screen): void {
     if (screen.kind === 'match' && to.kind !== 'match') {
       stopKeeping();
+      stopScores();
       session?.close();
       session = null;
     }
@@ -84,6 +96,11 @@
       }
       dropped = false;
       stopKeeping = keep(session, to.setup, store, (record) => (kept = record));
+      best = null;
+      stopScores = keepScores(session, to.setup, book, (b) => {
+        best = b;
+        scores = book.scores;
+      });
       selection = START;
     }
     screen = to;
@@ -150,6 +167,20 @@
       canContinue={kept !== null}
       oncontinue={() => kept && go(nav.continueMatch(screen, kept))}
       {dropped}
+      onscores={() => go(nav.highScores(screen))}
+    />
+  {:else if screen.kind === 'scores'}
+    <HighScores
+      {scores}
+      asking={screen.asking}
+      onback={() => go(nav.back(screen))}
+      onclear={() => go(nav.askClear(screen))}
+      onconfirm={() => {
+        book.clear();
+        scores = book.scores;
+        go(nav.answerClear(screen));
+      }}
+      oncancel={() => go(nav.answerClear(screen))}
     />
   {:else if screen.kind === 'newGame'}
     <NewGame
@@ -164,13 +195,15 @@
       onback={() => go(nav.back(screen))}
       onstart={() => go(nav.start(screen, kept !== null))}
     />
-    <NewGameQuestion
+    <Question
       open={screen.asking}
-      match={kept ? keptMatch(kept) : ''}
-      onstart={() => go(nav.start(screen, true))}
+      title={t('ask.title')}
+      text={t('ask.text', { match: kept ? keptMatch(kept) : '' })}
+      confirm={t('ask.start')}
+      onconfirm={() => go(nav.start(screen, true))}
       oncancel={() => go(nav.cancelStart(screen))}
     />
   {:else if view}
-    <MatchScreen {view} {selection} {act} onmenu={toMenu} />
+    <MatchScreen {view} {selection} {act} onmenu={toMenu} {best} />
   {/if}
 </div>

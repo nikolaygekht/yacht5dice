@@ -219,6 +219,57 @@
       "w": 1440,
       "x": 13680,
       "y": 1640
+    },
+    "HighScores.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1e · High scores (step 023)",
+      "w": 390,
+      "x": 6570,
+      "y": 0
+    },
+    "HighScoresClear.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1f · High scores: clear? (step 023)",
+      "w": 390,
+      "x": 7040,
+      "y": 0
+    },
+    "EndBest.dc.html": {
+      "h": 1400,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 6b · Match over: a new high score, a Battle lost (step 023)",
+      "w": 390,
+      "x": 7510,
+      "y": 0
+    },
+    "DeskHighScores.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 1d · High scores (step 023)",
+      "w": 1440,
+      "x": 15200,
+      "y": 1640
+    },
+    "DeskHighScoresClear.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 1e · High scores: clear? (step 023)",
+      "w": 1440,
+      "x": 16720,
+      "y": 1640
+    },
+    "DeskEndBest.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 4b · Match over: a new high score (step 023)",
+      "w": 1440,
+      "x": 18240,
+      "y": 1640
     }
   },
   "createdOnFiles": {
@@ -245,7 +296,7 @@
     },
     "desk": {
       "kind": "title1",
-      "maxW": 15200,
+      "maxW": 19760,
       "text": "Full screen: tablet in landscape and PC",
       "w": 240,
       "x": 0,
@@ -261,7 +312,7 @@
     },
     "screens": {
       "kind": "title1",
-      "maxW": 6500,
+      "maxW": 7910,
       "text": "Phone: the player's path",
       "w": 240,
       "x": 0,
@@ -294,7 +345,13 @@
     "MainContinue.dc.html",
     "NewGameAsk.dc.html",
     "DeskMenuContinue.dc.html",
-    "DeskNewGameAsk.dc.html"
+    "DeskNewGameAsk.dc.html",
+    "HighScores.dc.html",
+    "HighScoresClear.dc.html",
+    "EndBest.dc.html",
+    "DeskHighScores.dc.html",
+    "DeskHighScoresClear.dc.html",
+    "DeskEndBest.dc.html"
   ],
   "pages": [],
   "title": "Yacht Dice Game — interface sketches"

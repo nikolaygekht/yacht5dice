@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-12 · **Steps `001-skeleton` to `022-save` are committed and pushed; the tree is
-clean. The game, with matches kept, is at https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-13 · **Steps `001-skeleton` to `023-high-scores` are committed and pushed; the
+tree is clean. The game, with matches kept and high scores, is at https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -12,7 +12,7 @@ clean. The game, with matches kept, is at https://home.gekht.us/e/yacht/.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-047** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-048** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -28,11 +28,12 @@ clean. The game, with matches kept, is at https://home.gekht.us/e/yacht/.**
   960 px (D-039); at most two players, face to face on one device (D-042); the code review fixed
   in full, in four steps before the PWA (D-043); Enter and Space on a keyboard-focused control are
   its own (D-044); the PWA in one step with its screens, the icon from the logo (D-045); the game at
-  https://home.gekht.us/e/yacht/ (D-046); a match kept, leaving without a question (D-047).
+  https://home.gekht.us/e/yacht/ (D-046); a match kept, leaving without a question (D-047); high
+  scores in six rows, the best score each, clearable (D-048).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
-  engine; `APP-SHELL` and `APP-MATCH` in progress), risks (R2 closed).
+  engine; `SAVE` done; `APP-SHELL` and `APP-MATCH` in progress), risks (R2 closed).
 - **The process** — [`claude/DEV_APPROACH.md`](claude/DEV_APPROACH.md) and
   [`claude/dev/`](claude/dev/) with the step template, adopted from Codebase.Net (D-007).
 - **The skeleton** ([`claude/dev/001-skeleton/`](claude/dev/001-skeleton/SUMMARY.md)) — workspaces
@@ -114,7 +115,7 @@ clean. The game, with matches kept, is at https://home.gekht.us/e/yacht/.**
   their own (D-044), the wire checks every alternative; the line-up in three shapes, the end from the
   standings.
 
-## 2. Last session (2026-12-11 and 12)
+## 2. Last session (2026-12-11 to 13)
 
 - **Step `014-fluid-layout`**, found by the user in a window of about 978×655: the full screen
   squashed its dice into strips. Decided (**D-039**): the full screen scales from 1440 down to
@@ -167,20 +168,41 @@ clean. The game, with matches kept, is at https://home.gekht.us/e/yacht/.**
   the offers and the screens. `npm run verify` green (unit 652, integration 261, e2e 92). The user
   installed it locally. Put on our website (**D-046**): https://home.gekht.us/e/yacht/ — installable
   and offline in Chromium there; the server's nginx now serves `sw.js` and the manifest `no-cache`,
-  the manifest as `application/manifest+json`.
+  the manifest as `application/manifest+json`. On 2026-12-13 the user installed it on an iPad from
+  Safari.
 - **Step `022-save`** (**D-047**): a match kept on the device after every action and played again
   from its seed; Continue game; leaving asks nothing, a new game asks first. `npm run verify` green
   (unit 677, integration 274, e2e 100); on the live site. Committed at the user's word before their
-  play by hand.
+  play by hand. The user played it on 2026-12-13: restoring a match works; no second commit.
+- **High scores decided** (**D-048**, `GAME-DESIGN.md` §7.4): six rows — Solo, Battle, Duplicate,
+  each Classic and Color — a row its best score; every finished match counts, won or lost; face to
+  face not; a new best marked at the end; the table clearable after a question.
+- **Step `023-high-scores`** (D-048): sketches reviewed — Phone 1e, 1f, 6b, Full screen 1d, 1e, 4b,
+  High scores enabled in the menus' boards; the Free game badge "1–2" (the user's). Built: the table,
+  the keyed store, `ScoreBook` and `keepScores`, the screen, one `Question` for both questions, the
+  mark at the end; at 960×655 the end and the rows give way with the window's height. Gate: unit 707,
+  integration 288, e2e 106 — on the e2e's second run: `pwa.spec.ts`'s offline test is flaky under
+  load, on 022's app too (its reload cancels fonts still loading). On the live site. The user
+  played it: the high scores as built; what it found is the match screen's — step 024. Committed at
+  the user's word.
 
 ## 3. Next
 
-- **The user plays 022 by hand** on a tablet; what it finds is a second commit of `022-save`.
-- **High scores** — `SAVE`'s other half, a step of its own (sketched first).
-- By hand: the PWA on a phone and real Safari's Add to Home Screen, at https://home.gekht.us/e/yacht/.
+- **Step `024`, the match screen from the user's play** (2026-12-13), its decision and sketch first:
+  (1) a bot's first roll held two beats before it marks what it keeps — it flashes by now; (2) on
+  full screen one button: Roll becomes "Score N in X" while a box is chosen, back to Roll when it is
+  not; the confirm under the tray goes (D-023's P-3 changed; the phone unchanged); (3) a low window
+  (the user's: 315 CSS px high, and a little higher): the middle column overflows, the confirm lies
+  on Roll and the dice, the card stops short — the grid's first row grows to its content
+  (`minmax(min-content, 1fr)`) and the card pane, `contain: size`, spans it; tried by an injected
+  style at 1400×315, unchanged at 1440×900. An e2e at 1400×315.
+- **`pwa.spec.ts`'s flaky offline test** (021's): about 1 run in 9 under load — the user to decide
+  whether to make it wait for the fonts before its reload.
+- By hand: the PWA on a phone, at https://home.gekht.us/e/yacht/ (an iPad's Safari installs it).
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
   `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`,
-  `sim/src/stats.ts`, `choose.ts`, `BotTurnPlayer.ts`, `matchView.ts` (D-018).
+  `sim/src/stats.ts`, `choose.ts`, `BotTurnPlayer.ts`, `matchView.ts`, `highScores.ts`,
+  `scoreKeeper.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
   playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
   (`BUILD-PLAN.md` §7).

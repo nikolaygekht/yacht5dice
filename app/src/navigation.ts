@@ -1,8 +1,8 @@
 // Entity (rule): which screen is shown and the moves between them (D-041) — the main menu; the new
 // game, in one screen on full screen and two steps on a phone (P-4: mode and rules, then the
 // opponent), its Start asking first while a match is kept (D-047); the match — a new one, or the kept
-// one continued — left without a question, since it is kept (D-047). A move that does not apply where
-// one is changes nothing. The match itself is the session's; this knows only that one is played.
+// one continued — left without a question, since it is kept (D-047); the high scores, cleared after a
+// question (D-048). A move that does not apply where one is changes nothing. The match itself is the session's; this knows only that one is played.
 import { DEFAULT_SETUP, NAME_MAX, againstBot, isAvailable, type MenuMode, type Players, type Setup } from './menu/setup';
 import type { OpponentId } from './match/lineUp';
 import type { RulesName } from './launch';
@@ -14,7 +14,8 @@ export type NewGameStep = 'modeRules' | 'opponent';
 export type Screen =
   | { readonly kind: 'menu' }
   | { readonly kind: 'newGame'; readonly step: NewGameStep; readonly setup: Setup; /** Start asked first: a match is kept (D-047). */ readonly asking: boolean }
-  | { readonly kind: 'match'; readonly setup: Setup; /** The kept match it continues; null for a new one. */ readonly from: MatchRecord | null };
+  | { readonly kind: 'match'; readonly setup: Setup; /** The kept match it continues; null for a new one. */ readonly from: MatchRecord | null }
+  | { readonly kind: 'scores'; /** Clear asked first (D-048). */ readonly asking: boolean };
 
 export const MENU: Screen = { kind: 'menu' };
 
@@ -61,8 +62,24 @@ export function next(screen: Screen): Screen {
   return { ...screen, step: 'opponent' };
 }
 
-/** Back one step of the new game, or from it to the menu. */
+/** From the menu: the high scores (D-048). */
+export function highScores(screen: Screen): Screen {
+  return screen.kind === 'menu' ? { kind: 'scores', asking: false } : screen;
+}
+
+/** Clear high scores: the question first. */
+export function askClear(screen: Screen): Screen {
+  return screen.kind === 'scores' ? { kind: 'scores', asking: true } : screen;
+}
+
+/** The question answered — Clear (the table's to empty) or Cancel, or Esc: the high scores again. */
+export function answerClear(screen: Screen): Screen {
+  return screen.kind === 'scores' && screen.asking ? { kind: 'scores', asking: false } : screen;
+}
+
+/** Back one step of the new game, or from it — or from the high scores — to the menu. */
 export function back(screen: Screen): Screen {
+  if (screen.kind === 'scores') return MENU;
   if (screen.kind !== 'newGame') return screen;
   return screen.step === 'opponent' ? { ...screen, step: 'modeRules' } : MENU;
 }

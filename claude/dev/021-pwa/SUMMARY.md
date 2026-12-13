@@ -8,7 +8,7 @@ commit named `021-pwa`
 **Capability advanced:** `APP-SHELL` — done: the app installs and plays offline. Installed and played
 by the user on a PC from the built site (2026-12-12); put on our website at
 https://home.gekht.us/e/yacht/ (D-046) — there Chromium finds it installable and it plays offline; a
-phone and real Safari's home screen not yet tried.
+phone not yet tried; real Safari's Add to Home Screen installs it on an iPad (the user, 2026-12-13).
 
 ## What shipped
 
@@ -55,6 +55,6 @@ the built app: a changed `sw.js` brings the notice; Restart loads it and the not
 
 ## Left for later
 
-- A phone and real Safari's Add to Home Screen, by hand, now at https://home.gekht.us/e/yacht/.
+- A phone, by hand, at https://home.gekht.us/e/yacht/ (an iPad's Safari installs it: 2026-12-13).
 - `SAVE` — a match kept after every write, Continue game; then a new version could be offered
   between turns too.

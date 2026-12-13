@@ -299,7 +299,7 @@ Three modes; there is no campaign (journey). In each mode the player chooses the
   random from the match seed and shown at the start. The next player's turn opens as soon as the
   last one writes, marked as theirs; nothing is hidden between turns.
 - Rolls are random, each player has their own.
-- Win by Grand total. A high-score table is kept per rules mode.
+- Win by Grand total. Solo counts for the high scores (§7.4); face to face does not.
 - The engine's Free game takes any line-up of one to four seats, bots included: the simulator and
   the engine's tests play a bot alone in it. The game offers only the two line-ups above.
 
@@ -330,6 +330,20 @@ use of the same rolls, not whoever got luckier.
   the current turn (what was held, where it was scored). To the bot, the player's card is
   in its state **before** turn `t`.
 - The higher Grand total wins.
+
+### 7.4 High scores
+
+The best Grand total a person has made, kept on the device (D-048).
+
+- **Six rows**, one per mode and rules: Solo Classic, Solo Color, Battle Classic, Battle Color,
+  Duplicate Classic, Duplicate Color. Each row is its name and its best score; a row with no
+  finished match yet shows none.
+- **What counts:** the person's Grand total in every finished match of that mode and rules — in
+  Battle and Duplicate won or lost, against any opponent. Face to face (§7.1) does not count. A
+  score replaces the row's only if it is higher.
+- **At a match's end**, a score that set a new best is marked as one, with the previous best beside
+  it — or, for a row's first score, as the first in that row.
+- **Clearing:** the table can be cleared, all rows at once, after a question (Cancel focused).
 
 ---
 

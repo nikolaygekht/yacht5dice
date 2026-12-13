@@ -35,7 +35,8 @@ decisions to [`DECISIONS.md`](../../DECISIONS.md), not here.
   integration 274, e2e 100 + 28 skipped by design)
 - [x] step 7 — put on https://home.gekht.us/e/yacht/ (checked there: a roll kept, the page opened
   again, Continue with the same dice). Closed and committed at the user's word before their play by
-  hand, on a tablet, later; a second commit if it finds something
+  hand, on a tablet, later; a second commit if it finds something. The user played it on
+  2026-12-13: restoring a match works, nothing to fix
 
 ## Deviations from the plan
 

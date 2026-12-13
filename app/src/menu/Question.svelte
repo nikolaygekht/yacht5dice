@@ -1,12 +1,22 @@
 <script lang="ts">
-  // Boundary (view): the question before a new game replaces the kept match (D-047) — a native modal
-  // <dialog>, opened by showModal(): the browser makes the page inert, keeps the focus inside, closes
-  // it on Esc and gives the focus back. Cancel has the focus, so a stray Enter keeps the match; Esc
-  // cancels too. The answer is told at once — by the button, or by `cancel` for Esc — not on `close`
-  // (as the leave question did, D-041: Chromium fires `close` a task later).
+  // Boundary (view): a question before something is lost — a new game replacing the kept match
+  // (D-047), the high scores cleared (D-048) — a native modal <dialog>, opened by showModal(): the
+  // browser makes the page inert, keeps the focus inside, closes it on Esc and gives the focus back.
+  // Cancel has the focus, so a stray Enter loses nothing; Esc cancels too. The answer is told at once
+  // — by the button, or by `cancel` for Esc — not on `close` (as the leave question did, D-041:
+  // Chromium fires `close` a task later).
   import { t } from '../strings';
 
-  let { open, match, onstart, oncancel }: { open: boolean; match: string; onstart: () => void; oncancel: () => void } = $props();
+  interface Props {
+    open: boolean;
+    title: string;
+    text: string;
+    /** The answer that loses it: "Start", "Clear". */
+    confirm: string;
+    onconfirm: () => void;
+    oncancel: () => void;
+  }
+  let { open, title, text, confirm, onconfirm, oncancel }: Props = $props();
 
   let dialog: HTMLDialogElement | undefined = $state();
 
@@ -16,18 +26,18 @@
     else if (!open && dialog.open) dialog.close();
   });
 
-  /** Closed some other way while still asked: the kept match stays. */
+  /** Closed some other way while still asked: nothing is lost. */
   function onclose(): void {
     if (open && dialog && !dialog.open) oncancel();
   }
 </script>
 
 <dialog bind:this={dialog} aria-labelledby="ask-title" aria-describedby="ask-text" {oncancel} {onclose}>
-  <h1 id="ask-title">{t('ask.title')}</h1>
-  <p id="ask-text">{t('ask.text', { match })}</p>
+  <h1 id="ask-title">{title}</h1>
+  <p id="ask-text">{text}</p>
   <div class="answers">
-    <button type="button" class="start" onclick={onstart}>{t('ask.start')}</button>
-    <!-- The safe answer has the focus in a question that can lose a match (D-047). -->
+    <button type="button" class="confirm" onclick={onconfirm}>{confirm}</button>
+    <!-- The safe answer has the focus in a question that can lose something (D-047). -->
     <!-- svelte-ignore a11y_autofocus -->
     <button type="button" class="cancel" onclick={oncancel} autofocus>{t('ask.cancel')}</button>
   </div>
@@ -83,7 +93,7 @@
     cursor: pointer;
   }
 
-  .start {
+  .confirm {
     border: 2px solid var(--ink);
     background: var(--card);
   }

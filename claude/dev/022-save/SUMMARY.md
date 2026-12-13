@@ -4,9 +4,9 @@ Written when the step closes. **Assume this is the only file from this folder an
 
 **Outcome:** completed  ·  **Gate:** passed (`npm run verify`: unit 677, integration 274, e2e 100 + 28
 skipped by design; `save.spec.ts` in Chromium and WebKit at both sizes)  ·  **Commits:** the one
-commit named `022-save` (a second if the user's hands-on play finds something)
+commit named `022-save`; the user's hands-on play found nothing, so no second
 **Capability advanced:** `SAVE` — in progress: a match is kept; high scores are the next step (the
-user's). On https://home.gekht.us/e/yacht/; the user's play by hand, on a tablet, still to come.
+user's). On https://home.gekht.us/e/yacht/; the user played it by hand on 2026-12-13: restoring a match works.
 
 ## What shipped
 
@@ -42,7 +42,6 @@ user's). On https://home.gekht.us/e/yacht/; the user's play by hand, on a tablet
 
 ## Left for later
 
-- The user's play by hand on a tablet.
 - High scores (`SAVE`'s other half), a step of their own.
 - A new version could now be offered mid-match too, since the match survives a reload (D-045 keeps it
   on the menu for now).

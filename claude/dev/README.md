@@ -37,3 +37,4 @@ capability (an audit, a spike) still takes the next number.
 | [020-app-lineup](020-app-lineup/) | `APP-MATCH` (part) | done | The line-up in its three shapes by type, the menus' conversion the only way to make one; the end from the standings; a name with markup shown as text (D-043) |
 | [021-pwa](021-pwa/) | `APP-SHELL` | done | Installable and offline: manifest and icons from the logo, the service worker precaching the whole app, Install in the main menu or the iPhone's steps, a new version offered on the menu only (D-045) |
 | [022-save](022-save/) | `SAVE` (part) | done | A match kept on the device after every action and played again from its seed; Continue game; leaving asks nothing, a new game asks first (D-047) |
+| [023-high-scores](023-high-scores/) | `SAVE` | done | The high scores: six rows, a best Grand total each, the new best marked at the end, cleared after a question (D-048) |

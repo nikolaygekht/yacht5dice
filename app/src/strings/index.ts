@@ -1,6 +1,7 @@
 import type { BoxId, RulesConfig, Tier } from '@yacht/engine';
 import { rulesConfig } from '../launch';
 import type { ModeName, OpponentId, Who } from '../match/lineUp';
+import type { NewBest, ScoreRow } from '../save/highScores';
 import type { MatchRecord } from '../save/record';
 import { en } from './en';
 
@@ -87,4 +88,16 @@ export function keptMatch(record: MatchRecord): string {
       ? `${modeName('freeGame')} · ${t('match.faceToFace')}`
       : modeName('freeGame');
   return t('kept.turn', { what, turn: Math.min(rounds, Math.floor(writes / seats) + 1), rounds });
+}
+
+/** A high-score row's name (D-048): "Battle · Color". */
+export function scoreRowName(row: ScoreRow): string {
+  const [mode, rules] = row.split('.') as ['solo' | 'battle' | 'duplicate', 'classic' | 'color'];
+  return t('scores.row', { mode: mode === 'solo' ? t('newGame.solo') : modeName(mode), rules: t(`rules.${rules}`) });
+}
+
+/** A new best in words, under "New high score": "Battle · Color — your best was 301". */
+export function newBestLine(best: NewBest): string {
+  const row = scoreRowName(best.row);
+  return best.previous === null ? t('newBest.first', { row }) : t('newBest.was', { row, score: best.previous });
 }

@@ -3,6 +3,8 @@ import { DEFAULT_SETUP, type Setup } from '../../src/menu/setup';
 import type { MatchRecord } from '../../src/save/record';
 import {
   MENU,
+  answerClear,
+  askClear,
   back,
   cancelStart,
   chooseMode,
@@ -11,6 +13,7 @@ import {
   choosePlayers,
   chooseRules,
   continueMatch,
+  highScores,
   matchOf,
   menu,
   newGame,
@@ -122,5 +125,29 @@ describe('navigation — the match, kept (D-047)', () => {
     expect(menu(MENU)).toBe(MENU);
     expect(menu(screen)).toBe(screen);
     expect(continueMatch(screen, kept)).toBe(screen);
+  });
+});
+
+describe('navigation — the high scores (D-048)', () => {
+  const scores = (asking = false): Screen => ({ kind: 'scores', asking });
+
+  it('High scores opens from the menu, and Back returns to it', () => {
+    expect(highScores(MENU)).toEqual(scores());
+    expect(back(scores())).toEqual(MENU);
+  });
+
+  it('Clear asks first; either answer returns to the high scores', () => {
+    expect(askClear(scores())).toEqual(scores(true));
+    expect(answerClear(scores(true))).toEqual(scores());
+  });
+
+  it('nowhere else do they act', () => {
+    for (const screen of [fresh(), playing()]) {
+      expect(highScores(screen)).toBe(screen);
+      expect(askClear(screen)).toBe(screen);
+      expect(answerClear(screen)).toBe(screen);
+    }
+    expect(answerClear(scores())).toEqual(scores());
+    expect(askClear(MENU)).toBe(MENU);
   });
 });

@@ -11,12 +11,13 @@
   import ConfirmScore from './ConfirmScore.svelte';
   import DiceTray from './DiceTray.svelte';
   import MatchEnd from './MatchEnd.svelte';
+  import type { NewBest } from '../save/highScores';
   import OpponentPanel from './OpponentPanel.svelte';
   import PlayerPanel from './PlayerPanel.svelte';
   import ScoreCard from './ScoreCard.svelte';
   import ScoreHints from './ScoreHints.svelte';
 
-  let { view, selection, act, onmenu }: { view: MatchView; selection: Selection; act: (input: Input) => void; onmenu: () => void } = $props();
+  let { view, selection, act, onmenu, best = null }: { view: MatchView; selection: Selection; act: (input: Input) => void; onmenu: () => void; best?: NewBest | null } = $props();
 
   const modeLine = $derived(
     t('match.modeLine', { mode: modeName(view.mode), rules: t(`rules.${view.rules}`) }) + (view.faceToFace ? ` · ${t('match.faceToFace')}` : ''),
@@ -71,7 +72,7 @@
 
     <section class="main">
       {#if ended}
-        <MatchEnd {view} />
+        <MatchEnd {view} {best} />
       {:else if view.bot}
         <BotTurn bot={view.bot} colored={view.rules === 'color'} debug={view.debug} {act} />
       {:else}

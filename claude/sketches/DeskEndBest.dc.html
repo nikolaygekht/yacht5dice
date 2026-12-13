@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Match over — full screen, a new high score</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 18px">
+
+  <div style="display: flex; align-items: center; gap: 16px; min-height: 52px">
+    <a href="DeskMenu.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 2px solid #1F2A44; border-radius: 12px; background: #FFFDF8; font-weight: 600">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      Menu
+    </a>
+    <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 22px">Match over</span>
+    <span style="padding: 6px 12px; border-radius: 999px; background: #EFE8DB; font-size: 13px; font-weight: 600">{{modeChip}}</span>
+    <span style="margin-left: auto; font-size: 13px; color: #5A6175">Enter — play again</span>
+  </div>
+
+  <div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: 290px minmax(0, 1fr) 470px; gap: 20px">
+
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #FFFDF8; border: 2.5px solid #1F2A44; border-radius: 18px; box-shadow: 4px 4px 0 #E0662B">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="width: 52px; height: 52px; border-radius: 50%; background: #1F2A44; color: #FFFDF8; display: flex; align-items: center; justify-content: center; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 14px; flex: none">You</span>
+          <div style="display: flex; flex-direction: column; flex-grow: 1">
+            <span style="font-weight: 700; font-size: 16px">You</span>
+            <span style="font-size: 12px; font-weight: 700; color: #A8441A">{{mePlace}}</span>
+          </div>
+          <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 30px; font-variant-numeric: tabular-nums">{{meTotal}}</span>
+        </div>
+      </div>
+
+      <sc-if value="{{battle}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 2px solid #CFC6B6; border-radius: 18px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <dc-import name="Portrait" who="lekha" size="52" shape="circle" hint-size="52px,52px"></dc-import>
+            <div style="display: flex; flex-direction: column; flex-grow: 1">
+              <span style="font-weight: 700; font-size: 16px">Lenny All-In</span>
+              <span style="font-size: 12px; font-weight: 700; color: #A8441A">1st</span>
+            </div>
+            <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 30px; font-variant-numeric: tabular-nums">349</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="margin-top: auto; padding: 12px 14px; border: 2px dashed #B9AE9C; border-radius: 14px; font-size: 13px; line-height: 1.45; color: #5A6175">{{modeNote}}</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 28px; background: #22314F; border-radius: 26px; color: #F4EFE6; min-width: 0">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #C9D2E3">{{verdictLabel}}</span>
+      <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 84px; line-height: 1; font-variant-numeric: tabular-nums">{{verdict}}</span>
+      <span style="font-size: 15px; color: #C9D2E3">{{verdictSub}}</span>
+
+      <!-- D-048: a new best, marked under the result — every finished match counts, won or lost -->
+      <div style="width: 100%; max-width: 460px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; border: 2px solid #0F1626; background: #E0662B; color: #1F2A44; box-shadow: 4px 4px 0 #0F1626">
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" style="fill:none; stroke:#1F2A44; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex: none"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"></path><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path></svg>
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 17px">New high score</span>
+          <span style="font-size: 13px; font-weight: 600">{{bestLine}}</span>
+        </span>
+      </div>
+
+      <div style="width: 100%; max-width: 460px; display: flex; flex-direction: column; background: #FFFDF8; color: #1F2A44; border: 2px solid #0F1626; border-radius: 16px; overflow: hidden">
+        <div style="{{headStyle}}">
+          <span>Breakdown</span>
+          <span style="text-align: center">You</span>
+          <sc-if value="{{battle}}" hint-placeholder-val="{{ false }}"><span style="text-align: center">Lenny</span></sc-if>
+        </div>
+        <sc-for list="{{parts}}" as="r" hint-placeholder-count="6">
+          <div style="{{r.style}}">
+            <span style="font-size: 14px; font-weight: 600">{{r.name}}</span>
+            <span style="text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{r.mine}}</span>
+            <sc-if value="{{battle}}" hint-placeholder-val="{{ false }}"><span style="text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{r.opp}}</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="width: 100%; max-width: 460px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 14px">
+        <a href="DeskMenu.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 64px; border-radius: 18px; border: 2px solid #F4EFE6; background: #F4EFE6; color: #1F2A44; font-weight: 700; font-size: 16px">Menu</a>
+        <a href="DeskGame.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; border-radius: 18px; border: 2px solid #0F1626; background: #E0662B; color: #1F2A44; box-shadow: 5px 5px 0 #0F1626">
+          <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 18px">Play again</span>
+          <span style="font-size: 12px; font-weight: 600">{{againSub}}</span>
+        </a>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 18px; overflow: hidden; min-height: 0">
+      <div style="{{cardHeadStyle}}">
+        <span>Scorecard · final</span>
+        <span style="text-align: center">You</span>
+        <sc-if value="{{battle}}" hint-placeholder-val="{{ false }}">
+          <span style="display: flex; align-items: center; justify-content: center; gap: 5px">
+            <dc-import name="Portrait" who="lekha" size="22" shape="circle" hint-size="22px,22px"></dc-import>Lenny
+          </span>
+        </sc-if>
+      </div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="20">
+        <sc-if value="{{r.isHead}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 7px 14px 3px; border-top: 1px solid #E2DACB; background: #F4EFE6; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">{{r.name}}</div>
+        </sc-if>
+        <sc-if value="{{r.isLine}}" hint-placeholder-val="{{ true }}">
+          <div style="{{r.style}}">
+            <span style="{{r.nameStyle}}">{{r.name}}</span>
+            <span style="{{r.mineStyle}}">{{r.mine}}</span>
+            <sc-if value="{{battle}}" hint-placeholder-val="{{ false }}"><span style="{{r.oppStyle}}">{{r.opp}}</span></sc-if>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["solo","battle","first"],"default":"solo"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'solo';
+    const battle = variant === 'battle';
+    const cols = battle ? 'minmax(0,1fr) 72px 72px' : 'minmax(0,1fr) 88px';
+    const UP = ['aces', 'twos', 'threes', 'fours', 'fives', 'sixes'];
+    const NAMES = {
+      aces: '⚀ Aces', twos: '⚁ Twos', threes: '⚂ Threes', fours: '⚃ Fours', fives: '⚄ Fives', sixes: '⚅ Sixes',
+      k3: 'Three of a Kind', k4: 'Four of a Kind', fh: 'Full House', ss: 'Small Straight', ls: 'Large Straight', yz: 'Yacht', ch: 'Chance',
+      fr: '● Red Flush', fg: '▲ Green Flush', fb: '■ Blue Flush', cfh: 'Color Full House'
+    };
+    const LOW = ['k3', 'k4', 'fh', 'ss', 'ls', 'yz', 'ch'];
+    const COLOR = ['fr', 'fg', 'fb', 'cfh'];
+    const me = battle
+      ? { aces: 3, twos: 6, threes: 12, fours: 16, fives: 15, sixes: 18, k3: 24, k4: 22, fh: 25, ss: 30, ls: 0, yz: 0, ch: 23, fr: 35, fg: 0, fb: 35, cfh: 15 }
+      : { aces: 3, twos: 6, threes: 9, fours: 16, fives: 20, sixes: 18, k3: 26, k4: 21, fh: 25, ss: 30, ls: 40, yz: 0, ch: 22 };
+    const opp = { aces: 2, twos: 4, threes: 9, fours: 8, fives: 15, sixes: 18, k3: 17, k4: 0, fh: 25, ss: 30, ls: 0, yz: 50, ch: 21, fr: 0, fg: 35, fb: 0, cfh: 15 };
+
+    const cell = 'text-align:center;font-variant-numeric:tabular-nums;font-size:14px;';
+    const line = (name, mine, oppV, kind) => ({
+      isHead: false, isLine: true, name, mine, opp: oppV,
+      style: 'display:grid;grid-template-columns:' + cols + ';align-items:center;min-height:' + (kind === 'grand' ? '40px' : '29px') + ';padding:0 8px 0 14px;border-top:1px solid #E2DACB;' +
+        (kind === 'sum' ? 'background:#EFE8DB;' : kind === 'grand' ? 'background:#1F2A44;color:#FFFDF8;' : ''),
+      nameStyle: 'font-size:14px;font-weight:' + (kind ? '700' : '600') + ';',
+      mineStyle: cell + 'font-weight:700;' + (mine === '0' ? 'color:#5A6175;' : ''),
+      oppStyle: cell + (kind ? 'font-weight:700;' : '') + (oppV === '0' ? 'color:#5A6175;' : '')
+    });
+    const head = (name) => ({ isHead: true, isLine: false, name });
+    const sum = (card, ids) => ids.reduce((t, id) => t + card[id], 0);
+
+    const meUp = sum(me, UP), opUp = sum(opp, UP);
+    const meLow = sum(me, battle ? LOW.concat(COLOR) : LOW), opLow = sum(opp, LOW.concat(COLOR));
+    const meBonus = meUp >= 63 ? 35 : 0, opBonus = opUp >= 63 ? 35 : 0;
+    const opYacht = 100;
+    const meTotal = meUp + meBonus + meLow, opTotal = opUp + opBonus + opLow + opYacht;
+
+    const rows = [head('Upper section')]
+      .concat(UP.map(id => line(NAMES[id], String(me[id]), String(opp[id]))))
+      .concat([line('Upper total', String(meUp + meBonus), String(opUp + opBonus), 'sum'), head('Lower section')])
+      .concat(LOW.map(id => line(NAMES[id], String(me[id]), String(opp[id]))))
+      .concat(battle ? [head('Color')].concat(COLOR.map(id => line(NAMES[id], String(me[id]), String(opp[id])))) : [])
+      .concat([line('Lower total', String(meLow), String(opLow + opYacht), 'sum'), line('Grand total', String(meTotal), String(opTotal), 'grand')]);
+
+    const pc = (v) => v ? '+' + v : '—';
+    const partsData = [['Upper section', String(meUp), String(opUp)], ['Upper bonus', pc(meBonus), pc(opBonus)], ['Lower section', String(meLow), String(opLow)], ['Yacht bonus', '—', pc(opYacht)]]
+      .concat(battle ? [['Color Yacht bonus', '—', '—']] : [])
+      .concat([['Grand total', String(meTotal), String(opTotal)]]);
+    const parts = partsData.map((d, i) => ({
+      name: d[0], mine: d[1], opp: d[2],
+      style: 'display:grid;grid-template-columns:' + cols + ';align-items:center;min-height:36px;padding:0 6px 0 14px;border-top:1px solid #E2DACB;' + (i === partsData.length - 1 ? 'background:#1F2A44;color:#FFFDF8;min-height:44px;' : '')
+    }));
+
+    return {
+      battle,
+      modeChip: battle ? 'Battle · Color' : 'Free game · Classic',
+      mePlace: battle ? '2nd' : 'final',
+      meTotal: String(meTotal),
+      verdictLabel: battle ? 'Lenny wins' : 'Your total',
+      verdict: battle ? meTotal + ' : ' + opTotal : String(meTotal),
+      bestLine: battle ? 'Battle · Color — your best was 301' : variant === 'first' ? 'Solo · Classic — your first in this row' : 'Solo · Classic — your best was 248',
+      verdictSub: battle ? 'by ' + (opTotal - meTotal) + ' points · 17 turns' : 'upper bonus earned · 13 boxes, 1 scratched',
+      headStyle: 'display:grid;grid-template-columns:' + cols + ';align-items:center;min-height:34px;padding:0 6px 0 14px;background:#F4EFE6;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#5A6175;',
+      cardHeadStyle: 'display:grid;grid-template-columns:' + cols + ';align-items:center;min-height:40px;padding:0 8px 0 14px;background:#1F2A44;color:#FFFDF8;font-size:13px;font-weight:700;',
+      parts, rows,
+      modeNote: battle ? 'Battle. Everyone rolls their own dice. Highest grand total after 17 turns wins.' : 'Free game. One player, 13 turns — play for your own best.',
+      againSub: battle ? 'Battle · Color · vs Lenny' : 'Free game · Classic'
+    };
+  }
+}
+</script>
+</body>
+</html>

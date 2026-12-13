@@ -34,10 +34,12 @@ P-4 (the new-game screens) is adopted, with the menus' other rules, in D-041 (st
 
 | # | Screen | File | Contents |
 |---|--------|------|----------|
-| 1 | Main menu | `Main.dc.html` | *Yacht Dice Game* logo; Continue game, disabled "soon"; New game; High scores / Opponents / Rules / Settings, disabled "soon" (D-041); a strip of portraits — one opens the new game as a Battle against them |
+| 1 | Main menu | `Main.dc.html` | *Yacht Dice Game* logo; Continue game, disabled "soon"; New game; High scores (enabled since step 023, D-048) / Opponents / Rules / Settings, disabled "soon" (D-041); a strip of portraits — one opens the new game as a Battle against them |
 | 1b | Main menu: install, a new version | `MainInstall.dc.html` | step 021, D-045. "Install the game — plays offline, opens like an app" under the other items: only where it can do something (the browser's own prompt, or the iPhone's steps), gone once installed. "A new version is ready" with Restart at the top — on the main menu only, never in a match |
 | 1c | Install on iPhone or iPad | `InstallSteps.dc.html` | step 021, D-045. A modal over the menu: tap Share in Safari's toolbar, choose Add to Home Screen, tap Add — with a picture of the toolbar, Share ringed; Got it has the focus, Esc closes |
 | 1d | Main menu: a match kept | `MainContinue.dc.html` | step 022, D-047. Continue game enabled — a plain item — when a match is kept; with none, disabled without "soon". A kept match that no longer plays (a new build changed the game) is dropped, and the menu says so once under Continue |
+| 1e | High scores | `HighScores.dc.html` | step 023, D-048. Back; one line on what counts; six rows — Solo, Battle, Duplicate, each Classic and Color — a row its mode's badge, its name, its rules with their dice and its best Grand total; a row with no game yet dashed, "—", "no game yet"; Clear high scores at the bottom, disabled while every row is empty. Tweaks → variant: scores / empty / ask |
+| 1f | High scores: clear? | `HighScoresClear.dc.html` | step 023, D-048. Clear asks: "Clear high scores? Your best score in every mode will be lost." Clear / Cancel, Cancel focused, Esc cancels |
 | 2 | Mode and rules | `NewGame.dc.html` | Free game / Battle / Duplicate; Classic (13 boxes) / Color (17 boxes, colored dice). In Free game — the players: Solo, or Face to face with two names typed ("Player 1", "Player 2" if left empty; D-042) |
 | 3 | Choose opponent | `Opponent.dc.html` | a large card for the selected one: portrait, name, description, tier in Classic and in Color (basic / strong / top, the rules chosen marked — D-041); a grid of all seven with the tier for the chosen rules; Start battle (Start duplicate for a Duplicate) |
 | 2b | New game: a match kept | `NewGameAsk.dc.html` | step 022, D-047. Start, while a match is kept, asks: "Start a new game? Your match in progress — Battle vs Margo, turn 8 of 13 — will be lost." Start / Cancel, Cancel focused, Esc cancels |
@@ -47,6 +49,7 @@ P-4 (the new-game screens) is adopted, with the menus' other rules, in D-041 (st
 | 4d | Face to face | `FaceToFace.dc.html` | step 016, D-042. Two named people on one device: a panel each, the one to play marked, a long name cut with an ellipsis so the total keeps its room; on the first turn "Ben moves first — drawn at the start"; the tray names whose turn it is. The card has a column per person, "+N" in the column of the one to play. The end as in a Battle: "Anna wins", both totals, by how much |
 | 5 | Scorecard | `Scorecard.dc.html` | table Box / You / opponent by section: Upper, Lower, Color; totals; choose a box and confirm "Score N in X" with the new total |
 | 6 | Match over | `End.dc.html` | replaces the dice screen: the result (solo — your total; Battle — who won, both totals, by how much, the opponent's line); then the whole final scorecard, read only, with the bonuses as their own rows — upper bonus, Yacht bonus, Color Yacht bonus (Color only) — the screen scrolls rather than shortening the card; Menu and "Play again" (same mode, rules and opponent, a fresh seed) at the bottom. Tweaks → variant: solo / battle |
+| 6b | Match over: a new high score | `EndBest.dc.html` | step 023, D-048. Under the result, "New high score" with the row and the previous best ("Battle · Color — your best was 301"), or "your first in this row"; only for a new best — in a Battle lost too, every finished match counting. Tweaks → variant: battle (lost) / solo / first |
 
 On the phone, dice and scorecard are separate screens (D-023); switching is via the card icon
 in the header and the "Score…" link under the dice.
@@ -59,9 +62,11 @@ is used, in a centred column up to 560 px wide (D-039).
 
 | # | Screen | File | Contents |
 |---|--------|------|----------|
-| 1 | Main menu | `DeskMenu.dc.html` | logo, New game and the disabled items ("soon") on the left; on the right — Continue game ("soon"), the opponents with their tiers (Classic · Color), each opening a Battle against them, the three modes. No Quit (D-041) |
+| 1 | Main menu | `DeskMenu.dc.html` | logo, New game, High scores (step 023) and the disabled items ("soon") on the left; on the right — Continue game ("soon"), the opponents with their tiers (Classic · Color), each opening a Battle against them, the three modes. No Quit (D-041) |
 | 1b | Main menu: install, a new version | `DeskMenuInstall.dc.html` | step 021, D-045. "Install the game — plays offline, in its own window" under the left column's items (Chrome, Edge: the browser's own prompt); "A new version is ready" with Restart above the logo |
 | 1c | Main menu: a match kept | `DeskMenuContinue.dc.html` | step 022, D-047. Continue game enabled on the right, as on the phone |
+| 1d | High scores | `DeskHighScores.dc.html` | step 023, D-048. As the menu: on the left Menu, the title, what counts and Clear high scores; on the right the six rows, as on the phone. Tweaks → variant: scores / empty / ask |
+| 1e | High scores: clear? | `DeskHighScoresClear.dc.html` | step 023, D-048. The question over the screen, as on the phone |
 | 2 | New game | `DeskSetup.dc.html` | one screen (P-4, D-041): 1 · Mode, 2 · Rules, 3 · Opponent (Battle, Duplicate) or Players (Free game: solo or face to face with two names, D-042); summary and Start at the bottom |
 | 2b | New game: a match kept | `DeskNewGameAsk.dc.html` | step 022, D-047. The same question over the new game |
 | 3 | Match | `DeskGame.dc.html` | three columns: players and line \| dice tray \| scorecard, always visible. The sketch is playable: rolling, holding, scoring all 17 boxes, bonus, scoring, turn change. Key hints and the selected die's dashed frame (D-026) |
@@ -69,6 +74,7 @@ is used, in a centred column up to 560 px wide (D-039).
 | 3c | ~~Leave the match?~~ | `DeskLeave.dc.html` | **Superseded by D-047.** Step 015, D-041. The question over the match, as on the phone; Enter and Esc stay, Shift+Tab then Enter leaves |
 | 3d | Face to face | `DeskFaceToFace.dc.html` | step 016, D-042. The three columns with two people: their panels and the last turn's summary \| the tray of the one to play \| the card with a column each |
 | 4 | Match over | `DeskEnd.dc.html` | the same three columns: players with final places \| the tray becomes the result — verdict, breakdown, Menu and "Play again" \| the final scorecard, read only. Enter plays again. Tweaks → variant: solo / battle |
+| 4b | Match over: a new high score | `DeskEndBest.dc.html` | step 023, D-048. In the middle column, under the verdict, "New high score" with the row and the previous best, or the first in its row. Tweaks → variant: solo / battle (lost) / first |
 
 ### 2.3 Opponents
 
@@ -134,7 +140,7 @@ The portraits are our own flat vector art; nothing in common with the reference 
 
 ## 5. Not in the sketches
 
-- High scores, Rules, Settings screens, Duplicate mode in play.
+- Rules, Settings screens, Duplicate mode in play.
 - Roll animation, sound, situational bot lines (one static line is shown).
 - Phone in landscape. Widths between phone and full screen are set by D-039, not drawn.
 - The sketches' rendering has not been checked automatically — review by eye on the canvas.
