@@ -134,10 +134,13 @@ export const en = {
 
   // Leaving a match (D-041).
   'match.menu': 'Menu',
-  'leave.title': 'Leave the match?',
-  'leave.text': 'It won’t be saved: matches are not kept yet.',
-  'leave.stay': 'Stay',
-  'leave.leave': 'Leave',
+  'ask.title': 'Start a new game?',
+  'ask.text': 'Your match in progress — {match} — will be lost.',
+  'ask.start': 'Start',
+  'ask.cancel': 'Cancel',
+  'kept.vs': '{mode} vs {name}',
+  'kept.turn': '{what}, turn {turn} of {rounds}',
+  'menu.keptDropped': 'Your saved match could not be restored: the game has changed since.',
   'match.modeLine': '{mode} · {rules}',
   'match.turn': 'Turn {round} / {rounds}',
   'match.keys': '← → — choose a die · Space — hold · Enter — roll · ↓ — to the card, Enter — score · ↑ — back',

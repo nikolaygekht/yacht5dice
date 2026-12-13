@@ -17,10 +17,11 @@ function botsTurn() {
   return { match, turns };
 }
 
-function recording(): BotTurnScreen & { shown: (BotShown | null)[]; written: TurnResult[] } {
+function recording(): BotTurnScreen & { shown: (BotShown | null)[]; kept: number[]; written: TurnResult[] } {
   const shown: (BotShown | null)[] = [];
+  const kept: number[] = [];
   const written: TurnResult[] = [];
-  return { shown, written, show: (s) => shown.push(s), wrote: (r) => written.push(r) };
+  return { shown, kept, written, show: (s) => shown.push(s), rolled: (k) => kept.push(k), wrote: (r) => written.push(r) };
 }
 
 describe('BotTurnPlayer', () => {
@@ -32,6 +33,9 @@ describe('BotTurnPlayer', () => {
     expect(result).toMatchObject({ round: 1, seat: 1 });
     expect(match.seats[1]?.card.score(result?.box ?? 'chance')).toBe(result?.score);
     expect(screen.written).toEqual([result]);
+    // each roll told with the dice it kept: the first keeps none (D-047's record)
+    expect(screen.kept[0]).toBe(0);
+    expect(screen.kept.length).toBeGreaterThanOrEqual(1);
     expect(screen.shown.at(-1)).toBeNull(); // the turn handed back
     expect(screen.shown.slice(0, -1).every((s) => s?.round === 1)).toBe(true);
   });

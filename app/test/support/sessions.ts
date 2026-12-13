@@ -8,6 +8,7 @@ import type { OpponentId } from '../../src/match/lineUp';
 import { MatchSession } from '../../src/match/MatchSession';
 import type { Pace } from '../../src/match/Pace';
 import type { SeedSource } from '../../src/seed';
+import type { Act } from '../../src/save/record';
 import { instantPace } from './paces';
 import { soloLineUp, versusLineUp } from './views';
 
@@ -20,8 +21,10 @@ interface Options {
   readonly decider?: Decider;
   readonly pace?: Pace;
   readonly debug?: boolean;
+  /** A kept match's actions to start from (D-047). */
+  readonly acts?: readonly Act[];
 }
 
-export function session({ rules, seed = 1, seeds = () => 2, mode, opponent = null, decider = new LocalDecider(), pace = instantPace, debug = false }: Options): MatchSession {
-  return new MatchSession({ rules, lineUp: opponent === null ? soloLineUp : versusLineUp(opponent), debug, seed, seeds, decider, pace, ...(mode ? { mode } : {}) });
+export function session({ rules, seed = 1, seeds = () => 2, mode, opponent = null, decider = new LocalDecider(), pace = instantPace, debug = false, acts }: Options): MatchSession {
+  return new MatchSession({ rules, lineUp: opponent === null ? soloLineUp : versusLineUp(opponent), debug, seed, seeds, decider, pace, ...(mode ? { mode } : {}), ...(acts ? { acts } : {}) });
 }

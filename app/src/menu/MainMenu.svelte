@@ -21,8 +21,13 @@
     updateReady?: boolean;
     oninstall?: () => void;
     onupdate?: () => void;
+    /** A match is kept (D-047). */
+    canContinue?: boolean;
+    oncontinue?: () => void;
+    /** The kept match no longer played: said once. */
+    dropped?: boolean;
   }
-  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {} }: Props = $props();
+  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {}, canContinue = false, oncontinue = () => {}, dropped = false }: Props = $props();
 
   let stepsOpen = $state(false);
   /** The browser's own prompt, or the steps where there is none (D-045). */
@@ -84,11 +89,12 @@
   </div>
 
   <div class="right">
-    <button type="button" class="item continue" disabled aria-label={t('menu.soonLabel', { item: t('menu.continue') })}>
+    <!-- D-047: enabled while a match is kept; otherwise disabled, without "soon" -->
+    <button type="button" class="item continue" class:on={canContinue} disabled={!canContinue} onclick={oncontinue}>
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
       <span class="label">{t('menu.continue')}</span>
-      <Soon />
     </button>
+    {#if dropped}<p class="dropped" role="status">{t('menu.keptDropped')}</p>{/if}
 
     <section class="opponents" aria-labelledby="opponents-title">
       <div class="opponents-head">
@@ -148,7 +154,8 @@
     gap: 8px;
   }
 
-  .continue {
+  .continue,
+  .dropped {
     order: 2;
   }
 
@@ -309,6 +316,25 @@
     border-radius: 18px;
   }
 
+  .continue.on {
+    border: 2px solid var(--ink);
+    background: var(--card);
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .continue.on:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .dropped {
+    margin: -8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
   .opponents {
     display: flex;
     flex-direction: column;
@@ -378,6 +404,7 @@
     /* The sketch's order within each half, not the phone's. */
     .brand,
     .continue,
+    .dropped,
     .new,
     .items,
     .install,

@@ -920,6 +920,36 @@ config is beside it, `nginx.conf.bak-20261212`.
 **Rejected.** *`/e/yacht-bench/game/`*: no sudo needed, but an address a player keeps. *Replacing the
 bench*: it may be wanted again for R2.
 
+
+### D-047 · A match is kept: leaving needs no question, a new game asks
+*2026-12-12*
+
+**Context.** `SAVE` (`BUILD-PLAN.md` §3.3): a closed match should reopen where it was. Leaving a
+match asked first (D-041) only because nothing was kept: "one stray key would lose a match".
+
+**Decision.** The user's, where it says so.
+- **One match is kept**, on the device (IndexedDB), after every action — each roll with the dice it
+  kept, each write — the person's and the bot's alike, so closing the page at any moment reopens at
+  the same roll. The record is the match's seed and its setup and that list of actions; the match is
+  rebuilt by playing them again through the engine, which gives the same dice and the same bot moves.
+  A finished match is not kept (its result is for High scores, a later step — the user's).
+- **Leaving asks nothing** (the user's): Menu, and Esc on full screen, go straight to the main menu;
+  the match is kept. This replaces D-041's question.
+- **Continue game** in the main menu is a plain item, enabled when a match is kept (the user's);
+  otherwise disabled, without "soon".
+- **A new game asks when a match is kept** (the user's): at its Start, "Start a new game? Your match
+  in progress — Battle vs Margo, turn 8 of 13 — will be lost." — Start and Cancel, Cancel focused,
+  Esc cancels. Opening
+  a match by its address (D-041) replaces the kept one without asking: it is the tests' and the
+  bench's way in.
+- **A record that no longer plays** — a build whose rules or dice changed — is dropped and the menu
+  says so once, rather than showing a different match.
+
+**Rejected.** *Keeping several matches, one per mode or opponent*: a list to manage for one player.
+*Saving only after each write* (`BUILD-PLAN.md` §3.3's wording): a page closed mid-turn would reopen
+at the turn's start, its rolls gone. *Storing the engine's state*: the actions are a few hundred bytes
+and the engine already turns them into the state.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

@@ -123,7 +123,7 @@
       "h": 844,
       "is_interactive": true,
       "radius": 28,
-      "title": "Phone 4c · Leave the match? (step 015)",
+      "title": "Phone 4c · Leave the match? (step 015) — superseded: leaving asks nothing (D-047)",
       "w": 390,
       "x": 3750,
       "y": 0
@@ -131,7 +131,7 @@
     "DeskLeave.dc.html": {
       "h": 900,
       "is_interactive": true,
-      "title": "Full screen 3c · Leave the match? (step 015)",
+      "title": "Full screen 3c · Leave the match? (step 015) — superseded (D-047)",
       "w": 1440,
       "x": 7600,
       "y": 1640
@@ -185,6 +185,40 @@
       "w": 1200,
       "x": 1800,
       "y": 3140
+    },
+    "MainContinue.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1d · Main menu: a match kept (step 022)",
+      "w": 390,
+      "x": 5630,
+      "y": 0
+    },
+    "NewGameAsk.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 2b · New game: a match kept (step 022)",
+      "w": 390,
+      "x": 6100,
+      "y": 0
+    },
+    "DeskMenuContinue.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 1c · Main menu: a match kept (step 022)",
+      "w": 1440,
+      "x": 12160,
+      "y": 1640
+    },
+    "DeskNewGameAsk.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 2b · New game: a match kept (step 022)",
+      "w": 1440,
+      "x": 13680,
+      "y": 1640
     }
   },
   "createdOnFiles": {
@@ -211,7 +245,7 @@
     },
     "desk": {
       "kind": "title1",
-      "maxW": 12100,
+      "maxW": 15200,
       "text": "Full screen: tablet in landscape and PC",
       "w": 240,
       "x": 0,
@@ -227,7 +261,7 @@
     },
     "screens": {
       "kind": "title1",
-      "maxW": 5600,
+      "maxW": 6500,
       "text": "Phone: the player's path",
       "w": 240,
       "x": 0,
@@ -256,7 +290,11 @@
     "MainInstall.dc.html",
     "InstallSteps.dc.html",
     "DeskMenuInstall.dc.html",
-    "AppIcon.dc.html"
+    "AppIcon.dc.html",
+    "MainContinue.dc.html",
+    "NewGameAsk.dc.html",
+    "DeskMenuContinue.dc.html",
+    "DeskNewGameAsk.dc.html"
   ],
   "pages": [],
   "title": "Yacht Dice Game — interface sketches"

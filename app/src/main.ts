@@ -2,8 +2,8 @@
 // (started with the app, so its cold start hides behind the person's first turn; terminated if it
 // fails, the page deciding from then on — D-030), the factory of a session per match with the real
 // seed source and pace (step 015), the first screen — the menu, or the match the address names
-// (D-041) — mounted on the page; the service worker registered, so the game plays offline (step 021).
-// Nothing else constructs a boundary.
+// (D-041) — mounted on the page; the service worker registered, so the game plays offline (step 021);
+// the kept match read from IndexedDB before the menu shows (D-047). Nothing else constructs a boundary.
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -21,6 +21,8 @@ import { MatchSession } from './match/MatchSession';
 import { DEFAULT_SETUP, lineUpOf, type Setup } from './menu/setup';
 import { MENU, matchOf } from './navigation';
 import { browserInstall, workerUpdates } from './pwa/sources';
+import { idbStore, NO_STORE } from './save/MatchStore';
+import { parseRecord, type MatchRecord } from './save/record';
 import { timerPace } from './match/Pace';
 import { cryptoSeed } from './seed';
 
@@ -47,15 +49,17 @@ const pace = timerPace(BEAT_MS);
 /** The address's seed plays its own match only, the first one; every other match draws its seed. */
 let seed = launch.start === 'match' ? launch.seed : null;
 
-function play(setup: Setup): MatchSession {
+/** A new match of `setup`, or the kept match `from` played again (throws if it no longer plays). */
+function play(setup: Setup, from?: MatchRecord): MatchSession {
   const session = new MatchSession({
     rules: setup.rules,
     lineUp: lineUpOf(setup),
     debug: launch.debug,
-    seed: seed ?? cryptoSeed(),
+    seed: from?.seed ?? seed ?? cryptoSeed(),
     seeds: cryptoSeed,
     decider,
     pace,
+    ...(from ? { acts: from.acts } : {}),
   });
   seed = null;
   return session;
@@ -72,4 +76,12 @@ const start =
     : MENU;
 // before the app mounts: the browser may offer its install prompt as soon as the page loads
 const pwa = { install: browserInstall(window), updates: workerUpdates(registerSW) };
-mount(App, { target, props: { start, play, pwa } });
+const store = typeof indexedDB === 'undefined' ? NO_STORE : idbStore(indexedDB, () => navigator.storage?.persist?.() ?? Promise.resolve(false));
+
+void (async () => {
+  const stored = await store.load().catch(() => null);
+  const kept = parseRecord(stored);
+  const dropped = stored !== null && kept === null; // there was something, and it is no match
+  if (dropped) await store.clear().catch(() => {});
+  mount(App, { target, props: { start, play, pwa, store, kept, dropped } });
+})();

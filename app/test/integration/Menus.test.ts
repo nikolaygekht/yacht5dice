@@ -5,8 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import App from '../../src/App.svelte';
 import type { MatchSession } from '../../src/match/MatchSession';
-import type { Setup } from '../../src/menu/setup';
+import { DEFAULT_SETUP, type Setup } from '../../src/menu/setup';
 import { MENU } from '../../src/navigation';
+import type { MatchStore } from '../../src/save/MatchStore';
+import type { MatchRecord } from '../../src/save/record';
 import { dice, scriptedMode, type Script } from '../support/scripted';
 import { session } from '../support/sessions';
 
@@ -14,16 +16,24 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = () => {};
 });
 
+/** A kept match's storage in memory (D-047). */
+class MemoryStore implements MatchStore {
+  kept: MatchRecord | null = null;
+  load = () => Promise.resolve(this.kept);
+  save = (r: MatchRecord) => ((this.kept = r), Promise.resolve());
+  clear = () => ((this.kept = null), Promise.resolve());
+}
+
 /** App on the main menu; every match it starts is recorded with its session. */
-function open(script?: Script) {
+function open(script?: Script, store: MatchStore = new MemoryStore(), kept: MatchRecord | null = null, dropped = false) {
   const played: { setup: Setup; session: MatchSession }[] = [];
-  const play = (setup: Setup): MatchSession => {
+  const play = (setup: Setup, from?: MatchRecord): MatchSession => {
     const opponent = setup.mode === 'battle' ? setup.opponent : null;
-    const s = session({ rules: setup.rules, opponent, ...(script ? { mode: scriptedMode(script) } : {}) });
+    const s = session({ rules: setup.rules, opponent, ...(script ? { mode: scriptedMode(script) } : {}), ...(from ? { seed: from.seed, acts: from.acts } : {}) });
     played.push({ setup, session: s });
     return s;
   };
-  render(App, { props: { start: MENU, play } });
+  render(App, { props: { start: MENU, play, store, kept, dropped } });
   return played;
 }
 
@@ -39,9 +49,10 @@ describe('the main menu (D-041)', () => {
     open();
     expect(heading()).toBe('Yacht Dice Game');
     expect((button('New game') as HTMLButtonElement).disabled).toBe(false);
-    for (const item of ['Continue game', 'High scores', 'Opponents', 'Rules', 'Settings']) {
+    for (const item of ['High scores', 'Opponents', 'Rules', 'Settings']) {
       expect((button(`${item} — soon`) as HTMLButtonElement).disabled).toBe(true);
     }
+    expect((button('Continue game') as HTMLButtonElement).disabled).toBe(true); // nothing kept (D-047)
     expect(screen.queryByRole('button', { name: /Quit/ })).toBeNull();
   });
 
@@ -148,51 +159,82 @@ async function startSolo(script?: Script) {
   return played;
 }
 
-describe('leaving a match (D-041)', () => {
-  it('Menu asks first; Stay keeps the match as it was', async () => {
+describe('leaving a match, kept (D-047)', () => {
+  const dieLabels = () => screen.getAllByRole('button', { name: /^Die/ }).map((d) => d.getAttribute('aria-label'));
+
+  it('Menu goes straight to the menu; Continue opens the match as it was', async () => {
     await startSolo(repeat(13));
     await key('Enter'); // roll
-    const dieLabels = () => screen.getAllByRole('button', { name: /^Die/ }).map((d) => d.getAttribute('aria-label'));
     const before = dieLabels();
-
     await fireEvent.click(button('Menu'));
-    expect(dialog().open).toBe(true);
-    expect(within(dialog()).getByRole('heading').textContent).toBe('Leave the match?');
+    expect(heading()).toBe('Yacht Dice Game');
+    expect(document.querySelector('dialog[open]')).toBeNull(); // no question
 
-    await fireEvent.click(within(dialog()).getByRole('button', { name: 'Stay' }));
-    expect(dialog().open).toBe(false);
+    await fireEvent.click(button('Continue game'));
     expect(heading()).toBe('Turn 1 / 13');
     expect(dieLabels()).toEqual(before);
   });
 
-  it('Leave closes the match’s session and shows the menu', async () => {
+  it('Menu closes the match’s session', async () => {
     const played = await startSolo();
     const close = vi.spyOn(played[0]?.session as MatchSession, 'close');
     await fireEvent.click(button('Menu'));
-    await fireEvent.click(within(dialog()).getByRole('button', { name: 'Leave' }));
-
     expect(close).toHaveBeenCalledOnce();
     expect(heading()).toBe('Yacht Dice Game');
   });
 
-  it('Esc in the dice asks too; with the question open the match’s keys do nothing (layer 3)', async () => {
+  it('Esc in the dice goes straight to the menu too', async () => {
     await startSolo(repeat(13));
     await key('Escape');
-    expect(dialog().open).toBe(true);
-    expect(await key('Enter')).toBe(true); // not taken: the dialog's own
-    expect(screen.queryByRole('button', { name: /^Die/ })).toBeNull(); // no roll happened
+    expect(heading()).toBe('Yacht Dice Game');
   });
 
-  it('a new match after leaving gets a new session', async () => {
-    const played = await startSolo();
-    await fireEvent.click(button('Menu'));
-    await fireEvent.click(within(dialog()).getByRole('button', { name: 'Leave' }));
+  it('a new game while one is kept: Start asks; Cancel keeps it, Start replaces it with a new session', async () => {
+    const store = new MemoryStore();
+    const played = open(repeat(13), store);
     await fireEvent.click(button('New game'));
-    await fireEvent.click(screen.getAllByRole('button', { name: /^Start/ })[0] as HTMLElement);
+    await fireEvent.click(radio('Free game'));
+    await fireEvent.click(button('Start →'));
+    await key('Enter'); // a roll: the match is kept
+    await fireEvent.click(button('Menu'));
+    expect(store.kept?.acts).toHaveLength(1);
 
+    await fireEvent.click(button('New game'));
+    await fireEvent.click(radio('Free game'));
+    await fireEvent.click(button('Start →'));
+    expect(dialog().open).toBe(true);
+    expect(screen.getByText('Your match in progress — Free game, turn 1 of 13 — will be lost.')).toBeTruthy();
+    await fireEvent.click(within(dialog()).getByRole('button', { name: 'Cancel' }));
+    expect(dialog().open).toBe(false);
+    expect(heading()).toBe('New game');
+    expect(store.kept?.acts).toHaveLength(1);
+
+    await fireEvent.click(button('Start →'));
+    await fireEvent.click(within(dialog()).getByRole('button', { name: 'Start' }));
+    expect(heading()).toBe('Turn 1 / 13');
     expect(played).toHaveLength(2);
     expect(played[1]?.session).not.toBe(played[0]?.session);
-    expect(heading()).toBe('Turn 1 / 13');
+    expect(store.kept).toBeNull(); // the new match has no action yet
+  });
+
+  it('a kept match from an earlier visit: Continue opens it; one that no longer plays is dropped and said', async () => {
+    const kept: MatchRecord = { format: 1, setup: { ...DEFAULT_SETUP, mode: 'freeGame', players: 'solo' }, seed: 5, acts: [{ kind: 'roll', keep: 0 }, { kind: 'write', box: 'chance' }] };
+    open(repeat(13), new MemoryStore(), kept);
+    await fireEvent.click(button('Continue game'));
+    expect(heading()).toBe('Turn 2 / 13');
+  });
+
+  it('a kept match that does not play: back on the menu, Continue disabled, the line said (layer 3)', async () => {
+    const store = new MemoryStore();
+    const broken: MatchRecord = { format: 1, setup: { ...DEFAULT_SETUP, mode: 'freeGame', players: 'solo' }, seed: 5, acts: [{ kind: 'write', box: 'chance' }] };
+    store.kept = broken;
+    open(repeat(13), store, broken);
+    await fireEvent.click(button('Continue game'));
+    expect(heading()).toBe('Yacht Dice Game');
+    expect((button('Continue game') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/could not be restored/)).toBeTruthy();
+    await Promise.resolve();
+    expect(store.kept).toBeNull();
   });
 
   it('at the end Esc goes straight back too, without asking', async () => {

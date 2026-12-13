@@ -10,7 +10,6 @@ const card = (page: Page) => page.getByRole('group', { name: 'Scorecard' });
 const boxRows = (page: Page) => card(page).locator('button[aria-pressed]');
 const visible = (page: Page, name: RegExp | string) => page.getByRole('button', { name }).locator('visible=true');
 const choose = (page: Page, name: RegExp | string) => page.getByRole('radio', { name }).check({ force: true }); // the label is the card
-const dialog = (page: Page) => page.getByRole('dialog', { name: 'Leave the match?' });
 
 /** The person's fixed policy: roll once, write the first box open (a bot's turns: skipBotTurns). */
 async function playToEnd(page: Page, rounds: number): Promise<void> {
@@ -50,7 +49,6 @@ test('a bare address opens the main menu; a solo Color match plays to its end an
   await expect(page.getByTestId('grand-total')).toHaveText((await page.getByTestId('final-total').textContent()) ?? '');
 
   await visible(page, 'Menu').last().click(); // at the end: straight back, no question
-  await expect(dialog(page)).toBeHidden();
   await expect(heading(page)).toHaveText('Yacht Dice Game');
 });
 
@@ -70,7 +68,7 @@ test('a Battle against Margo, Classic, chosen in the menus, plays to its end', a
   await expect(page.getByText(/^(You win|Margo wins|A draw)$/)).toBeVisible();
 });
 
-test('Menu mid-match asks; Stay keeps the match, Leave goes to the menu', async ({ page }) => {
+test('Menu mid-match goes straight to the menu; Continue game opens the match with the same dice (D-047)', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'New game' }).click();
   await choose(page, 'Free game');
@@ -79,40 +77,24 @@ test('Menu mid-match asks; Stay keeps the match, Leave goes to the menu', async 
   const dice = await page.getByRole('button', { name: /^Die/ }).allTextContents();
 
   await page.getByRole('button', { name: 'Menu' }).first().click();
-  await expect(dialog(page)).toBeVisible();
-  await expect(dialog(page).getByRole('button', { name: 'Stay' })).toBeFocused();
-  await dialog(page).getByRole('button', { name: 'Stay' }).click();
-  await expect(dialog(page)).toBeHidden();
+  await expect(heading(page)).toHaveText('Yacht Dice Game');
+  await page.getByRole('button', { name: 'Continue game' }).click();
   await expect(heading(page)).toHaveText('Turn 1 / 13');
   expect(await page.getByRole('button', { name: /^Die/ }).allTextContents()).toEqual(dice);
-
-  await page.getByRole('button', { name: 'Menu' }).first().click();
-  await dialog(page).getByRole('button', { name: 'Leave' }).click();
-  await expect(heading(page)).toHaveText('Yacht Dice Game');
 });
 
-test('on full screen Esc asks; Esc again and Enter stay, Shift+Tab then Enter leaves', async ({ page }, testInfo) => {
+test('on full screen Esc goes straight to the menu, the match kept (D-047)', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.endsWith('-phone'), 'the keyboard is for full screen');
   await page.goto('./?opponent=margo');
+  await expect(heading(page)).toHaveText('Turn 1 / 13'); // mounted: the kept match is read first (D-047)
   await page.keyboard.press('Enter'); // roll
   await expect(page.getByRole('button', { name: /^Die/ })).toHaveCount(5);
+  const dice = await page.getByRole('button', { name: /^Die/ }).allTextContents();
 
   await page.keyboard.press('Escape');
-  await expect(dialog(page)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialog(page)).toBeHidden();
-  await expect(page.getByRole('button', { name: /^Die/ })).toHaveCount(5);
-
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Enter'); // Stay has the focus
-  await expect(dialog(page)).toBeHidden();
-  await expect(heading(page)).toHaveText('Turn 1 / 13');
-
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Shift+Tab'); // from Stay back to Leave
-  await expect(dialog(page).getByRole('button', { name: 'Leave' })).toBeFocused();
-  await page.keyboard.press('Enter');
   await expect(heading(page)).toHaveText('Yacht Dice Game');
+  await page.getByRole('button', { name: 'Continue game' }).click();
+  expect(await page.getByRole('button', { name: /^Die/ }).allTextContents()).toEqual(dice);
 });
 
 for (const width of [960, 959]) {
@@ -142,18 +124,19 @@ async function tabToMenu(page: Page): Promise<void> {
   throw new Error('Tab never reached Menu');
 }
 
-test('Tab to Menu, then Enter, opens the question — before the first roll and with a box chosen; nothing else moves (D-044)', async ({ page }, testInfo) => {
+test('Tab to Menu, then Enter, goes to the menu — before the first roll and with a box chosen; nothing else moves (D-044, D-047)', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.endsWith('-phone'), 'the keyboard is for full screen');
   await page.goto('./?opponent=margo&seed=7');
+  await expect(heading(page)).toHaveText('Turn 1 / 13');
 
   await tabToMenu(page);
   await page.keyboard.press('Enter');
-  await expect(dialog(page)).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Die/ })).toHaveCount(0); // no roll was spent
-  await page.keyboard.press('Escape');
-  await expect(dialog(page)).toBeHidden();
+  await expect(heading(page)).toHaveText('Yacht Dice Game');
+  await expect(page.getByRole('button', { name: 'Continue game' })).toBeDisabled(); // no roll was spent: nothing kept
+  await page.goto('./?opponent=margo&seed=7');
+  await expect(heading(page)).toHaveText('Turn 1 / 13');
 
-  await page.locator('body').click({ position: { x: 5, y: 5 } }); // the focus back to the page, by pointer
+  await page.locator('body').click({ position: { x: 5, y: 5 } }); // the focus on the page, by pointer
   await page.keyboard.press('Enter'); // roll: a pointer's focus leaves the game's keys working
   await expect(page.getByRole('button', { name: /^Die/ })).toHaveCount(5);
   await page.keyboard.press('ArrowDown'); // into the card, a box chosen
@@ -161,7 +144,9 @@ test('Tab to Menu, then Enter, opens the question — before the first roll and 
   const card = await page.getByRole('group', { name: 'Scorecard' }).textContent();
   await tabToMenu(page);
   await page.keyboard.press('Enter');
-  await expect(dialog(page)).toBeVisible();
+  await expect(heading(page)).toHaveText('Yacht Dice Game');
+  await page.getByRole('button', { name: 'Continue game' }).click();
   expect(await page.getByRole('button', { name: /^Die/ }).allTextContents()).toEqual(dice);
+  await page.keyboard.press('ArrowDown'); // the same box chosen again: the selection is the screen's, not kept
   expect(await page.getByRole('group', { name: 'Scorecard' }).textContent()).toBe(card);
 });

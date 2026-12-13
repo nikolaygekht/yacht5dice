@@ -1,7 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-12 · **Steps `001-skeleton` to `021-pwa` are committed and pushed; the tree is
-clean. The game is at https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-12 · **Steps `001-skeleton` to `022-save` are committed and pushed; the tree is
+clean. The game, with matches kept, is at https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -12,7 +12,7 @@ clean. The game is at https://home.gekht.us/e/yacht/.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-046** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-047** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -28,7 +28,7 @@ clean. The game is at https://home.gekht.us/e/yacht/.**
   960 px (D-039); at most two players, face to face on one device (D-042); the code review fixed
   in full, in four steps before the PWA (D-043); Enter and Space on a keyboard-focused control are
   its own (D-044); the PWA in one step with its screens, the icon from the logo (D-045); the game at
-  https://home.gekht.us/e/yacht/ (D-046).
+  https://home.gekht.us/e/yacht/ (D-046); a match kept, leaving without a question (D-047).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -168,11 +168,15 @@ clean. The game is at https://home.gekht.us/e/yacht/.**
   installed it locally. Put on our website (**D-046**): https://home.gekht.us/e/yacht/ — installable
   and offline in Chromium there; the server's nginx now serves `sw.js` and the manifest `no-cache`,
   the manifest as `application/manifest+json`.
+- **Step `022-save`** (**D-047**): a match kept on the device after every action and played again
+  from its seed; Continue game; leaving asks nothing, a new game asks first. `npm run verify` green
+  (unit 677, integration 274, e2e 100); on the live site. Committed at the user's word before their
+  play by hand.
 
 ## 3. Next
 
-- **`SAVE`** next: a match kept after every write, Continue game, high scores (`BUILD-PLAN.md` §4,
-  R4); then a new version can be offered between turns too.
+- **The user plays 022 by hand** on a tablet; what it finds is a second commit of `022-save`.
+- **High scores** — `SAVE`'s other half, a step of its own (sketched first).
 - By hand: the PWA on a phone and real Safari's Add to Home Screen, at https://home.gekht.us/e/yacht/.
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
   `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`,

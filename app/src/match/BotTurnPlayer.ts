@@ -9,9 +9,10 @@ import type { Decider } from '../bot/Decider';
 import type { BotShown } from './botTurnView';
 import type { Pace } from './Pace';
 
-/** Where the turn is shown: each step, and the write — before the step that shows it. */
+/** Where the turn is shown: each step; each roll with the dice it kept, and the write — before the step that shows them. */
 export interface BotTurnScreen {
   show(shown: BotShown | null): void;
+  rolled(keep: number): void;
   wrote(result: TurnResult): void;
 }
 
@@ -55,6 +56,7 @@ export class BotTurnPlayer {
         await this.#beat();
         if (this.#cancelled) return null;
         shown = { ...empty, rollsUsed: 1, dice: rolled(bots.apply(null)) }; // the first roll: nothing to decide
+        screen.rolled(0);
         screen.show(shown);
         continue;
       }
@@ -74,6 +76,7 @@ export class BotTurnPlayer {
         await this.#beat();
         if (this.#cancelled) return null;
         shown = { ...shown, rollsUsed: (shown.rollsUsed + 1) as 2 | 3, dice: rolled(bots.apply(decision)) };
+        screen.rolled(decision.action.mask);
         screen.show(shown);
         continue;
       } else {

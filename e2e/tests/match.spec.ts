@@ -57,6 +57,7 @@ for (const { rules, rounds } of RULES) {
 test('on full screen a Color match plays to its end by keyboard alone (D-026, D-025)', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.endsWith('-phone'), 'the keyboard is for full screen');
   await page.goto('./?rules=color&seed=20261124');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn 1 / 17'); // mounted: the kept match is read first (D-047)
   const dice = page.getByRole('button', { name: /^Die/ });
 
   // The first turn uses every key: hold and release, move, roll again, down to the card and back.
@@ -95,6 +96,7 @@ test('in a window lower than the card, the keyboard keeps the chosen box in sigh
   test.skip(testInfo.project.name.endsWith('-phone'), 'the keyboard is for full screen');
   await page.setViewportSize({ width: 1440, height: 640 });
   await page.goto('./?rules=color&seed=20261124');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Turn 1 / 17');
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowDown');
 

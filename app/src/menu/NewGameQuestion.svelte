@@ -1,13 +1,12 @@
 <script lang="ts">
-  // Boundary (view): the question before leaving a match (D-041) — a native modal <dialog>, opened by
-  // showModal(): the browser makes the page inert, keeps the focus inside, closes it on Esc and gives
-  // the focus back. Stay has the focus, so a stray Enter keeps the match; Esc stays too. The answer is
-  // told at once — by the button, or by `cancel` for Esc — not on `close`: Chromium fires `close` a
-  // task later, and a key pressed meanwhile would still find the question open. `close` only catches
-  // a dialog closed any other way.
+  // Boundary (view): the question before a new game replaces the kept match (D-047) — a native modal
+  // <dialog>, opened by showModal(): the browser makes the page inert, keeps the focus inside, closes
+  // it on Esc and gives the focus back. Cancel has the focus, so a stray Enter keeps the match; Esc
+  // cancels too. The answer is told at once — by the button, or by `cancel` for Esc — not on `close`
+  // (as the leave question did, D-041: Chromium fires `close` a task later).
   import { t } from '../strings';
 
-  let { open, onstay, onleave }: { open: boolean; onstay: () => void; onleave: () => void } = $props();
+  let { open, match, onstart, oncancel }: { open: boolean; match: string; onstart: () => void; oncancel: () => void } = $props();
 
   let dialog: HTMLDialogElement | undefined = $state();
 
@@ -17,23 +16,20 @@
     else if (!open && dialog.open) dialog.close();
   });
 
-  /**
-   * Closed some other way while the question is still open: the match stays. A late `close` from an
-   * earlier closing finds the dialog open again, asked anew, and is ignored.
-   */
+  /** Closed some other way while still asked: the kept match stays. */
   function onclose(): void {
-    if (open && dialog && !dialog.open) onstay();
+    if (open && dialog && !dialog.open) oncancel();
   }
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="leave-title" aria-describedby="leave-text" oncancel={onstay} {onclose}>
-  <h1 id="leave-title">{t('leave.title')}</h1>
-  <p id="leave-text">{t('leave.text')}</p>
+<dialog bind:this={dialog} aria-labelledby="ask-title" aria-describedby="ask-text" {oncancel} {onclose}>
+  <h1 id="ask-title">{t('ask.title')}</h1>
+  <p id="ask-text">{t('ask.text', { match })}</p>
   <div class="answers">
-    <button type="button" class="leave" onclick={onleave}>{t('leave.leave')}</button>
-    <!-- The safe answer has the focus in a question that can lose a match (D-041). -->
+    <button type="button" class="start" onclick={onstart}>{t('ask.start')}</button>
+    <!-- The safe answer has the focus in a question that can lose a match (D-047). -->
     <!-- svelte-ignore a11y_autofocus -->
-    <button type="button" class="stay" onclick={onstay} autofocus>{t('leave.stay')}</button>
+    <button type="button" class="cancel" onclick={oncancel} autofocus>{t('ask.cancel')}</button>
   </div>
 </dialog>
 
@@ -87,12 +83,12 @@
     cursor: pointer;
   }
 
-  .leave {
+  .start {
     border: 2px solid var(--ink);
     background: var(--card);
   }
 
-  .stay {
+  .cancel {
     border: 2px solid var(--ink);
     background: var(--ink);
     color: var(--card);

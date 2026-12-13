@@ -119,8 +119,7 @@ describe('a new version (D-045)', () => {
     expect(screen.queryByText('A new version is ready')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Restart' })).toBeNull();
 
-    await fireEvent.click(screen.getAllByRole('button', { name: 'Menu' })[0] as HTMLElement);
-    await fireEvent.click(screen.getByRole('button', { name: 'Leave' }));
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Menu' })[0] as HTMLElement); // straight back (D-047)
     expect(screen.getByText('A new version is ready')).toBeTruthy();
   });
 });

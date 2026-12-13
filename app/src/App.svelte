@@ -1,33 +1,49 @@
 <script lang="ts">
-  // Boundary: the screen the navigation is on (D-041) — the main menu, the new game, the match with
-  // the question before leaving it. A match gets a session of its own from the root's `play`, made
-  // when the match opens and closed when it is left, so nothing of a left match plays on (step 015).
+  // Boundary: the screen the navigation is on (D-041) — the main menu, the new game with its question
+  // while a match is kept, the match. A match gets a session of its own from the root's `play`, made
+  // when the match opens — new, or the kept one continued — and closed when it is left, so nothing of
+  // a left match plays on (step 015); its record is kept after every action (D-047), and a kept match
+  // that no longer plays is dropped and said once.
   // In the match, holds its view and the selection and routes every key and tap through the
   // selection (selection.ts) to the session, reading the view again whenever the session says it
   // changed. The keys of D-026 are taken from the whole window, their default prevented, only on the
-  // match with no question open: the menus and the dialog keep the browser's own keys. Enter and Space
+  // match: the menus and the dialogs keep the browser's own keys. Enter and Space
   // on a control the keyboard focused are that control's (D-044). The main menu offers to install the
   // game and a new version; only there, so never mid-turn (D-045).
   import { untrack } from 'svelte';
   import { version } from '@yacht/engine';
   import { t } from './strings';
   import type { MatchSession } from './match/MatchSession';
-  import LeaveMatch from './match/LeaveMatch.svelte';
   import MatchScreen from './match/MatchScreen.svelte';
   import { START, next, type Input, type Key } from './match/selection';
   import MainMenu from './menu/MainMenu.svelte';
   import NewGame from './menu/NewGame.svelte';
+  import NewGameQuestion from './menu/NewGameQuestion.svelte';
   import type { Setup } from './menu/setup';
   import * as nav from './navigation';
   import { installOffer } from './pwa/offers';
   import { NO_INSTALL, NO_UPDATES, type InstallSource, type UpdateSource } from './pwa/sources';
+  import { keep } from './save/keeper';
+  import { NO_STORE, type MatchStore } from './save/MatchStore';
+  import type { MatchRecord } from './save/record';
+  import { keptMatch } from './strings';
 
   interface Props {
     start: nav.Screen;
-    play: (setup: Setup) => MatchSession;
+    /** A session for a new match of `setup`, or for the kept match `from` (it throws if that no longer plays). */
+    play: (setup: Setup, from?: MatchRecord) => MatchSession;
     pwa?: { install: InstallSource; updates: UpdateSource };
+    /** Where the kept match lives, and what it held when the page opened (D-047). */
+    store?: MatchStore;
+    kept?: MatchRecord | null;
+    /** What was kept no longer was a match: dropped, to be said once. */
+    dropped?: boolean;
   }
-  let { start, play, pwa = { install: NO_INSTALL, updates: NO_UPDATES } }: Props = $props();
+  let { start, play, pwa = { install: NO_INSTALL, updates: NO_UPDATES }, store = NO_STORE, kept: keptAtStart = null, dropped: droppedAtStart = false }: Props = $props();
+
+  let kept = $state.raw<MatchRecord | null>(untrack(() => keptAtStart));
+  let dropped = $state(untrack(() => droppedAtStart));
+  let stopKeeping: () => void = () => {};
 
   let pwaChanges = $state(0);
   $effect(() => pwa.install.subscribe(() => (pwaChanges += 1)));
@@ -41,18 +57,33 @@
     return pwa.updates.ready();
   });
 
-  let screen = $state.raw<nav.Screen>(untrack(() => start));
-  let session = $state.raw<MatchSession | null>(untrack(() => (start.kind === 'match' ? play(start.setup) : null)));
+  let screen = $state.raw<nav.Screen>(nav.MENU);
+  let session = $state.raw<MatchSession | null>(null);
   let selection = $state.raw(START);
+  untrack(() => go(start));
 
-  /** Moves to `to`: a match entered gets a new session, a match left has its session closed. */
+  /**
+   * Moves to `to`: a match entered gets a session, new or continued, and is kept from then on; a
+   * match left has its session closed. A kept match that does not play is dropped: the menu instead.
+   */
   function go(to: nav.Screen): void {
     if (screen.kind === 'match' && to.kind !== 'match') {
+      stopKeeping();
       session?.close();
       session = null;
     }
     if (to.kind === 'match' && screen.kind !== 'match') {
-      session = play(to.setup);
+      try {
+        session = play(to.setup, to.from ?? undefined);
+      } catch {
+        kept = null;
+        dropped = true;
+        void store.clear().catch(() => {});
+        screen = nav.MENU;
+        return;
+      }
+      dropped = false;
+      stopKeeping = keep(session, to.setup, store, (record) => (kept = record));
       selection = START;
     }
     screen = to;
@@ -66,7 +97,7 @@
   });
 
   function toMenu(): void {
-    go(nav.menu(screen, view?.isOver ?? false));
+    go(nav.menu(screen));
   }
 
   function act(input: Input): void {
@@ -92,7 +123,7 @@
     target instanceof Element && target.matches('button, input, select, textarea, a[href]') && target.matches(':focus-visible');
 
   function onkeydown(event: KeyboardEvent): void {
-    if (screen.kind !== 'match' || screen.leaving) return;
+    if (screen.kind !== 'match') return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const key = KEYS[event.key];
     if (!key) return;
@@ -116,6 +147,9 @@
       {updateReady}
       oninstall={() => void pwa.install.prompt()}
       onupdate={() => pwa.updates.apply()}
+      canContinue={kept !== null}
+      oncontinue={() => kept && go(nav.continueMatch(screen, kept))}
+      {dropped}
     />
   {:else if screen.kind === 'newGame'}
     <NewGame
@@ -128,10 +162,15 @@
       onname={(i, name) => go(nav.chooseName(screen, i, name))}
       onnext={() => go(nav.next(screen))}
       onback={() => go(nav.back(screen))}
-      onstart={() => go(nav.start(screen))}
+      onstart={() => go(nav.start(screen, kept !== null))}
+    />
+    <NewGameQuestion
+      open={screen.asking}
+      match={kept ? keptMatch(kept) : ''}
+      onstart={() => go(nav.start(screen, true))}
+      oncancel={() => go(nav.cancelStart(screen))}
     />
   {:else if view}
     <MatchScreen {view} {selection} {act} onmenu={toMenu} />
-    <LeaveMatch open={screen.leaving} onstay={() => go(nav.stay(screen))} onleave={() => go(nav.leave(screen))} />
   {/if}
 </div>

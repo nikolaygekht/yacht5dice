@@ -1,27 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETUP, type Setup } from '../../src/menu/setup';
+import type { MatchRecord } from '../../src/save/record';
 import {
   MENU,
   back,
+  cancelStart,
   chooseMode,
   chooseName,
   chooseOpponent,
   choosePlayers,
   chooseRules,
-  leave,
+  continueMatch,
   matchOf,
   menu,
   newGame,
   next,
   start,
-  stay,
   type Screen,
 } from '../../src/navigation';
 
 const solo: Setup = { ...DEFAULT_SETUP, mode: 'freeGame', rules: 'color', opponent: 'tema' };
 const battle: Setup = { ...DEFAULT_SETUP, mode: 'battle', rules: 'classic', opponent: 'iris' };
-const fresh = (setup: Setup = DEFAULT_SETUP, step: 'modeRules' | 'opponent' = 'modeRules'): Screen => ({ kind: 'newGame', step, setup });
-const playing = (setup: Setup = battle, leaving = false): Screen => ({ kind: 'match', setup, leaving });
+const fresh = (setup: Setup = DEFAULT_SETUP, step: 'modeRules' | 'opponent' = 'modeRules', asking = false): Screen => ({ kind: 'newGame', step, setup, asking });
+const playing = (setup: Setup = battle, from: MatchRecord | null = null): Screen => ({ kind: 'match', setup, from });
+const kept: MatchRecord = { format: 1, setup: solo, seed: 3, acts: [{ kind: 'roll', keep: 0 }] };
 
 describe('navigation — from the menu (D-041)', () => {
   it('New game opens on the defaults', () => {
@@ -74,9 +76,17 @@ describe('navigation — the new game (P-4)', () => {
   });
 
   it('Start plays the setup chosen, from either step', () => {
-    expect(start(fresh(battle))).toEqual(playing(battle));
-    expect(start(fresh(battle, 'opponent'))).toEqual(playing(battle));
-    expect(start(fresh(solo))).toEqual(playing(solo));
+    expect(start(fresh(battle), false)).toEqual(playing(battle));
+    expect(start(fresh(battle, 'opponent'), false)).toEqual(playing(battle));
+    expect(start(fresh(solo), false)).toEqual(playing(solo));
+  });
+
+  it('while a match is kept, Start asks first; Start again plays, Cancel goes back (D-047)', () => {
+    const asked = start(fresh(battle, 'opponent'), true);
+    expect(asked).toEqual(fresh(battle, 'opponent', true));
+    expect(start(asked, true)).toEqual(playing(battle));
+    expect(cancelStart(asked)).toEqual(fresh(battle, 'opponent'));
+    expect(cancelStart(fresh())).toEqual(fresh());
   });
 
   it('none of the new game’s moves act outside it', () => {
@@ -88,38 +98,29 @@ describe('navigation — the new game (P-4)', () => {
       expect(chooseName(screen, 0, 'Anna')).toBe(screen);
       expect(next(screen)).toBe(screen);
       expect(back(screen)).toBe(screen);
-      expect(start(screen)).toBe(screen);
+      expect(start(screen, true)).toBe(screen);
+      expect(cancelStart(screen)).toBe(screen);
     }
   });
 });
 
-describe('navigation — leaving the match (D-041)', () => {
-  it('a match named by the address starts with no question open', () => {
+describe('navigation — the match, kept (D-047)', () => {
+  it('a match named by the address is a new one', () => {
     expect(matchOf(solo)).toEqual(playing(solo));
   });
 
-  it('Menu mid-match asks first; Stay keeps the match, Leave goes to the menu', () => {
-    const asked = menu(playing(), false);
-    expect(asked).toEqual(playing(battle, true));
-    expect(stay(asked)).toEqual(playing());
-    expect(leave(asked)).toBe(MENU);
+  it('Menu goes straight back, mid-match or at its end: the match is kept', () => {
+    expect(menu(playing())).toBe(MENU);
   });
 
-  it('Menu once the match is over goes straight back', () => {
-    expect(menu(playing(), true)).toBe(MENU);
+  it('Continue opens the kept match, with its own setup', () => {
+    expect(continueMatch(MENU, kept)).toEqual(playing(solo, kept));
   });
 
-  it('Stay and Leave do nothing with no question open', () => {
-    const screen = playing();
-    expect(stay(screen)).toBe(screen);
-    expect(leave(screen)).toBe(screen);
-    expect(stay(MENU)).toBe(MENU);
-    expect(leave(MENU)).toBe(MENU);
-  });
-
-  it('Menu acts only in a match', () => {
-    expect(menu(MENU, false)).toBe(MENU);
+  it('Menu acts only in a match, Continue only on the menu', () => {
     const screen = fresh();
-    expect(menu(screen, true)).toBe(screen);
+    expect(menu(MENU)).toBe(MENU);
+    expect(menu(screen)).toBe(screen);
+    expect(continueMatch(screen, kept)).toBe(screen);
   });
 });

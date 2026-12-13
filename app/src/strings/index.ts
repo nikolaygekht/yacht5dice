@@ -1,5 +1,7 @@
 import type { BoxId, RulesConfig, Tier } from '@yacht/engine';
+import { rulesConfig } from '../launch';
 import type { ModeName, OpponentId, Who } from '../match/lineUp';
+import type { MatchRecord } from '../save/record';
 import { en } from './en';
 
 /** A key of the string table. Another language is a table typed `Record<StringKey, string>`. */
@@ -70,4 +72,19 @@ const UPPER_FACE = { aces: 1, twos: 2, threes: 3, fours: 4, fives: 5, sixes: 6 }
 /** A seat's name: a person's as typed face to face, else "You"; a bot's, in full or short. */
 export function whoName(who: Who, length: 'full' | 'short' = 'full'): string {
   return who.kind === 'bot' ? opponentName(who.id, length) : (who.name ?? t('player.you'));
+}
+
+/** The kept match in words (D-047): "Battle vs Margo, turn 8 of 17". */
+export function keptMatch(record: MatchRecord): string {
+  const { setup, acts } = record;
+  const bot = setup.mode !== 'freeGame';
+  const seats = bot || setup.players === 'faceToFace' ? 2 : 1;
+  const rounds = rulesConfig(setup.rules).boxes.length;
+  const writes = acts.filter((a) => a.kind === 'write').length;
+  const what = bot
+    ? t('kept.vs', { mode: modeName(setup.mode), name: opponentName(setup.opponent) })
+    : setup.players === 'faceToFace'
+      ? `${modeName('freeGame')} · ${t('match.faceToFace')}`
+      : modeName('freeGame');
+  return t('kept.turn', { what, turn: Math.min(rounds, Math.floor(writes / seats) + 1), rounds });
 }

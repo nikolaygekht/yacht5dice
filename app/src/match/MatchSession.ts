@@ -5,12 +5,16 @@
 // ends its beats for the rest of that turn. What each write was is the engine's result, a person's
 // and a bot's alike. A session closed — the match left (D-041) — plays no step more and tells no one.
 // Each match plays the line-up in its own turn order: face to face, who moves first is drawn from
-// that match's seed, again on Play again (D-042). The rules are the engine's: a command they refuse
-// throws, and the selection never sends one.
+// that match's seed, again on Play again (D-042). Every action — a roll with the dice it kept, a write
+// — is recorded in order, the bots' too, so the match can be kept and played again from its seed
+// (D-047); a session can start from such actions, and plays on any bot turn they leave due. The rules
+// are the engine's: a command they refuse throws, and the selection never sends one.
 import { Match, TurnController, type ModeRules, type ScoreOption, type TurnPosition, type TurnResult } from '@yacht/engine';
 import type { Decider } from '../bot/Decider';
 import { rulesConfig, type RulesName } from '../launch';
 import type { SeedSource } from '../seed';
+import type { Act } from '../save/record';
+import { keptOf, replay } from '../save/replay';
 import { BotTurnPlayer, type BotTurnScreen } from './BotTurnPlayer';
 import type { BotShown } from './botTurnView';
 import { inTurnOrder, modeRules, profileOf, seatKinds, type LineUp } from './lineUp';
@@ -31,6 +35,8 @@ export interface SessionSetup {
   readonly pace: Pace;
   /** The line-up's mode by default; a test gives a scripted one. */
   readonly mode?: ModeRules;
+  /** A kept match's actions (D-047): played again on the match of `seed` before anything else. */
+  readonly acts?: readonly Act[];
 }
 
 export class MatchSession {
@@ -47,7 +53,10 @@ export class MatchSession {
   #player: BotTurnPlayer;
   /** The bots' turns being played, if any. */
   #playing: Promise<void> = Promise.resolve();
+  /** The match's actions so far, in order (D-047). */
+  #acts: Act[] = [];
 
+  /** Throws — the engine's RuleViolation — if `setup.acts` do not play on this match. */
   constructor(setup: SessionSetup) {
     this.rules = setup.rules;
     this.#setup = setup;
@@ -57,6 +66,16 @@ export class MatchSession {
     this.#turns = new TurnController(this.#match);
     this.#shown = this.#nothingShown();
     this.#player = new BotTurnPlayer(setup.decider, setup.pace);
+    if (setup.acts) {
+      for (const result of replay(this.#turns, setup.acts)) this.#wrote(result, false);
+      this.#acts = [...setup.acts];
+      this.#playing = this.#playBots();
+    }
+  }
+
+  /** The match's actions so far: with its seed, all a kept match needs (D-047). */
+  get acts(): readonly Act[] {
+    return this.#acts;
   }
 
   /** The seed of the match being played. */
@@ -93,9 +112,13 @@ export class MatchSession {
   /** Carries out the command; the listeners are told, and read `view` again. */
   run(command: Command): void {
     switch (command.kind) {
-      case 'roll':
-        (this.#turns.turn ?? this.#turns.begin()).roll();
+      case 'roll': {
+        const rolls = this.#turns.turn ?? this.#turns.begin();
+        const keep = keptOf(rolls.dice);
+        rolls.roll();
+        this.#acts.push({ kind: 'roll', keep });
         break;
+      }
       case 'hold':
         this.#dice().get(command.die).hold();
         break;
@@ -118,6 +141,7 @@ export class MatchSession {
         this.#turns = new TurnController(this.#match);
         this.#shown = this.#nothingShown();
         this.#playing = Promise.resolve();
+        this.#acts = [];
         break;
     }
     this.#tell();
@@ -131,6 +155,7 @@ export class MatchSession {
         this.#shown.bot = bot;
         this.#tell();
       },
+      rolled: (keep) => this.#acts.push({ kind: 'roll', keep }),
       wrote: (result) => this.#wrote(result),
     };
     while (!match.isOver && match.onTurn.kind === 'bot') {
@@ -141,9 +166,10 @@ export class MatchSession {
     }
   }
 
-  /** A turn written: the seat's last write, as the engine says it was. */
-  #wrote({ seat, box, score }: TurnResult): void {
+  /** A turn written: the seat's last write, as the engine says it was; recorded unless replayed. */
+  #wrote({ seat, box, score }: TurnResult, record = true): void {
     this.#shown.last[seat] = { box, score };
+    if (record) this.#acts.push({ kind: 'write', box });
   }
 
   #tell(): void {
