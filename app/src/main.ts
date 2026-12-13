@@ -3,8 +3,9 @@
 // fails, the page deciding from then on — D-030), the factory of a session per match with the real
 // seed source and pace (step 015), the first screen — the menu, or the match the address names
 // (D-041) — mounted on the page; the service worker registered, so the game plays offline (step 021);
-// the kept match, the high scores and your record against each read from IndexedDB before the menu
-// shows (D-047, D-048, D-050). Nothing else constructs a boundary.
+// the kept match, the high scores, your record against each and the settings read from IndexedDB
+// before the menu shows (D-047, D-048, D-050, D-051); the bot's pace read from the settings at each
+// beat. Nothing else constructs a boundary.
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -23,15 +24,14 @@ import { DEFAULT_SETUP, lineUpOf, type Setup } from './menu/setup';
 import { MENU, matchOf } from './navigation';
 import { browserInstall, workerUpdates } from './pwa/sources';
 import { NO_SCORES, parseHighScores } from './save/highScores';
-import { idbStore, noStore, NO_STORE, type ResultStore, type ScoreStore } from './save/MatchStore';
+import { idbStore, noStore, NO_STORE, type ResultStore, type ScoreStore, type SettingsStore } from './save/MatchStore';
 import { parseRecord, type MatchRecord } from './save/record';
 import { NO_RESULTS, parseResults } from './save/results';
 import { ResultBook, ScoreBook } from './save/scoreKeeper';
+import { SettingsBook } from './settings/SettingsBook';
+import { DEFAULT_SETTINGS, beatMs, parseSettings } from './settings/settings';
 import { timerPace } from './match/Pace';
 import { cryptoSeed } from './seed';
-
-/** The beat of a bot's turn on screen (D-028: about 0.7 s, tuned by hand). */
-const BEAT_MS = 700;
 
 const target = document.getElementById('app');
 if (!target) {
@@ -49,7 +49,9 @@ function startWorker(): Worker | null {
 const launch = parseLaunch(location.search);
 const worker = startWorker();
 const decider = new WorkerDecider(worker, new LocalDecider(), () => worker?.terminate());
-const pace = timerPace(BEAT_MS);
+/** Set once the settings are read; until then, D-028's beat. */
+let settingsBook: SettingsBook | null = null;
+const pace = timerPace(() => beatMs(settingsBook?.settings.pace ?? DEFAULT_SETTINGS.pace));
 /** The address's seed plays its own match only, the first one; every other match draws its seed. */
 let seed = launch.start === 'match' ? launch.seed : null;
 
@@ -84,15 +86,20 @@ const persist = () => navigator.storage?.persist?.() ?? Promise.resolve(false);
 const store = typeof indexedDB === 'undefined' ? NO_STORE : idbStore(indexedDB, persist);
 const scoreStore: ScoreStore = typeof indexedDB === 'undefined' ? noStore() : idbStore(indexedDB, persist, 'scores');
 const resultStore: ResultStore = typeof indexedDB === 'undefined' ? noStore() : idbStore(indexedDB, persist, 'results');
+const settingsStore: SettingsStore = typeof indexedDB === 'undefined' ? noStore() : idbStore(indexedDB, persist, 'settings');
 
 void (async () => {
   // both read at once: the first screen waits for the slower, not for the two in turn
-  const [stored, table, record] = await Promise.all([store.load().catch(() => null), scoreStore.load().catch(() => null), resultStore.load().catch(() => null)]);
+  const [stored, table, record, set] = await Promise.all(
+    [store, scoreStore, resultStore, settingsStore].map((s) => s.load().catch(() => null)),
+  );
   const kept = parseRecord(stored);
   const dropped = stored !== null && kept === null; // there was something, and it is no match
   if (dropped) await store.clear().catch(() => {});
   // a table that does not read is started afresh: the first new best writes over it
   const book = new ScoreBook(parseHighScores(table) ?? NO_SCORES, scoreStore);
   const resultBook = new ResultBook(parseResults(record) ?? NO_RESULTS, resultStore);
-  mount(App, { target, props: { start, play, pwa, store, kept, dropped, book, resultBook } });
+  settingsBook = new SettingsBook(parseSettings(set) ?? DEFAULT_SETTINGS, settingsStore);
+  const about = { version: String(import.meta.env.VITE_APP_VERSION ?? ''), built: (import.meta.env.VITE_BUILD_DAY as string | undefined) ?? null };
+  mount(App, { target, props: { start, play, pwa, store, kept, dropped, book, resultBook, settingsBook, about } });
 })();

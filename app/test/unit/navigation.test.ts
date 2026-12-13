@@ -4,7 +4,9 @@ import type { MatchRecord } from '../../src/save/record';
 import {
   MENU,
   answerClear,
+  answerSettings,
   askClear,
+  askSettings,
   back,
   cancelStart,
   chooseMode,
@@ -16,6 +18,7 @@ import {
   highScores,
   opponents,
   playOpponent,
+  settings,
   showOpponent,
   matchOf,
   menu,
@@ -174,5 +177,30 @@ describe('navigation — the opponents (D-050)', () => {
       expect(showOpponent(screen, 'margo')).toBe(screen);
       expect(playOpponent(screen, 'battle')).toBe(screen);
     }
+  });
+});
+
+describe('navigation — Settings (D-051)', () => {
+  const at = (asking: 'scores' | 'results' | 'match' | null = null): Screen => ({ kind: 'settings', asking });
+
+  it('Settings opens from the menu; Back returns', () => {
+    expect(settings(MENU)).toEqual(at());
+    expect(back(at())).toEqual(MENU);
+  });
+
+  it('each clearing asks first; either answer returns to Settings', () => {
+    for (const what of ['scores', 'results', 'match'] as const) {
+      expect(askSettings(at(), what)).toEqual(at(what));
+      expect(answerSettings(at(what))).toEqual(at());
+    }
+  });
+
+  it('nowhere else do they act', () => {
+    for (const screen of [fresh(), playing()]) {
+      expect(settings(screen)).toBe(screen);
+      expect(askSettings(screen, 'scores')).toBe(screen);
+      expect(answerSettings(screen)).toBe(screen);
+    }
+    expect(answerSettings(at())).toEqual(at());
   });
 });

@@ -11,7 +11,8 @@
   import type { BoxView, MatchView, SectionView } from './matchView';
   import { chosenBox, type Input, type Selection } from './selection';
 
-  let { view, selection, act }: { view: MatchView; selection: Selection; act: (input: Input) => void } = $props();
+  /** `hints` off (D-051): an open box shows no number until it is chosen. */
+  let { view, selection, act, hints = true }: { view: MatchView; selection: Selection; act: (input: Input) => void; hints?: boolean } = $props();
 
   const rules = $derived(rulesConfig(view.rules));
   const chosen = $derived(chosenBox(view, selection));
@@ -34,6 +35,7 @@
         return { text: String(state.score), kind: 'written' };
       case 'open':
         if (chosen?.box === b.box) return { text: String(state.score), kind: 'chosen' };
+        if (!hints) return { text: '', kind: 'zero' };
         return state.score > 0 ? { text: `+${state.score}`, kind: 'gain' } : { text: '0', kind: 'zero' };
       case 'closed':
         return { text: '', kind: 'closed' };

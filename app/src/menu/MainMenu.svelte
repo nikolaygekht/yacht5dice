@@ -6,7 +6,7 @@
   // opponents and the modes on the right. Step 021 (D-045): Install under the items, where it can do
   // something — the browser's own prompt, or the iPhone's steps; a new version above them all. High
   // scores open their screen (D-048); Opponents, and full screen's "Your record against each", theirs
-  // (D-050).
+  // (D-050); Settings, theirs (D-051).
   import type { OpponentId } from '../match/lineUp';
   import Portrait from '../portraits/Portrait.svelte';
   import { modeName, opponentName, t, tierName } from '../strings';
@@ -30,8 +30,9 @@
     dropped?: boolean;
     onscores?: () => void;
     onopponents?: () => void;
+    onsettings?: () => void;
   }
-  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {}, canContinue = false, oncontinue = () => {}, dropped = false, onscores = () => {}, onopponents = () => {} }: Props = $props();
+  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {}, canContinue = false, oncontinue = () => {}, dropped = false, onscores = () => {}, onopponents = () => {}, onsettings = () => {} }: Props = $props();
 
   let stepsOpen = $state(false);
   /** The browser's own prompt, or the steps where there is none (D-045). */
@@ -72,8 +73,8 @@
 
     <div class="items">
       {#each ITEMS as item (item.key)}
-        {#if item.key === 'menu.highScores' || item.key === 'menu.opponents'}
-          <button type="button" class="item on" onclick={item.key === 'menu.highScores' ? onscores : onopponents}>
+        {#if item.key !== 'menu.rules'}
+          <button type="button" class="item on" onclick={item.key === 'menu.highScores' ? onscores : item.key === 'menu.opponents' ? onopponents : onsettings}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={item.icon} /></svg>
             <span class="label">{t(item.key)}</span>
           </button>

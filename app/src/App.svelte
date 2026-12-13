@@ -21,6 +21,9 @@
   import NewGame from './menu/NewGame.svelte';
   import HighScores from './menu/HighScores.svelte';
   import Opponents from './menu/Opponents.svelte';
+  import Settings from './menu/Settings.svelte';
+  import { SettingsBook } from './settings/SettingsBook';
+  import { DEFAULT_SETTINGS } from './settings/settings';
   import Question from './menu/Question.svelte';
   import type { Setup } from './menu/setup';
   import * as nav from './navigation';
@@ -48,8 +51,12 @@
     book?: ScoreBook;
     /** Your record against each opponent, as read when the page opened (D-050). */
     resultBook?: ResultBook;
+    /** The settings, as read when the page opened (D-051). */
+    settingsBook?: SettingsBook;
+    /** The version and the day it was built, for Settings' About. */
+    about?: { readonly version: string; readonly built: string | null };
   }
-  let { start, play, pwa = { install: NO_INSTALL, updates: NO_UPDATES }, store = NO_STORE, kept: keptAtStart = null, dropped: droppedAtStart = false, book = new ScoreBook(NO_SCORES, noStore()), resultBook = new ResultBook(NO_RESULTS, noStore()) }: Props = $props();
+  let { start, play, pwa = { install: NO_INSTALL, updates: NO_UPDATES }, store = NO_STORE, kept: keptAtStart = null, dropped: droppedAtStart = false, book = new ScoreBook(NO_SCORES, noStore()), resultBook = new ResultBook(NO_RESULTS, noStore()), settingsBook = new SettingsBook(DEFAULT_SETTINGS, noStore()), about = { version: '', built: null } }: Props = $props();
 
   let kept = $state.raw<MatchRecord | null>(untrack(() => keptAtStart));
   let dropped = $state(untrack(() => droppedAtStart));
@@ -58,6 +65,21 @@
   /** The table as the screens show it: read again after each change the book makes. */
   let scores = $state.raw(untrack(() => book.scores));
   let results = $state.raw(untrack(() => resultBook.results));
+  let settings = $state.raw(untrack(() => settingsBook.settings));
+
+  /** Settings' clearing, once its question is answered Clear (D-051). */
+  function clearing(what: nav.Clearing): void {
+    if (what === 'scores') {
+      book.clear();
+      scores = book.scores;
+    } else if (what === 'results') {
+      resultBook.clear();
+      results = resultBook.results;
+    } else {
+      kept = null;
+      void store.clear().catch(() => {});
+    }
+  }
   /** The match's new best, for its end; null until it sets one. */
   let best = $state.raw<NewBest | null>(null);
 
@@ -181,6 +203,26 @@
       {dropped}
       onscores={() => go(nav.highScores(screen))}
       onopponents={() => go(nav.opponents(screen))}
+      onsettings={() => go(nav.settings(screen))}
+    />
+  {:else if screen.kind === 'settings'}
+    <Settings
+      {settings}
+      has={{ scores: Object.keys(scores).length > 0, results: Object.keys(results).length > 0, match: kept !== null }}
+      match={kept ? keptMatch(kept) : ''}
+      {about}
+      asking={screen.asking}
+      onchange={(changes) => {
+        settingsBook.change(changes);
+        settings = settingsBook.settings;
+      }}
+      onask={(what) => go(nav.askSettings(screen, what))}
+      onconfirm={() => {
+        if (screen.kind === 'settings' && screen.asking) clearing(screen.asking);
+        go(nav.answerSettings(screen));
+      }}
+      oncancel={() => go(nav.answerSettings(screen))}
+      onback={() => go(nav.back(screen))}
     />
   {:else if screen.kind === 'opponents'}
     <Opponents
@@ -225,6 +267,6 @@
       oncancel={() => go(nav.cancelStart(screen))}
     />
   {:else if view}
-    <MatchScreen {view} {selection} {act} onmenu={toMenu} {best} />
+    <MatchScreen {view} {selection} {act} onmenu={toMenu} {best} {settings} />
   {/if}
 </div>

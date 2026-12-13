@@ -45,13 +45,14 @@ const dialog = () => document.querySelector('dialog') as HTMLDialogElement;
 const repeat = (n: number): Script => Array.from({ length: n }, () => [dice('33355'), dice('33355'), dice('33355')]);
 
 describe('the main menu (D-041)', () => {
-  it('opens with New game, High scores and Opponents (D-048, D-050); every other item shown, disabled, "soon"; no Quit', () => {
+  it('opens with New game, High scores, Opponents and Settings (D-048, D-050, D-051); Rules shown, disabled, "soon"; no Quit', () => {
     open();
     expect(heading()).toBe('Yacht Dice Game');
     expect((button('New game') as HTMLButtonElement).disabled).toBe(false);
     expect((button('High scores') as HTMLButtonElement).disabled).toBe(false);
     expect((button('Opponents') as HTMLButtonElement).disabled).toBe(false);
-    for (const item of ['Rules', 'Settings']) {
+    expect((button('Settings') as HTMLButtonElement).disabled).toBe(false);
+    for (const item of ['Rules']) {
       expect((button(`${item} — soon`) as HTMLButtonElement).disabled).toBe(true);
     }
     expect((button('Continue game') as HTMLButtonElement).disabled).toBe(true); // nothing kept (D-047)
@@ -68,7 +69,7 @@ describe('the main menu (D-041)', () => {
 
   it('a disabled item does nothing', async () => {
     open();
-    await fireEvent.click(button('Settings — soon'));
+    await fireEvent.click(button('Rules — soon'));
     expect(heading()).toBe('Yacht Dice Game');
   });
 

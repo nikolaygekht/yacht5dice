@@ -1014,6 +1014,27 @@ two panes merged into one button*: Roll and the confirm are never on the same pa
 **Rejected.** *A screen per opponent*: seven screens to step through for what fits on one. *Every
 match listed*: a record is its sums.
 
+### D-051 · Settings: the bot's pace, the hints, the key line, the data, About
+*2026-12-13*
+
+**Context.** The main menu's Settings was "soon" (D-041). Asked what it should hold, the user took the
+whole proposal.
+
+**Decision.** The user's. Each setting acts at once — no Save — and is kept on the device.
+- **The bot's turn**: Slow, Normal, Fast — a beat of 1.1 s, 0.7 s (D-028's, the default), 0.35 s; the
+  first roll's two beats (D-049) scale with it.
+- **Hints**, each on by default: what each empty box would score ("+N" on the card, D-023's P-3) —
+  off, an open box shows no number until it is chosen, and the button still says what it writes; the
+  three best boxes under the dice ("You can score").
+- **The key line** on full screen (D-026), on by default.
+- **Your data**, each after a question (Cancel focused): clear the high scores, clear your record
+  against each opponent, forget the saved match.
+- **About**: the version and the day it was built, the fonts and their licence (SIL Open Font
+  License).
+
+**Rejected.** *Sound, animation, language*: there is none yet to set (`POLISH`, D-032). *A Save
+button*: a setting that waits to be saved is one more thing to forget.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

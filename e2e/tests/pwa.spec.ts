@@ -58,10 +58,17 @@ test('after a first visit it plays offline: the menu, an address with a match, a
   test.setTimeout(180_000);
   const failed: string[] = [];
   page.on('requestfailed', (r) => failed.push(r.url()));
+  /** The menu shown and its fonts in: a reload before that cancels them, and they would count as failed. */
+  const settled = async (): Promise<void> => {
+    await expect(heading(page)).toHaveText('Yacht Dice Game');
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  };
   await page.goto('./');
+  await settled();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await page.reload(); // now the worker controls the page
   expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+  await settled();
 
   await context.setOffline(true);
   await page.reload();

@@ -8,7 +8,7 @@ import type { MatchSession } from '../match/MatchSession';
 import type { Setup } from '../menu/setup';
 import { NO_SCORES, consider, rowOf, storedScores, type HighScores, type NewBest, type ScoreRow } from './highScores';
 import type { ResultStore, ScoreStore } from './MatchStore';
-import { addResult, resultRowOf, storedResults, type MatchOutcome, type ResultRow, type Results } from './results';
+import { NO_RESULTS, addResult, resultRowOf, storedResults, type MatchOutcome, type ResultRow, type Results } from './results';
 import type { OpponentId } from '../match/lineUp';
 
 export class ScoreBook {
@@ -53,6 +53,12 @@ export class ResultBook {
 
   get results(): Results {
     return this.#results;
+  }
+
+  /** Every opponent's record emptied (after the question — the screen's, D-051). */
+  clear(): void {
+    this.#results = NO_RESULTS;
+    this.#store.save(storedResults(NO_RESULTS)).catch(() => {});
   }
 
   /** A finished match against `opponent` in `row`: counted, saved. */

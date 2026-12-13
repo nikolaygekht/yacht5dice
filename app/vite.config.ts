@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -6,9 +7,16 @@ import { VitePWA } from 'vite-plugin-pwa';
 // The PWA (step 021, BUILD-PLAN §3.3, D-045): the manifest, path-free too, and a service worker that
 // precaches every built file — the bot's worker, the fonts, the portraits — so the game plays offline
 // after its first visit. Our own code registers it (main.ts) and decides when a new version loads:
-// on the main menu, never in a match. No worker in dev.
+// on the main menu, never in a match. No worker in dev. Settings' About (D-051) reads the version and
+// the day the build was made, fixed here when it is built.
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+
 export default defineConfig({
   base: './',
+  define: {
+    'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
+    'import.meta.env.VITE_BUILD_DAY': JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   plugins: [
     svelte(),
     VitePWA({

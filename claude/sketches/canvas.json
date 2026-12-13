@@ -287,6 +287,32 @@
       "w": 1440,
       "x": 19760,
       "y": 1640
+    },
+    "SettingsScreen.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1h · Settings (step 026)",
+      "w": 390,
+      "x": 8450,
+      "y": 0
+    },
+    "SettingsAsk.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1i · Settings: clear your record? (step 026)",
+      "w": 390,
+      "x": 8920,
+      "y": 0
+    },
+    "DeskSettings.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "Full screen 1g · Settings (step 026)",
+      "w": 1440,
+      "x": 21280,
+      "y": 1640
     }
   },
   "createdOnFiles": {
@@ -313,7 +339,7 @@
     },
     "desk": {
       "kind": "title1",
-      "maxW": 21280,
+      "maxW": 22800,
       "text": "Full screen: tablet in landscape and PC",
       "w": 240,
       "x": 0,
@@ -329,7 +355,7 @@
     },
     "screens": {
       "kind": "title1",
-      "maxW": 8380,
+      "maxW": 9320,
       "text": "Phone: the player's path",
       "w": 240,
       "x": 0,
@@ -370,7 +396,10 @@
     "DeskHighScoresClear.dc.html",
     "DeskEndBest.dc.html",
     "OpponentsScreen.dc.html",
-    "DeskOpponents.dc.html"
+    "DeskOpponents.dc.html",
+    "SettingsScreen.dc.html",
+    "SettingsAsk.dc.html",
+    "DeskSettings.dc.html"
   ],
   "pages": [],
   "title": "Yacht Dice Game — interface sketches"

@@ -12,12 +12,22 @@
   import DiceTray from './DiceTray.svelte';
   import MatchEnd from './MatchEnd.svelte';
   import type { NewBest } from '../save/highScores';
+  import { DEFAULT_SETTINGS, type Settings } from '../settings/settings';
   import OpponentPanel from './OpponentPanel.svelte';
   import PlayerPanel from './PlayerPanel.svelte';
   import ScoreCard from './ScoreCard.svelte';
   import ScoreHints from './ScoreHints.svelte';
 
-  let { view, selection, act, onmenu, best = null }: { view: MatchView; selection: Selection; act: (input: Input) => void; onmenu: () => void; best?: NewBest | null } = $props();
+  interface Props {
+    view: MatchView;
+    selection: Selection;
+    act: (input: Input) => void;
+    onmenu: () => void;
+    best?: NewBest | null;
+    /** The hints and the key line, as set (D-051). */
+    settings?: Settings;
+  }
+  let { view, selection, act, onmenu, best = null, settings = DEFAULT_SETTINGS }: Props = $props();
 
   const modeLine = $derived(
     t('match.modeLine', { mode: modeName(view.mode), rules: t(`rules.${view.rules}`) }) + (view.faceToFace ? ` · ${t('match.faceToFace')}` : ''),
@@ -48,7 +58,7 @@
       <h1>{ended ? t('end.title') : t('match.turn', { round: view.round, rounds: view.rounds })}</h1>
       <span class="mode">{modeLine}</span>
     </div>
-    <span class="keys desk-only">{keys}</span>
+    {#if settings.keys}<span class="keys desk-only">{keys}</span>{/if}
   </header>
 
   <div class="layout">
@@ -77,12 +87,12 @@
         <BotTurn bot={view.bot} colored={view.rules === 'color'} debug={view.debug} {act} />
       {:else}
         <DiceTray {view} {selection} {act} />
-        <ScoreHints {view} {act} />
+        {#if settings.bestHints}<ScoreHints {view} {act} />{/if}
       {/if}
     </section>
 
     <section class="card-pane">
-      <ScoreCard {view} {selection} {act} />
+      <ScoreCard {view} {selection} {act} hints={settings.boxHints} />
     </section>
 
     <div class="below">

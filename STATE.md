@@ -1,6 +1,6 @@
 # Project state
 
-**Updated:** 2026-12-13 · **Steps `001-skeleton` to `025-opponents` are committed and pushed; the
+**Updated:** 2026-12-13 · **Steps `001-skeleton` to `026-settings` are committed and pushed; the
 tree is clean. The game is at https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
@@ -12,7 +12,7 @@ tree is clean. The game is at https://home.gekht.us/e/yacht/.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-050** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-051** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -31,7 +31,8 @@ tree is clean. The game is at https://home.gekht.us/e/yacht/.**
   https://home.gekht.us/e/yacht/ (D-046); a match kept, leaving without a question (D-047); high
   scores in six rows, the best score each, clearable (D-048); one button for Roll and Score on full
   screen, a bot's first roll held, a low window, the tiers a line each (D-049); the Opponents
-  screen with your record against each (D-050).
+  screen with your record against each (D-050); Settings — the bot's pace, the hints, the key line,
+  your data, About (D-051).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -202,16 +203,21 @@ tree is clean. The game is at https://home.gekht.us/e/yacht/.**
   by the end's keeper), the screen, the menu's Opponents and "Your record against each". `npm run
   verify` green at the first run (unit 732, integration 294, e2e 114). On the live site; the user
   played it: it works. Committed at the user's word.
+- **Step `026-settings`** (**D-051**): the user took every proposed item; sketches reviewed (Phone
+  1h, 1i; Full screen 1g). Built: the settings and their book, the pace read at each beat, the screen,
+  the match's hints and key line by them, the clearings, About. `pwa.spec.ts`'s flaky offline test
+  fixed at the user's word — it waits for the menu's fonts before its reloads (24 of 24 under load).
+  `npm run verify` green (unit 745, integration 304, e2e 122). On the live site; committed at the
+  user's word, before the Rules screen.
 
 ## 3. Next
 
-- **`pwa.spec.ts`'s flaky offline test** (021's): about 1 run in 9 under load — the user to decide
-  whether to make it wait for the fonts before its reload.
-- **Step 026, Settings** — its items the user's to choose.
+- **Step 027, the Rules screen** — the last "soon" in the menu; a Classic | Color switch (the
+  user's); sketched first. 026 to be played by hand; what it finds is a second commit.
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
   `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`,
   `sim/src/stats.ts`, `choose.ts`, `BotTurnPlayer.ts`, `matchView.ts`, `highScores.ts`,
-  `scoreKeeper.ts`, `results.ts` (D-018).
+  `scoreKeeper.ts`, `results.ts`, `settings.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
   playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
   (`BUILD-PLAN.md` §7).
