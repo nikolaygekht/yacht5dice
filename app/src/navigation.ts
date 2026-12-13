@@ -3,7 +3,8 @@
 // opponent), its Start asking first while a match is kept (D-047); the match — a new one, or the kept
 // one continued — left without a question, since it is kept (D-047); the high scores, cleared after a
 // question (D-048); the opponents, one shown at a time, a new game started from one (D-050). A move
-// that does not apply where one is changes nothing. Settings, each clearing asked first (D-051). The match itself is the session's; this knows only that one is played.
+// that does not apply where one is changes nothing. Settings, each clearing asked first (D-051); the
+// rules, one set at a time (D-052). The match itself is the session's; this knows only that one is played.
 import { DEFAULT_SETUP, NAME_MAX, againstBot, isAvailable, type MenuMode, type Players, type Setup } from './menu/setup';
 import { OPPONENTS, type OpponentId } from './match/lineUp';
 import type { RulesName } from './launch';
@@ -18,7 +19,8 @@ export type Screen =
   | { readonly kind: 'match'; readonly setup: Setup; /** The kept match it continues; null for a new one. */ readonly from: MatchRecord | null }
   | { readonly kind: 'scores'; /** Clear asked first (D-048). */ readonly asking: boolean }
   | { readonly kind: 'opponents'; /** The one whose card is shown (D-050). */ readonly shown: OpponentId }
-  | { readonly kind: 'settings'; /** The clearing asked first (D-051); none while none is. */ readonly asking: Clearing | null };
+  | { readonly kind: 'settings'; /** The clearing asked first (D-051); none while none is. */ readonly asking: Clearing | null }
+  | { readonly kind: 'rules'; /** The rule set shown (D-052). */ readonly rules: RulesName };
 
 /** What Settings can clear (D-051). */
 export type Clearing = 'scores' | 'results' | 'match';
@@ -83,6 +85,16 @@ export function playOpponent(screen: Screen, mode: 'battle' | 'duplicate'): Scre
   return { kind: 'newGame', step: 'modeRules', setup: { ...DEFAULT_SETUP, mode, opponent: screen.shown }, asking: false };
 }
 
+/** From the menu: the rules, Classic first (D-052). */
+export function rulesScreen(screen: Screen): Screen {
+  return screen.kind === 'menu' ? { kind: 'rules', rules: 'classic' } : screen;
+}
+
+/** The switch: the other rule set. */
+export function showRules(screen: Screen, rules: RulesName): Screen {
+  return screen.kind === 'rules' ? { kind: 'rules', rules } : screen;
+}
+
 /** From the menu: Settings (D-051). */
 export function settings(screen: Screen): Screen {
   return screen.kind === 'menu' ? { kind: 'settings', asking: null } : screen;
@@ -115,7 +127,7 @@ export function answerClear(screen: Screen): Screen {
 
 /** Back one step of the new game, or from it — or from the high scores or the opponents — to the menu. */
 export function back(screen: Screen): Screen {
-  if (screen.kind === 'scores' || screen.kind === 'opponents' || screen.kind === 'settings') return MENU;
+  if (screen.kind === 'scores' || screen.kind === 'opponents' || screen.kind === 'settings' || screen.kind === 'rules') return MENU;
   if (screen.kind !== 'newGame') return screen;
   return screen.step === 'opponent' ? { ...screen, step: 'modeRules' } : MENU;
 }

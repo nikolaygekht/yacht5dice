@@ -313,6 +313,32 @@
       "w": 1440,
       "x": 21280,
       "y": 1640
+    },
+    "RulesScreen.dc.html": {
+      "h": 2000,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1j · Rules: Classic (step 027, scrolling)",
+      "w": 390,
+      "x": 9390,
+      "y": 0
+    },
+    "RulesColor.dc.html": {
+      "h": 2300,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Phone 1k · Rules: Color (step 027, scrolling)",
+      "w": 390,
+      "x": 9860,
+      "y": 0
+    },
+    "DeskRules.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Full screen 1h · Rules (step 027)",
+      "w": 1440,
+      "x": 22800,
+      "y": 1640
     }
   },
   "createdOnFiles": {
@@ -339,7 +365,7 @@
     },
     "desk": {
       "kind": "title1",
-      "maxW": 22800,
+      "maxW": 24320,
       "text": "Full screen: tablet in landscape and PC",
       "w": 240,
       "x": 0,
@@ -355,7 +381,7 @@
     },
     "screens": {
       "kind": "title1",
-      "maxW": 9320,
+      "maxW": 10260,
       "text": "Phone: the player's path",
       "w": 240,
       "x": 0,
@@ -399,7 +425,10 @@
     "DeskOpponents.dc.html",
     "SettingsScreen.dc.html",
     "SettingsAsk.dc.html",
-    "DeskSettings.dc.html"
+    "DeskSettings.dc.html",
+    "RulesScreen.dc.html",
+    "RulesColor.dc.html",
+    "DeskRules.dc.html"
   ],
   "pages": [],
   "title": "Yacht Dice Game — interface sketches"

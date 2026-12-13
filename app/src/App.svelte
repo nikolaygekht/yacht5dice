@@ -22,6 +22,7 @@
   import HighScores from './menu/HighScores.svelte';
   import Opponents from './menu/Opponents.svelte';
   import Settings from './menu/Settings.svelte';
+  import Rules from './menu/Rules.svelte';
   import { SettingsBook } from './settings/SettingsBook';
   import { DEFAULT_SETTINGS } from './settings/settings';
   import Question from './menu/Question.svelte';
@@ -204,7 +205,10 @@
       onscores={() => go(nav.highScores(screen))}
       onopponents={() => go(nav.opponents(screen))}
       onsettings={() => go(nav.settings(screen))}
+      onrules={() => go(nav.rulesScreen(screen))}
     />
+  {:else if screen.kind === 'rules'}
+    <Rules rules={screen.rules} onswitch={(r) => go(nav.showRules(screen, r))} onback={() => go(nav.back(screen))} />
   {:else if screen.kind === 'settings'}
     <Settings
       {settings}

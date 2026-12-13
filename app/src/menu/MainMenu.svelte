@@ -6,7 +6,7 @@
   // opponents and the modes on the right. Step 021 (D-045): Install under the items, where it can do
   // something — the browser's own prompt, or the iPhone's steps; a new version above them all. High
   // scores open their screen (D-048); Opponents, and full screen's "Your record against each", theirs
-  // (D-050); Settings, theirs (D-051).
+  // (D-050); Settings, theirs (D-051); Rules, theirs (D-052) — nothing is "soon" any more.
   import type { OpponentId } from '../match/lineUp';
   import Portrait from '../portraits/Portrait.svelte';
   import { modeName, opponentName, t, tierName } from '../strings';
@@ -15,7 +15,6 @@
   import Logo from './Logo.svelte';
   import { opponentCards } from './opponents';
   import { MODES } from './setup';
-  import Soon from './Soon.svelte';
 
   interface Props {
     onnew: (opponent: OpponentId | null) => void;
@@ -31,8 +30,9 @@
     onscores?: () => void;
     onopponents?: () => void;
     onsettings?: () => void;
+    onrules?: () => void;
   }
-  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {}, canContinue = false, oncontinue = () => {}, dropped = false, onscores = () => {}, onopponents = () => {}, onsettings = () => {} }: Props = $props();
+  let { onnew, install = null, updateReady = false, oninstall = () => {}, onupdate = () => {}, canContinue = false, oncontinue = () => {}, dropped = false, onscores = () => {}, onopponents = () => {}, onsettings = () => {}, onrules = () => {} }: Props = $props();
 
   let stepsOpen = $state(false);
   /** The browser's own prompt, or the steps where there is none (D-045). */
@@ -51,6 +51,12 @@
     { key: 'menu.rules', icon: 'M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7M8 11h5' },
     { key: 'menu.settings', icon: 'M15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1' },
   ] as const;
+  const OPENS: Record<(typeof ITEMS)[number]['key'], () => void> = {
+    'menu.highScores': () => onscores(),
+    'menu.opponents': () => onopponents(),
+    'menu.rules': () => onrules(),
+    'menu.settings': () => onsettings(),
+  };
 </script>
 
 <main class="menu">
@@ -73,18 +79,10 @@
 
     <div class="items">
       {#each ITEMS as item (item.key)}
-        {#if item.key !== 'menu.rules'}
-          <button type="button" class="item on" onclick={item.key === 'menu.highScores' ? onscores : item.key === 'menu.opponents' ? onopponents : onsettings}>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={item.icon} /></svg>
-            <span class="label">{t(item.key)}</span>
-          </button>
-        {:else}
-          <button type="button" class="item" disabled aria-label={t('menu.soonLabel', { item: t(item.key) })}>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={item.icon} /></svg>
-            <span class="label">{t(item.key)}</span>
-            <Soon />
-          </button>
-        {/if}
+        <button type="button" class="item on" onclick={OPENS[item.key]}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={item.icon} /></svg>
+          <span class="label">{t(item.key)}</span>
+        </button>
       {/each}
     </div>
 

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rules — full screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
+p{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1100px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; padding: 36px 72px 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 22px 72px">
+
+  <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 20px">
+    <a href="DeskMenu.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 2px solid #1F2A44; border-radius: 12px; background: #FFFDF8; font-weight: 600"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round"><path d="M15 5l-7 7 7 7"></path></svg> Menu</a>
+    <h1 style="margin: 0; font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 40px">Rules</h1>
+  </div>
+  <div style="grid-column: 1; max-width: 360px">
+  <!-- D-052: one rule set at a time -->
+  <div role="radiogroup" style="display: flex; gap: 8px">
+    <button onClick="{{pickClassic}}" style="{{classicStyle}}">Classic</button>
+    <button onClick="{{pickColor}}" style="{{colorStyle}}">Color</button>
+  </div>
+  </div>
+
+  <div style="grid-column: 1; display: flex; flex-direction: column; gap: 20px">
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">A turn</span>
+    <sc-for list="{{turn}}" as="x" hint-placeholder-count="4"><p style="font-size: 16px; line-height: 1.45">· {{x.text}}</p></sc-for>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">Bonuses</span>
+    <sc-for list="{{bonuses}}" as="b" hint-placeholder-count="2"><p style="font-size: 16px; line-height: 1.45"><b>{{b.name}}</b> {{b.text}}</p></sc-for>
+  </section>
+  <!-- D-052: the Joker in steps, with its example on dice -->
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">The Joker — a second Yacht goes anywhere</span>
+    <p style="font-size: 16px; line-height: 1.45">{{jokerLead}}</p>
+    <span style="display: flex; gap: 3px">
+      <sc-for list="{{jokerDice}}" as="d" hint-placeholder-count="5"><span style="{{d.style}}"><sc-for list="{{d.pips}}" as="p" hint-placeholder-count="9"><span style="{{p.style}}"></span></sc-for></span></sc-for>
+    </span>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{jokerSteps}}" as="j" hint-placeholder-count="5"><span style="padding: 4px 10px; border-radius: 999px; background: #FFFDF8; border: 2px solid #1F2A44; font-size: 13px"><b>{{j.box}}</b> {{j.pts}}</span></sc-for>
+    </div>
+    <p style="font-size: 16px; line-height: 1.45; color: #5A6175">{{jokerBonus}}</p>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">Ways to play</span>
+    <sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><p style="font-size: 16px; line-height: 1.45"><b>{{m.name}}.</b> {{m.text}}</p></sc-for>
+  </section>
+  </div>
+  <div style="grid-column: 2; grid-row: 2 / 4">
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175">The scorecard — with an example each</span>
+    <div style="display: flex; flex-direction: column; background: #FFFDF8; border: 2px solid #1F2A44; border-radius: 16px; overflow: hidden">
+      <sc-for list="{{card}}" as="s" hint-placeholder-count="2">
+        <div style="padding: 7px 14px 4px; background: #F4EFE6; border-top: 1px solid #E2DACB; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #5A6175; font-size: 11px">{{s.title}}</div>
+        <sc-for list="{{s.boxes}}" as="b" hint-placeholder-count="6">
+          <!-- D-052: the box, what it asks, five dice that fit it and what they score -->
+          <div style="display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 6px 14px; border-top: 1px solid #E2DACB; font-size: 15px">
+            <span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+              <span style="font-weight: 700">{{b.name}}</span>
+              <span style="font-size: 13px; color: #5A6175">{{b.asks}}</span>
+            </span>
+            <span style="display: flex; gap: 3px; flex: none">
+              <sc-for list="{{b.dice}}" as="d" hint-placeholder-count="5">
+                <span style="display: flex; flex-direction: column; align-items: center; gap: 1px">
+                  <span style="{{d.style}}"><sc-for list="{{d.pips}}" as="p" hint-placeholder-count="9"><span style="{{p.style}}"></span></sc-for></span>
+                  <span style="font-size: 8px; line-height: 1; color: #5A6175">{{d.sym}}</span>
+                </span>
+              </sc-for>
+            </span>
+            <b style="flex: none; width: 34px; text-align: right; font-family: Unbounded, Inter, sans-serif; font-size: 15px">{{b.score}}</b>
+          </div>
+        </sc-for>
+      </sc-for>
+    </div>
+  </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rules":{"editor":"enum","options":["classic","color"],"default":"classic"},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { rules: props.rules ?? 'classic' };
+  }
+  renderVals() {
+    const color = (this.state && this.state.rules) === 'color';
+    const turns = color ? 17 : 13;
+    const tab = (on) => 'flex:1;min-height:44px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;' +
+      (on ? 'background:#1F2A44;color:#FFFDF8;border:2px solid #1F2A44;' : 'background:transparent;color:#1F2A44;border:2px solid #CFC6B6;');
+    // [name, what it asks, example faces, example colors, what the example scores — the engine's, in the game]
+    const sections = [
+      { title: 'Upper section', boxes: [['Aces', 'total of 1s', '11341', 'rgbgr', 3], ['Twos', 'total of 2s', '22526', 'bgrrb', 6], ['Threes', 'total of 3s', '33316', 'grbrg', 9], ['Fours', 'total of 4s', '44244', 'rrgbb', 16], ['Fives', 'total of 5s', '55125', 'bgbrr', 15], ['Sixes', 'total of 6s', '66631', 'grrgb', 18]] },
+      { title: 'Lower section', boxes: [['Three of a Kind', '3 alike · total of all dice', '44426', 'rbgbr', 20], ['Four of a Kind', '4 alike · total of all dice', '55553', 'grbbr', 23], ['Full House', '3 + 2 · 25', '33366', 'rgbgr', 25], ['Small Straight', '4 in a row · 30', '12346', 'bgrbr', 30], ['Large Straight', '5 in a row · 40', '23456', 'rgrbg', 40], ['Yacht', '5 alike · 50', '66666', 'bgrrg', 50], ['Chance', 'total of all dice', '13456', 'grbgr', 19]] }
+    ].concat(color ? [{ title: 'Color', boxes: [['● Red Flush', '5 red · 35', '25163', 'rrrrr', 35], ['▲ Green Flush', '5 green · 35', '41526', 'ggggg', 35], ['■ Blue Flush', '5 blue · 35', '63214', 'bbbbb', 35], ['Color Full House', '3 + 2 by color · 15', '15264', 'rrrbb', 15]] }] : []);
+    const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    const BG = { r: '#C8392F', g: '#2E7D4F', b: '#2C5BB8' };
+    const SYM = { r: '●', g: '▲', b: '■' };
+    const die = (face, c) => ({
+      sym: color ? SYM[c] : '',
+      style: 'box-sizing:border-box;width:24px;height:24px;padding:4px;border-radius:5px;border:1.5px solid #1F2A44;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);background:' + (color ? BG[c] : '#FFFDF8') + ';',
+      pips: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ style: PIPS[face].indexOf(k) >= 0 ? 'width:4px;height:4px;border-radius:50%;justify-self:center;align-self:center;background:' + (color ? '#FFFDF8' : '#1F2A44') + ';' : '' }))
+    });
+    const card = sections.map((s) => ({ title: s.title, boxes: s.boxes.map(([name, asks, faces, colors, score]) => ({ name, asks, score: '= ' + score, dice: faces.split('').map((f, i) => die(Number(f), colors[i])) })) }));
+    const turn = [
+      'Roll the five dice — up to three times a turn.',
+      'Between rolls, tap a die to hold it; the others roll again. A held die can be let go.',
+      'After any roll, write the dice in one empty box. If they do not fit it, it scores 0.',
+      'Each box is filled once: ' + turns + ' turns. The highest Grand total wins; equal totals share a place.'
+    ].concat(color ? ['Each die also has a color — red ●, green ▲, blue ■ — rolled with its number. A held die keeps both.'] : []);
+    const bonuses = [
+      ['Upper bonus', '+35 when the upper boxes reach 63.'],
+      ['Yacht bonus', '+100 for every further Yacht while Yacht holds 50.']
+    ].concat(color ? [['Color Yacht bonus', '+100 for a Yacht of one color — with Yacht holding 50, or written there this turn.']] : [])
+      .map(([name, text]) => ({ name, text }));
+    return {
+      classicStyle: tab(!color), colorStyle: tab(color),
+      pickClassic: () => this.setState({ rules: 'classic' }), pickColor: () => this.setState({ rules: 'color' }),
+      card, turn: turn.map((text) => ({ text })), bonuses,
+      jokerLead: 'You roll a Yacht, but your Yacht box is already filled — with 50 or with 0. The roll still goes in a box: any empty one you like, and it counts in full, as if the dice were what that box needs. Five 4s, for example:',
+      jokerDice: [4, 4, 4, 4, 4].map((f) => die(f, 'g')),
+      jokerSteps: [['Sixes', '30'], ['Aces', '5'], ['Full House', '25'], ['Large Straight', '40'], ['Chance', '20']].concat(color ? [['a Flush', '35'], ['Color Full House', '15']] : []).map(([box, pts]) => ({ box, pts })),
+      jokerBonus: 'The +100 Yacht bonus is not written in a box: it goes on the card’s own Yacht bonus row and counts in the Lower total — only while your Yacht box holds 50.',
+      modes: [
+        { name: 'Free game', text: 'Solo for a high score, or two people face to face on one device.' },
+        { name: 'Battle', text: 'You against one opponent, each rolling your own dice.' },
+        { name: 'Duplicate', text: 'You and one opponent get the same dice: skill decides, not luck.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

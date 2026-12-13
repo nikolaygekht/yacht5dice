@@ -158,6 +158,26 @@ export const en = {
   'how.margo': 'Plays like Frank, with an eye on the score: behind, she raises the risk; ahead, she takes the sure thing. Strong in both rule sets.',
   'how.magistr': 'Weighs every roll to the end of the match and keeps track of the score. The one the others are measured against.',
 
+  // The Rules screen (D-052, GAME-DESIGN §1–7): every number a parameter, from the rules config.
+  'rules.title': 'Rules',
+  'rules.turn': 'A turn',
+  'rules.turn1': 'Roll the five dice — up to three times a turn.',
+  'rules.turn2': 'Between rolls, tap a die to hold it; the others roll again. A held die can be let go.',
+  'rules.turn3': 'After any roll, write the dice in one empty box. If they do not fit it, it scores 0.',
+  'rules.turn4': 'Each box is filled once: {turns} turns. The highest Grand total wins; equal totals share a place.',
+  'rules.turnColor': 'Each die also has a color — red ●, green ▲, blue ■ — rolled with its number. A held die keeps both.',
+  'rules.card': 'The scorecard — with an example each',
+  'rules.bonuses': 'Bonuses',
+  'rules.upperBonus': '+{points} when the upper boxes reach {threshold}.',
+  'rules.yachtBonus': '+{points} for every further Yacht while Yacht holds {yacht}.',
+  'rules.colorYachtBonus': '+{points} for a Yacht of one color — with Yacht holding {yacht}, or written there this turn.',
+  'rules.joker': 'The Joker — a second Yacht goes anywhere',
+  'rules.jokerLead': 'You roll a Yacht, but your Yacht box is already filled — with {yacht} or with 0. The roll still goes in a box: any empty one you like, and it counts in full, as if the dice were what that box needs. Five 4s, for example:',
+  'rules.jokerFlush': 'a Flush',
+  'rules.jokerBonus': 'The +{points} Yacht bonus is not written in a box: it goes on the card’s own Yacht bonus row and counts in the Lower total — only while your Yacht box holds {yacht}.',
+  'rules.modes': 'Ways to play',
+  'rules.dice': 'Example: {dice}',
+
   // Settings (D-051).
   'settings.title': 'Settings',
   'settings.pace': 'The bot’s turn',

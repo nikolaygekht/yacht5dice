@@ -34,12 +34,14 @@ P-4 (the new-game screens) is adopted, with the menus' other rules, in D-041 (st
 
 | # | Screen | File | Contents |
 |---|--------|------|----------|
-| 1 | Main menu | `Main.dc.html` | *Yacht Dice Game* logo; Continue game, disabled "soon"; New game; High scores (enabled since step 023, D-048) / Opponents (step 025, D-050) / Settings (step 026, D-051) / Rules, disabled "soon" (D-041); a strip of portraits — one opens the new game as a Battle against them |
+| 1 | Main menu | `Main.dc.html` | *Yacht Dice Game* logo; Continue game, disabled "soon"; New game; High scores (enabled since step 023, D-048) / Opponents (step 025, D-050) / Settings (step 026, D-051) / Rules (step 027, D-052) — none "soon" any more (D-041); a strip of portraits — one opens the new game as a Battle against them |
 | 1b | Main menu: install, a new version | `MainInstall.dc.html` | step 021, D-045. "Install the game — plays offline, opens like an app" under the other items: only where it can do something (the browser's own prompt, or the iPhone's steps), gone once installed. "A new version is ready" with Restart at the top — on the main menu only, never in a match |
 | 1c | Install on iPhone or iPad | `InstallSteps.dc.html` | step 021, D-045. A modal over the menu: tap Share in Safari's toolbar, choose Add to Home Screen, tap Add — with a picture of the toolbar, Share ringed; Got it has the focus, Esc closes |
 | 1d | Main menu: a match kept | `MainContinue.dc.html` | step 022, D-047. Continue game enabled — a plain item — when a match is kept; with none, disabled without "soon". A kept match that no longer plays (a new build changed the game) is dropped, and the menu says so once under Continue |
 | 1e | High scores | `HighScores.dc.html` | step 023, D-048. Back; one line on what counts; six rows — Solo, Battle, Duplicate, each Classic and Color — a row its mode's badge, its name, its rules with their dice and its best Grand total; a row with no game yet dashed, "—", "no game yet"; Clear high scores at the bottom, disabled while every row is empty. Tweaks → variant: scores / empty / ask |
 | 1f | High scores: clear? | `HighScoresClear.dc.html` | step 023, D-048. Clear asks: "Clear high scores? Your best score in every mode will be lost." Clear / Cancel, Cancel focused, Esc cancels |
+| 1j | Rules: Classic | `RulesScreen.dc.html` | step 027, D-052. Back; Classic \| Color; a turn (up to three rolls, holding, one box a turn, 0 if the dice do not fit, the turns, the winner and ties); the scorecard — every box, what it asks and an example on five drawn dice with what it scores; the bonuses; the Joker; the ways to play. Every number from the rules config. Scrolls |
+| 1k | Rules: Color | `RulesColor.dc.html` | step 027, D-052. As 1j with Color: the dice's colors (● ▲ ■) — the examples' dice colored, a symbol under each — the four color boxes, the Color Yacht bonus, the Joker reaching the color boxes |
 | 1h | Settings | `SettingsScreen.dc.html` | step 026, D-051. Back; the bot's turn — Slow / Normal / Fast, and how long a step is; hints — switches for what each box would score ("+N"), the best boxes ("You can score"), the key line (full screen); your data — clear the high scores, clear your record against each, forget the saved match, each asking first; About — the version, the build's day, the fonts and their licence. Each acts at once |
 | 1i | Settings: clear your record? | `SettingsAsk.dc.html` | step 026, D-051. "Clear your record? Your wins, losses and best scores against every opponent will be lost." Clear / Cancel, Cancel focused — the high scores' and the saved match's questions the same, in their words |
 | 1g | Opponents | `OpponentsScreen.dc.html` | step 025, D-050. Back; the chosen opponent's card — portrait, name, role, tiers in Classic and Color, how they play, your record (Battle and Duplicate × Classic and Color: won–lost[–drawn] and your best, or "no game yet"), Battle → and Duplicate → to a new game against them; the seven below, a tap chooses one |
@@ -70,6 +72,7 @@ is used, in a centred column up to 560 px wide (D-039).
 | 1c | Main menu: a match kept | `DeskMenuContinue.dc.html` | step 022, D-047. Continue game enabled on the right, as on the phone |
 | 1d | High scores | `DeskHighScores.dc.html` | step 023, D-048. As the menu: on the left Menu, the title, what counts and Clear high scores; on the right the six rows, as on the phone. Tweaks → variant: scores / empty / ask |
 | 1e | High scores: clear? | `DeskHighScoresClear.dc.html` | step 023, D-048. The question over the screen, as on the phone |
+| 1h | Rules | `DeskRules.dc.html` | step 027, D-052. Menu and the title; the switch, a turn, the bonuses, the Joker and the ways to play on the left; the scorecard on the right |
 | 1g | Settings | `DeskSettings.dc.html` | step 026, D-051. Menu and the title; the bot's turn and the hints on the left, your data and About on the right |
 | 1f | Opponents | `DeskOpponents.dc.html` | step 025, D-050. Menu and the title; the seven on the left, two columns, each with its tiers; the chosen one's card on the right, as on the phone. The menu's Opponents item and "Your record against each" open it |
 | 2 | New game | `DeskSetup.dc.html` | one screen (P-4, D-041): 1 · Mode, 2 · Rules, 3 · Opponent (Battle, Duplicate) or Players (Free game: solo or face to face with two names, D-042); summary and Start at the bottom |
@@ -145,7 +148,7 @@ The portraits are our own flat vector art; nothing in common with the reference 
 
 ## 5. Not in the sketches
 
-- The Rules screen, Duplicate mode in play.
+- Duplicate mode in play.
 - Roll animation, sound, situational bot lines (one static line is shown).
 - Phone in landscape. Widths between phone and full screen are set by D-039, not drawn.
 - The sketches' rendering has not been checked automatically — review by eye on the canvas.

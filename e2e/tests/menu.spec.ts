@@ -36,7 +36,7 @@ async function skipBotTurns(page: Page): Promise<void> {
 test('a bare address opens the main menu; a solo Color match plays to its end and Menu goes back', async ({ page }) => {
   await page.goto('./');
   await expect(heading(page)).toHaveText('Yacht Dice Game');
-  await expect(page.getByRole('button', { name: 'Rules — soon' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Rules' })).toBeEnabled(); // nothing "soon" any more (D-052)
 
   await page.getByRole('button', { name: 'New game' }).click();
   await choose(page, 'Free game');

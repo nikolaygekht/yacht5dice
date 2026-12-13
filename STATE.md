@@ -1,8 +1,7 @@
 # Project state
 
-**Updated:** 2026-12-13 · **Steps `001-skeleton` to `026-settings` and `028-free-joker` are committed
-and pushed; uncommitted: step `027-rules`, built and on the website, its commit next. The game is at
-https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-13 · **Steps `001-skeleton` to `028-free-joker` are committed and pushed; the
+tree is clean. The game is at https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -33,7 +32,7 @@ https://home.gekht.us/e/yacht/.**
   scores in six rows, the best score each, clearable (D-048); one button for Roll and Score on full
   screen, a bot's first roll held, a low window, the tiers a line each (D-049); the Opponents
   screen with your record against each (D-050); Settings — the bot's pace, the hints, the key line,
-  your data, About (D-051); the Joker free (D-053).
+  your data, About (D-051); the Rules screen, Classic | Color, its numbers from the rules (D-052); the Joker free (D-053).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -221,7 +220,7 @@ https://home.gekht.us/e/yacht/.**
   `sim check` passes in both modes (Classic 234 s, Color 3141 s, the Magister 333.9 in Color);
   `sim dominance` 0 in both (61 630 and 77 305 holds).
 - 027 and 028: `npm run verify` green (unit 757, integration 306, e2e 128); on the live site;
-  committed at the user's word, 028 first, then 027.
+  committed at the user's word, 028 first.
 
 ## 3. Next
 

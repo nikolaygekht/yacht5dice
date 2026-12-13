@@ -1035,6 +1035,25 @@ whole proposal.
 **Rejected.** *Sound, animation, language*: there is none yet to set (`POLISH`, D-032). *A Save
 button*: a setting that waits to be saved is one more thing to forget.
 
+### D-052 · The Rules screen: one per rule set, switched; its numbers from the rules
+*2026-12-13*
+
+**Context.** The main menu's Rules was the last "soon" (D-041).
+
+**Decision.** The user's.
+- **A Classic | Color switch** at the top; Classic shown first. Below it: a turn; the scorecard, every
+  box with what it asks and **an example on dice** — five dice that fit it and what they score
+  (the user's: rules are learnt from examples); the bonuses; the Joker; the ways to play. Color adds
+  its dice's colors, its four boxes and the Color Yacht bonus; there the examples' dice have colors.
+- **Every number from the rules config** (`GAME-DESIGN.md` §6.2) — the box hints the card already
+  shows, the bonuses' points and threshold, the turns — never written into the text. An example's
+  score is the engine's scoring of its dice, not a number beside them.
+- A phone: one column; full screen: the turn, the bonuses, the Joker and the ways to play on the
+  left, the scorecard on the right.
+
+**Rejected.** *One page, Classic then "what Color adds"*: the user chose the switch. *The hints
+alone, no dice* (the first sketch): the user wanted the combinations shown.
+
 ### D-053 · The Joker is free: any empty box, at full value
 *2026-12-13*
 

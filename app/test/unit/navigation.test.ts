@@ -18,8 +18,10 @@ import {
   highScores,
   opponents,
   playOpponent,
+  rulesScreen,
   settings,
   showOpponent,
+  showRules,
   matchOf,
   menu,
   newGame,
@@ -202,5 +204,20 @@ describe('navigation — Settings (D-051)', () => {
       expect(answerSettings(screen)).toBe(screen);
     }
     expect(answerSettings(at())).toEqual(at());
+  });
+});
+
+describe('navigation — the rules (D-052)', () => {
+  it('Rules opens from the menu on Classic; the switch shows Color; Back returns', () => {
+    expect(rulesScreen(MENU)).toEqual({ kind: 'rules', rules: 'classic' });
+    expect(showRules(rulesScreen(MENU), 'color')).toEqual({ kind: 'rules', rules: 'color' });
+    expect(back({ kind: 'rules', rules: 'color' })).toEqual(MENU);
+  });
+
+  it('nowhere else do they act', () => {
+    for (const screen of [fresh(), playing()]) {
+      expect(rulesScreen(screen)).toBe(screen);
+      expect(showRules(screen, 'color')).toBe(screen);
+    }
   });
 });
