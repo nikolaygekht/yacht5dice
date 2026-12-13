@@ -21,10 +21,7 @@ export class ResultController {
       if (!rules.boxes.includes(box)) {
         throw new RuleViolation('boxNotInMode', `this mode has no box "${box}"`);
       }
-      if (this.card.score(box) !== null) {
-        throw new RuleViolation('boxFilled', `"${box}" is already written`);
-      }
-      throw new RuleViolation('boxNotLegal', `the Joker does not allow "${box}" (§4.4)`);
+      throw new RuleViolation('boxFilled', `"${box}" is already written`); // the only other way out of the legal set (D-053)
     }
     const score = scoreFor(box, roll, this.card, rules);
     const bonuses = bonusesFor(box, roll, this.card, rules);

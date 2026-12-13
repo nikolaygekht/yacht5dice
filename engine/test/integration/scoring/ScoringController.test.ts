@@ -24,10 +24,15 @@ describe('ScoringController — what the roll would score', () => {
     ]);
   });
 
-  it('under the Joker, offers only what the Joker allows', () => {
+  it('under the free Joker, offers every empty box at full value (D-053)', () => {
     const scoring = new ScoringController(colorRules);
     const c = card(colorRules, { yacht: 50 });
-    expect(scoring.options(roll('5 5 5 5 5'), c)).toEqual([{ box: 'fives', score: 25 }]);
+    const options = scoring.options(roll('5r 5g 5b 5r 5g'), c);
+    expect(options.map((o) => o.box)).toEqual(colorRules.boxes.filter((b) => b !== 'yacht'));
+    expect(options).toContainEqual({ box: 'sixes', score: 30 });
+    expect(options).toContainEqual({ box: 'aces', score: 5 });
+    expect(options).toContainEqual({ box: 'largeStraight', score: 40 });
+    expect(options).toContainEqual({ box: 'blueFlush', score: 35 });
   });
 
   it('changes nothing', () => {

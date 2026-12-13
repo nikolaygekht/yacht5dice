@@ -1,7 +1,8 @@
 # Project state
 
-**Updated:** 2026-12-13 · **Steps `001-skeleton` to `026-settings` are committed and pushed; the
-tree is clean. The game is at https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-13 · **Steps `001-skeleton` to `026-settings` and `028-free-joker` are committed
+and pushed; uncommitted: step `027-rules`, built and on the website, its commit next. The game is at
+https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -12,7 +13,7 @@ tree is clean. The game is at https://home.gekht.us/e/yacht/.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-051** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-053** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -32,7 +33,7 @@ tree is clean. The game is at https://home.gekht.us/e/yacht/.**
   scores in six rows, the best score each, clearable (D-048); one button for Roll and Score on full
   screen, a bot's first roll held, a low window, the tiers a line each (D-049); the Opponents
   screen with your record against each (D-050); Settings — the bot's pace, the hints, the key line,
-  your data, About (D-051).
+  your data, About (D-051); the Joker free (D-053).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -209,15 +210,29 @@ tree is clean. The game is at https://home.gekht.us/e/yacht/.**
   fixed at the user's word — it waits for the menu's fonts before its reloads (24 of 24 under load).
   `npm run verify` green (unit 745, integration 304, e2e 122). On the live site; committed at the
   user's word, before the Rules screen.
+- **Step `027-rules`** (**D-052**): a Classic | Color switch (the user's); at the sketch's review the
+  user asked for every combination shown on dice — an example per box, scored by the engine — and
+  found the Joker illogical. Built: the screen, the examples, Rules in the menu (no "soon" left).
+- **Step `028-free-joker`** (**D-053**, the user's): a second Yacht goes in any empty box at full value
+  — an upper box five of its face; the bonuses unchanged, +100 on its own row. The engine's
+  `scoreFor` and `legalBoxes`; `boxNotLegal` gone; the forced-order tests turned round. The bots play
+  it at once and are not recalibrated (the user's). The snapshots of 018 and 013: 72 of 80 matches
+  moved, each first after the deciding bot's Yacht box was filled — rewritten. Measured, 16 workers:
+  `sim check` passes in both modes (Classic 234 s, Color 3141 s, the Magister 333.9 in Color);
+  `sim dominance` 0 in both (61 630 and 77 305 holds).
+- 027 and 028: `npm run verify` green (unit 757, integration 306, e2e 128); on the live site;
+  committed at the user's word, 028 first, then 027.
 
 ## 3. Next
 
-- **Step 027, the Rules screen** — the last "soon" in the menu; a Classic | Color switch (the
-  user's); sketched first. 026 to be played by hand; what it finds is a second commit.
+- **The user plays 026–028 by hand** at https://home.gekht.us/e/yacht/; what it finds is a step of
+  its own.
+- **Recalibrating the bots under the free Joker** (`sim tables`) — not asked for; the measured figures
+  in `GAME-DESIGN.md` §9–§12 were taken under the old Joker.
 - Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
   `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`,
   `sim/src/stats.ts`, `choose.ts`, `BotTurnPlayer.ts`, `matchView.ts`, `highScores.ts`,
-  `scoreKeeper.ts`, `results.ts`, `settings.ts` (D-018).
+  `scoreKeeper.ts`, `results.ts`, `settings.ts`, `rulesText.ts`, `scoring.ts` (D-018).
 - Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
   playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
   (`BUILD-PLAN.md` §7).

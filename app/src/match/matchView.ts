@@ -37,7 +37,7 @@ export type BoxState =
   | { readonly kind: 'written'; readonly score: number }
   /** Writable now: what the roll scores here, and the grand total it would leave. */
   | { readonly kind: 'open'; readonly score: number; readonly totalAfter: number }
-  /** Empty, but not writable now: no roll yet, or the Joker forbids it (GAME-DESIGN §4.4). */
+  /** Empty, but not writable now: no roll yet (the Joker forbids none, D-053). */
   | { readonly kind: 'closed' };
 
 export interface BoxView {

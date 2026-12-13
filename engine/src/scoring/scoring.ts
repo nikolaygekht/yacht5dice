@@ -1,6 +1,7 @@
 // Entity (rule): what a roll scores in a box, which boxes are legal, and what bonus a commit earns
 // (GAME-DESIGN §4.3–4.4, §5.1, §6.1–6.3). Reads the card, never writes it; every point value comes
-// from the rules config.
+// from the rules config. The Joker is free (D-053): a second Yacht goes in any empty box, at full
+// value — an upper box five of its face.
 import type { Roll } from '../dice/Die';
 import {
   faceCount,
@@ -13,7 +14,7 @@ import {
   maxFaceCount,
   sum,
 } from '../dice/combinations';
-import { isUpperBox, UPPER_BOXES, upperBoxFor, type BoxId } from '../rules/boxes';
+import { isUpperBox, UPPER_BOXES, type BoxId } from '../rules/boxes';
 import type { RulesConfig } from '../rules/config';
 import type { CardView } from '../result/CardView';
 
@@ -32,19 +33,21 @@ function isJoker(roll: Roll, card: CardView): boolean {
 export function scoreFor(box: BoxId, roll: Roll, card: CardView, rules: RulesConfig): number {
   const joker = isJoker(roll, card);
   const p = rules.points;
+  /** An upper box: the dice showing its face — under the Joker, five of them (D-053). */
+  const upper = (face: 1 | 2 | 3 | 4 | 5 | 6): number => face * (joker ? 5 : faceCount(roll, face));
   switch (box) {
     case 'aces':
-      return faceCount(roll, 1);
+      return upper(1);
     case 'twos':
-      return 2 * faceCount(roll, 2);
+      return upper(2);
     case 'threes':
-      return 3 * faceCount(roll, 3);
+      return upper(3);
     case 'fours':
-      return 4 * faceCount(roll, 4);
+      return upper(4);
     case 'fives':
-      return 5 * faceCount(roll, 5);
+      return upper(5);
     case 'sixes':
-      return 6 * faceCount(roll, 6);
+      return upper(6);
     case 'threeOfAKind':
       return maxFaceCount(roll) >= 3 ? sum(roll) : 0;
     case 'fourOfAKind':
@@ -94,14 +97,9 @@ export function maxScoreFor(box: BoxId, rules: RulesConfig): number {
   }
 }
 
-/** The boxes `roll` may be scored in, in scorecard order (§6.1). */
-export function legalBoxes(roll: Roll, card: CardView, rules: RulesConfig): BoxId[] {
-  const empty = rules.boxes.filter((box) => card.score(box) === null);
-  if (!isJoker(roll, card)) return empty;
-  const upper = upperBoxFor(roll[0].face);
-  if (empty.includes(upper)) return [upper];
-  const lowerEmpty = empty.filter((box) => !isUpperBox(box));
-  return lowerEmpty.length > 0 ? lowerEmpty : empty;
+/** The boxes a roll may be scored in, in scorecard order: every empty one — the Joker forces none (§6.1, D-053). */
+export function legalBoxes(_roll: Roll, card: CardView, rules: RulesConfig): BoxId[] {
+  return rules.boxes.filter((box) => card.score(box) === null);
 }
 
 /** The bonuses committing `roll` into `box` earns, judged on the card before it is written (§6.3). */

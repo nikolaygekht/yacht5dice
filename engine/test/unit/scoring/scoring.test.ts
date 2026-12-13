@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { LOWER_BOXES } from '../../../src/rules/boxes';
 import { classicRules, colorRules, type RulesConfig } from '../../../src/rules/config';
 import { bonusesFor, legalBoxes, maxScoreFor, scoreFor } from '../../../src/scoring/scoring';
 import { card } from '../../support/card';
@@ -83,7 +82,7 @@ describe('R2 — Color boxes (§5)', () => {
   });
 });
 
-describe('R3 — legal boxes and the Joker (§4.4, §6.1)', () => {
+describe('R3 — legal boxes and the free Joker (§4.4, §6.1, D-053)', () => {
   it('without a Yacht: every empty box of the mode', () => {
     const c = card(classicRules, { chance: 20, aces: 2 });
     expect(legalBoxes(roll('1 1 2 3 5'), c, classicRules)).toEqual(
@@ -91,47 +90,51 @@ describe('R3 — legal boxes and the Joker (§4.4, §6.1)', () => {
     );
   });
 
-  it('a Yacht while the Yacht box is empty is no Joker: every empty box, Full House scores 0', () => {
+  it('a Yacht while the Yacht box is empty is no Joker: Full House scores 0, Sixes only its own sixes', () => {
     const c = emptyClassic();
     expect(legalBoxes(roll('4 4 4 4 4'), c, classicRules)).toEqual(classicRules.boxes);
     expect(scoreFor('fullHouse', roll('4 4 4 4 4'), c, classicRules)).toBe(0);
+    expect(scoreFor('sixes', roll('4 4 4 4 4'), c, classicRules)).toBe(0);
   });
 
-  it.each([50, 0])('Joker, Yacht = %i: the matching upper box is forced while empty', (yacht) => {
-    const c = card(classicRules, { yacht });
-    expect(legalBoxes(roll('4 4 4 4 4'), c, classicRules)).toEqual(['fours']);
-    expect(scoreFor('fours', roll('4 4 4 4 4'), c, classicRules)).toBe(20);
+  it.each([50, 0])('Joker, Yacht = %i: every empty box is legal — none forced, none forbidden', (yacht) => {
+    const c = card(classicRules, { yacht, chance: 22 });
+    expect(legalBoxes(roll('4 4 4 4 4'), c, classicRules)).toEqual(classicRules.boxes.filter((b) => b !== 'yacht' && b !== 'chance'));
   });
 
-  it('Joker: with the upper box filled, any empty lower box, at full value', () => {
-    const c = card(classicRules, { yacht: 50, fours: 12, chance: 22 });
+  it('Joker: an upper box scores five of its own face — Fours 20, Sixes 30, Aces 5', () => {
+    const c = card(classicRules, { yacht: 50 });
     const r = roll('4 4 4 4 4');
-    expect(legalBoxes(r, c, classicRules)).toEqual(
-      LOWER_BOXES.filter((b) => b !== 'yacht' && b !== 'chance'),
-    );
+    expect(scoreFor('fours', r, c, classicRules)).toBe(20);
+    expect(scoreFor('sixes', r, c, classicRules)).toBe(30);
+    expect(scoreFor('aces', r, c, classicRules)).toBe(5);
+    expect(scoreFor('twos', r, c, classicRules)).toBe(10);
+  });
+
+  it('Joker: the lower boxes at full value; Three/Four of a Kind and Chance the sum of the dice', () => {
+    const c = card(classicRules, { yacht: 0, fours: 12 });
+    const r = roll('4 4 4 4 4');
     expect(scoreFor('fullHouse', r, c, classicRules)).toBe(25);
     expect(scoreFor('smallStraight', r, c, classicRules)).toBe(30);
     expect(scoreFor('largeStraight', r, c, classicRules)).toBe(40);
     expect(scoreFor('threeOfAKind', r, c, classicRules)).toBe(20);
     expect(scoreFor('fourOfAKind', r, c, classicRules)).toBe(20);
+    expect(scoreFor('chance', r, c, classicRules)).toBe(20);
   });
 
-  it('Joker: with every lower box filled, 0 in any empty upper box', () => {
-    const lower = Object.fromEntries(LOWER_BOXES.map((b) => [b, 0]));
-    const c = card(classicRules, { ...lower, fours: 12, sixes: 18 });
-    const r = roll('4 4 4 4 4');
-    expect(legalBoxes(r, c, classicRules)).toEqual(['aces', 'twos', 'threes', 'fives']);
-    expect(scoreFor('aces', r, c, classicRules)).toBe(0);
+  it('Joker: the points are the config’s — a richer Full House, a richer joker', () => {
+    const rich: RulesConfig = { ...classicRules, points: { ...classicRules.points, fullHouse: 40 } };
+    expect(scoreFor('fullHouse', roll('2 2 2 2 2'), card(rich, { yacht: 50 }), rich)).toBe(40);
   });
 
-  it('Joker in Color: the colour boxes are lower boxes — any Flush 35, Color Full House 15', () => {
-    const c = card(colorRules, { yacht: 50, fours: 12 });
+  it('Joker in Color: any Flush 35, Color Full House 15, an upper box five of its face', () => {
+    const c = card(colorRules, { yacht: 50 });
     const r = roll('4r 4g 4b 4r 4g');
-    expect(legalBoxes(r, c, colorRules)).toContain('blueFlush');
-    expect(legalBoxes(r, c, colorRules)).toContain('colorFullHouse');
+    expect(legalBoxes(r, c, colorRules)).toEqual(colorRules.boxes.filter((b) => b !== 'yacht'));
     expect(scoreFor('redFlush', r, c, colorRules)).toBe(35);
     expect(scoreFor('blueFlush', r, c, colorRules)).toBe(35);
     expect(scoreFor('colorFullHouse', r, c, colorRules)).toBe(15);
+    expect(scoreFor('sixes', r, c, colorRules)).toBe(30);
   });
 });
 

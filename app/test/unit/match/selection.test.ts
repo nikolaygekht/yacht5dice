@@ -156,7 +156,7 @@ describe('selection — what is not allowed now does nothing', () => {
     quiet(START, view, { kind: 'tapDie', die: 0 });
   });
 
-  it('a written box or one the Joker forbids cannot be chosen or written', () => {
+  it('a written box cannot be chosen or written', () => {
     const g = game();
     g.match.seats[0]?.card.write('fullHouse', 25);
     g.turns.begin().roll();

@@ -8,7 +8,6 @@ export type RuleCode =
   | 'dieHeld' // a new face for a held die (§2.1)
   | 'boxFilled' // a box written twice (§2.2)
   | 'boxNotInMode' // a box or bonus this mode does not have
-  | 'boxNotLegal' // a box outside the legal set — the Joker (§6.1)
   | 'lineUp' // a line-up the mode does not allow (§7)
   | 'matchOver' // an action after the last turn of the match
   | 'turnOpen' // a turn begun while another is open

@@ -228,21 +228,20 @@ describe('C3 — the bot in Color, horizons 1 and 2 (§5, §8.4)', () => {
   });
 });
 
-describe('the Joker binds the bot too (§4.4, §6.1)', () => {
-  it('a second Yacht with its upper box empty: only that box, whatever else scores more', () => {
-    // Yacht = 50, Fours empty: 4 4 4 4 4 must go in Fours (20 + 100), though Chance would also earn 120
+describe('the free Joker frees the bot too (§4.4, §6.1, D-053)', () => {
+  it('a second Yacht with its upper box empty: every empty box weighed, not only Fours', () => {
     const c = card(classicRules, { yacht: 50 });
     const d = bot({}).decide(view('4 4 4 4 4', 3, c));
-    expect(d.action).toEqual({ kind: 'score', box: 'fours' });
-    expect(d.alternatives).toEqual([]);
+    expect(d.action.kind).toBe('score');
+    expect(d.alternatives.length).toBeGreaterThan(0);
   });
 
-  it('…and "score now" inside the search is worth only that box', () => {
-    // one roll left, holding all five: E_0 = Fours, 20 + 100 = 120; Large Straight (40 + 100) is not offered
+  it('…and "score now" inside the search is worth the best box at full value', () => {
+    // one roll left, holding all five: E_0 is at least Large Straight's 40 + the Yacht bonus 100
     const c = card(classicRules, { yacht: 50 });
     const d = bot({ horizon: 1 }).decide(view('4 4 4 4 4', 2, c));
-    expect(d.action).toEqual({ kind: 'score', box: 'fours' });
-    expect(d.value).toBe(120);
+    expect(d.action.kind).toBe('score');
+    expect(d.value).toBeGreaterThanOrEqual(140);
   });
 });
 

@@ -82,17 +82,19 @@ describe('matchView — a roll on the table (P-3)', () => {
     expect(view.totals).toMatchObject({ upper: 60, upperBonus: 0, grand: 60 });
   });
 
-  it('under the Joker, opens only the box the rule forces (§4.4)', () => {
-    // Yacht already 50, five fours, Fours empty → Fours is the only legal box.
+  it('under the free Joker, opens every empty box at full value (§4.4, D-053)', () => {
+    // Yacht already 50, five fours: any empty box, an upper one five of its face; +100 in each total.
     const { match, turns } = start(classicRules, [[dice('44444')]]);
     match.seats[0]?.card.write('yacht', 50);
     turns.begin().roll();
     const view = matchView(match, turns.turn, solo('classic'));
 
     const open = view.sections.flatMap((s) => s.boxes).filter((b) => b.state.kind === 'open');
-    expect(open.map((b) => b.box)).toEqual(['fours']);
+    expect(open.map((b) => b.box)).toEqual(classicRules.boxes.filter((b) => b !== 'yacht'));
     expect(box(view, 'fours').state).toEqual({ kind: 'open', score: 20, totalAfter: 170 });
-    expect(box(view, 'chance').state).toEqual({ kind: 'closed' });
+    expect(box(view, 'sixes').state).toEqual({ kind: 'open', score: 30, totalAfter: 180 });
+    expect(box(view, 'largeStraight').state).toEqual({ kind: 'open', score: 40, totalAfter: 190 });
+    expect(box(view, 'chance').state).toEqual({ kind: 'open', score: 20, totalAfter: 170 });
   });
 });
 

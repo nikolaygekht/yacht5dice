@@ -47,29 +47,29 @@ describe('ResultController — committing a turn', () => {
   });
 });
 
+describe('C1b — the free Joker: a second Yacht in any empty box, at full value (§4.4, D-053)', () => {
+  it('Yacht = 50: five 4s in Sixes score 30, and the Yacht bonus is its own row', () => {
+    const result = new ResultController(new Scorecard(classicRules));
+    result.commit('yacht', roll('3 3 3 3 3'));
+    expect(result.commit('sixes', roll('4 4 4 4 4'))).toBe(30);
+    expect(result.card.yachtBonuses).toBe(1);
+    expect(result.card.totals.grand).toBe(50 + 30 + 100);
+  });
+
+  it('Yacht = 0: five 4s in Aces score 5 — no zero, no bonus', () => {
+    const result = new ResultController(new Scorecard(classicRules));
+    result.commit('yacht', roll('1 2 3 4 6'));
+    expect(result.commit('aces', roll('4 4 4 4 4'))).toBe(5);
+    expect(result.card.yachtBonuses).toBe(0);
+  });
+});
+
 describe('C2 — an illegal commit is refused and changes nothing (§6.1)', () => {
   it('a box already written', () => {
     const result = new ResultController(new Scorecard(classicRules));
     result.commit('chance', roll('6 6 5 5 4'));
     expect(violation(() => result.commit('chance', roll('1 1 1 1 2')))).toBe('boxFilled');
     expect(result.card.score('chance')).toBe(26);
-  });
-
-  it('a box outside the Joker: the matching upper box is forced', () => {
-    const result = new ResultController(new Scorecard(classicRules));
-    result.commit('yacht', roll('3 3 3 3 3'));
-    expect(violation(() => result.commit('chance', roll('4 4 4 4 4')))).toBe('boxNotLegal');
-    expect(result.card.score('chance')).toBe(null);
-    expect(result.card.yachtBonuses).toBe(0);
-    expect(result.card.totals.grand).toBe(50);
-  });
-
-  it('a box outside the Joker: with Yacht = 0, an upper box while a lower one is empty', () => {
-    const result = new ResultController(new Scorecard(classicRules));
-    result.commit('yacht', roll('1 2 3 4 6'));
-    result.commit('fours', roll('4 4 4 1 2'));
-    expect(violation(() => result.commit('aces', roll('4 4 4 4 4')))).toBe('boxNotLegal');
-    expect(result.card.score('aces')).toBe(null);
   });
 
   it('a box this mode does not have', () => {

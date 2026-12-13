@@ -256,17 +256,20 @@ describe('the match screen — what is not allowed does nothing (layer 3)', () =
     expect(screen.getAllByRole('button', { name: /^Die/ }).every((d) => d.getAttribute('aria-pressed') === 'false')).toBe(true);
   });
 
-  it('a box the Joker forbids cannot be chosen (§4.4)', async () => {
-    // Turn 1 writes a Yacht; turn 2 rolls five fours again: only Fours is open.
+  it('a second Yacht may go in any empty box, at full value — the free Joker (§4.4, D-053)', async () => {
+    // Turn 1 writes a Yacht; turn 2 rolls five fours again: every box open, Sixes worth 30.
     play([[dice('44444')], [dice('44444')], ...repeat(11)]);
     await fireEvent.click(rollButton());
     await fireEvent.click(row('Yacht'));
     await fireEvent.click(confirm(/^Score 50 in Yacht/));
     await fireEvent.click(rollButton());
 
-    expect((row('Chance') as HTMLButtonElement).disabled).toBe(true);
-    expect((row('Fours') as HTMLButtonElement).disabled).toBe(false);
-    expect(row('Fours').textContent).toContain('+20');
+    for (const name of ['Chance', 'Fours', 'Sixes', 'Large Straight']) expect((row(name) as HTMLButtonElement).disabled).toBe(false);
+    expect(row('Sixes').textContent).toContain('+30');
+    expect(row('Large Straight').textContent).toContain('+40');
+    await fireEvent.click(row('Sixes'));
+    await fireEvent.click(confirm(/^Score 30 in Sixes/));
+    expect(row('Sixes').textContent).toMatch(/30$/);
   });
 
   it('after the end only Enter, "Play again" and Esc act', async () => {

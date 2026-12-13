@@ -168,13 +168,15 @@ A Yacht is rolled and the Yacht box is **already filled**:
 ### 4.4 Joker rule
 
 A Yacht is rolled and the Yacht box is already filled (50 or 0) — the player must still fill
-a box, and the dice act as a "joker":
+a box, and the dice act as a **joker** (D-053, the user's — replacing the reference game's forced
+order):
 
-1. The matching upper box (Fours for five fours) is empty → the player **must** score there.
-2. Otherwise — **any empty lower box**. As a joker: Full House 25, Small Straight 30,
-   Large Straight 40 (full value); Three/Four of a Kind, Chance — sum of dice; in Color
-   mode also Flush 35 (any color) and Color Full House 15.
-3. All lower boxes filled → **0** in any empty upper box.
+- **Any empty box**, the player's choice — no box is forced, none forbidden.
+- **At full value**: an upper box scores **five of its own face** (five 4s in Sixes 30, in Aces 5);
+  Full House 25, Small Straight 30, Large Straight 40; Three/Four of a Kind and Chance the **sum of
+  the dice** (five 4s: 20); in Color mode also any Flush 35 and Color Full House 15.
+- The bonuses are unchanged: +100 (§4.3) only while the Yacht box holds 50; the Color Yacht bonus as
+  §5.1. A bonus is not written in a box: it is its own row of the card, in the Lower total.
 
 ### 4.5 Totals
 
@@ -203,7 +205,7 @@ lower section:
 - Flush (c) requires a flush **of color c specifically** **[proposal]** — the source says any
   flush fits any of the three boxes, which contradicts their names (see §13).
 - Color Full House: a flush (5 of one color) does **not** qualify.
-- Joker extends to the color boxes (§4.4, item 2).
+- Joker extends to the color boxes (§4.4): any Flush 35, Color Full House 15.
 
 ### 5.1 Color Yacht bonus
 
@@ -233,14 +235,7 @@ A match is 17 turns. Maximum without bonuses: **495** (375 + 3 × 35 + 15).
 
 ```
 legalBoxes(dice, card):
-  empty = { b : card[b] == empty }
-  if isYacht(dice) and card[Yacht] != empty:        # Joker
-    up = upperBoxFor(dice[0].value)
-    if up in empty:              return { up }
-    lowerEmpty = empty ∩ LOWER                       # in Color, LOWER includes the color boxes
-    if lowerEmpty != ∅:          return lowerEmpty
-    return empty                                     # only upper boxes left → 0
-  return empty
+  return { b : card[b] == empty }                     # the Joker forces nothing (§4.4, D-053)
 ```
 
 ### 6.2 Score for a box
@@ -249,7 +244,7 @@ legalBoxes(dice, card):
 scoreFor(box, dice, card):
   joker = isYacht(dice) and card[Yacht] != empty
   switch box:
-    Aces..Sixes      : v * valueCount(v)
+    Aces..Sixes      : joker ? 5 * v : v * valueCount(v)
     ThreeOfAKind     : maxValueCount >= 3 ? sum : 0
     FourOfAKind      : maxValueCount >= 4 ? sum : 0
     FullHouse        : (isFullHouse or joker) ? 25 : 0

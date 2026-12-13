@@ -1035,6 +1035,27 @@ whole proposal.
 **Rejected.** *Sound, animation, language*: there is none yet to set (`POLISH`, D-032). *A Save
 button*: a setting that waits to be saved is one more thing to forget.
 
+### D-053 · The Joker is free: any empty box, at full value
+*2026-12-13*
+
+**Context.** Reading the Rules screen's sketch (027), the user found the Joker (`GAME-DESIGN.md`
+§4.4) illogical: a second Yacht forced into its upper box, else a lower one, else 0 in an upper box.
+
+**Decision.** The user's: a Yacht rolled while the Yacht box is filled (50 or 0) may go in **any
+empty box**, at **full value** — an upper box as five of its face (five 4s in Sixes 30), the lower
+boxes as before (Full House 25, the straights, a Flush 35, Color Full House 15; Three/Four of a Kind
+and Chance the dice's sum). The bonuses are unchanged: +100 only while Yacht holds 50.
+- **A departure from the reference game's scoring model** (§0.1, §11): its forced order is gone.
+- **The bots are not recalibrated** (the user's: a second Yacht is rare): they play the new rule at
+  once, since they score through the engine's `scoreFor` and `legalBoxes`; their tables stay as
+  measured. The measured figures in the documents (§9, §10, §12; D-020's tiers; 013's dominance)
+  were taken under the old Joker. `sim check` and `sim dominance` are run again as a measurement, not
+  a calibration.
+- A kept match (D-047) still replays: every move the old rule allowed, the new one allows.
+
+**Rejected.** *Free choice, an upper box counting only its own face* (five 4s in Sixes 0): the user
+chose the full joker. *The Joker only while Yacht holds 50*: the user kept it for 0 too.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

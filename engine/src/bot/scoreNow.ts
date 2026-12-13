@@ -2,8 +2,8 @@
 // the roll may be scored in. Exact, and cheap in Color: the Classic boxes ignore colour and the
 // colour boxes ignore values (§5), so for a roll that is not a Yacht — whose legal boxes are just the
 // empty ones — E_0 is the better of the best value box for its faces (252 face multisets) and the
-// best colour box for its colours (21). A Yacht is valued directly: the Joker narrows its legal
-// boxes (§4.4) and a Color Yacht earns its bonus (§5.1).
+// best colour box for its colours (21). A Yacht is valued directly: under the Joker it scores every
+// box at full value (§4.4, D-053) and a Color Yacht earns its bonus (§5.1).
 import type { Roll } from '../dice/Die';
 import type { CardView } from '../result/CardView';
 import { COLOR_BOXES, type BoxId } from '../rules/boxes';
