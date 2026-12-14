@@ -23,6 +23,7 @@ Each document owns its subject; the others link rather than restate it. Put a fa
 | `claude/DECISIONS.md` | **Why** — product, interface and architecture decisions, alternatives rejected, as numbered D-entries | The architecture as it stands (that is the build plan) |
 | `claude/DEV_APPROACH.md` | **How a step is run**: design (ECB + SOLID), test pyramid, seams, ordered sub-steps, execution | Scope, priorities, rules |
 | `claude/dev/NNN-step-name/` | The per-step record: `DESIGN.md`, `PLAN.md`, `STATE.md`, `SUMMARY.md` | Anything durable — that gets promoted |
+| `README.md`, `docs/` | **The game for its players**: what it is, how to play, the modes, the opponents, using the app; building from source in brief (D-055) | Anything not already decided in the documents above — they retell `GAME-DESIGN.md`, which wins |
 | `STATE.md` | **Where we are**: what is ready, what changed last session, what is next. Nothing else | Decisions, rules, scope |
 
 `archive/` holds the source materials the game design was built from. It is **gitignored** and stays
@@ -104,7 +105,7 @@ Tests live in each workspace's `test/unit/` and `test/integration/`, mirroring `
 | `npm run test:unit`, `test:integration`, `test:e2e` | one test project each; `test:e2e` builds first |
 | `npm run coverage` | unit + integration with v8 coverage |
 | `npm run verify` | **all of the above in order — run before a step closes** |
-| `npm run mutation` | StrykerJS on the files named in `stryker.config.json`, with the engine's and the simulator's tests minus `*.matches.test.ts` (`vitest.mutation.config.ts`, D-013) — periodically, not every step (D-018); not part of `verify` |
+| `npm run mutation` | StrykerJS on the files named in `stryker.config.json`, with every workspace's tests minus `*.matches.test.ts` (`vitest.mutation.config.ts`, D-013, D-054) — periodically, not every step (D-018); not part of `verify` |
 | `cd app && npx vite build --config vite.bench.config.ts`, then `npx vite preview --config vite.bench.config.ts --host` | R2's bench — the bot's decision time in its worker, `/bench.html`, built into `app/dist-bench/`, never into the app; over https with `BENCH_CERT` / `BENCH_KEY` set to a certificate and its key (a self-signed one: `openssl req -x509 …`) |
 | `npm run sim -- tables <classic\|color>` | the simulator recomputes a mode's tables into `engine/src/bot/data/` (§10.1); `report <mode>` and `combos` print §10.2's reports and §12's chances; `check <mode>` judges §10.3 (the tiers, D-020); `dominance <mode>` counts the dominated holds chosen (D-037, D-038) — run long jobs with `--workers` at half the cores |
 
@@ -123,7 +124,7 @@ Keep the documents true as you work:
 | finish a session | `STATE.md` — all three sections |
 | commit | `STATE.md`'s header line **first**, in the same commit, phrased so it is true *after* the commit lands |
 | decide something, or reject an alternative | `claude/DECISIONS.md` (new entry; supersede, never rewrite) |
-| change a rule, a value or an opponent | `claude/GAME-DESIGN.md` — not a note elsewhere |
+| change a rule, a value or an opponent | `claude/GAME-DESIGN.md` — not a note elsewhere; then `docs/` where it tells the same |
 | change a screen or the visual language | `claude/UI.md` and the sketches, then republish the canvas |
 | advance or complete a capability | its status in `claude/BUILD-PLAN.md` §4 |
 | close a step | the step's `SUMMARY.md`, then `claude/dev/README.md` |

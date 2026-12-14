@@ -1075,6 +1075,73 @@ and Chance the dice's sum). The bonuses are unchanged: +100 only while Yacht hol
 **Rejected.** *Free choice, an upper box counting only its own face* (five 4s in Sixes 0): the user
 chose the full joker. *The Joker only while Yacht holds 50*: the user kept it for 0 too.
 
+### D-054 · Mutation testing takes in the app's logic, with the app's tests
+*2026-12-14*
+
+**Context.** The periodic run (D-018) of 2026-12-14 was to take in ten files of `app/src` — the bot's
+worker, the match's session and view, navigation, the high scores, the record, the settings, the
+rules' text. StrykerJS mutated only `engine` and `sim`, and ran only their tests (D-013).
+
+**Decision.** `stryker.config.json` names those ten files one by one (not `app/src/**`: the screens
+are e2e's). `vitest.mutation.config.ts` runs every workspace's unit tests and the app's integration
+tests in jsdom, still without `*.matches.test.ts`. Testing Library's cleanup comes from our own
+`app/test/support/cleanup.ts`: the plugin's path to its own is not found inside StrykerJS's sandbox.
+
+**Rejected.** *The whole of `app/src`*: the Svelte components are what e2e is for, and their
+mutants would mostly be markup. *The app's unit tests only*: `WorkerDecider`, `scoreKeeper` and
+`BotTurnPlayer` are tested only in integration.
+
+### D-055 · A README and `docs/` for players, beside the design documents
+*2026-12-14*
+
+**Context.** Before the version is published (the repository opened, a release marked), the
+repository had no README, and everything about the game was in `claude/` — written for building it,
+not for playing it.
+
+**Decision.** The user's: a human-readable `README.md` and a `docs/` folder — how to play, the ways
+to play, the opponents, using the app. In English (D-006), for players: what the game offers, not
+what the engine allows (two players at most, D-042); the opponents by character and tier, without
+their parameters or measured figures. The README links the design documents as the record of how
+the game was made (D-057); `docs/` stands on its own. `GAME-DESIGN.md` stays the source of truth: `docs/` retells it, and a change of a rule
+or an opponent updates `GAME-DESIGN.md` first, then `docs/` (`CLAUDE.md`'s housekeeping).
+
+**Rejected.** *Pointing players at `GAME-DESIGN.md`*: a specification, with formulas and the bots'
+internals, is not something to learn the game from. *The rules generated from the rules config*: the
+game's Rules screen already is; for a handful of Markdown pages it would be machinery for its own
+sake.
+
+### D-056 · The game's public address: robustagile.com/yacht
+*2026-12-14*
+
+**Context.** The game is at https://home.gekht.us/e/yacht/ (D-046), our home server.
+
+**Decision.** The user's: the game is to be played at **https://robustagile.com/yacht/**; the README
+and `docs/` name that address. The move is not made yet: until it is, D-046's address is where the
+game runs. The build is path-free (021), so it needs no change of its own; the new host needs the
+same headers as D-046's (the manifest's MIME type, `no-cache` for `sw.js`). A device's saved match,
+high scores, record and settings belong to the address they were made at and do not follow the game
+to the new one.
+
+**Rejected.** None put forward.
+
+### D-057 · Published under the GPL, with the whole record of how it was made
+*2026-12-14*
+
+**Context.** The version is to be published as it is (`STATE.md` §3): the repository opened. It had
+no licence, and `claude/` — the design, the decisions, every step's record — was written for the
+work, not for readers.
+
+**Decision.** The user's:
+- **GNU GPL, version 3 or any later version** (`GPL-3.0-or-later`) — the full GPL, not the LGPL. The
+  text in `LICENSE` (gnu.org's, unchanged), the notice in the README, `"license"` in every
+  `package.json`. The bundled fonts stay under the SIL Open Font License; the other dependencies
+  shipped (Svelte, Workbox) are MIT — both compatible.
+- **`claude/` goes public with the code**, with `CLAUDE.md` and `STATE.md`: the user will show it as
+  a worked example of the whole process, from the design to a release. The README points to it.
+
+**Rejected.** *The LGPL*: the user's — the full GPL. *GPL-3.0-only*: the user chose "or later".
+*Keeping `claude/` private*: it is the example the user wants to show.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

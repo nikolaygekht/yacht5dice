@@ -15,7 +15,17 @@
     "sim/src/*.ts",
     "!sim/src/cli.ts",
     "!sim/src/pool.ts",
-    "!sim/src/worker.ts"
+    "!sim/src/worker.ts",
+    "app/src/bot/WorkerDecider.ts",
+    "app/src/match/MatchSession.ts",
+    "app/src/match/BotTurnPlayer.ts",
+    "app/src/match/matchView.ts",
+    "app/src/navigation.ts",
+    "app/src/save/highScores.ts",
+    "app/src/save/scoreKeeper.ts",
+    "app/src/save/results.ts",
+    "app/src/settings/settings.ts",
+    "app/src/menu/rulesText.ts"
   ],
   "reporters": [
     "clear-text",

@@ -1,7 +1,9 @@
 # Project state
 
-**Updated:** 2026-12-13 · **Steps `001-skeleton` to `028-free-joker` are committed and pushed; the
-tree is clean. The game is at https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-14 · **Steps `001-skeleton` to `028-free-joker` are committed and pushed; the
+README, `docs/` and the GPL (D-055–D-057) and the mutation run taking in the app (D-054) are
+committed and pushed; the tree is clean. The mutation run is in progress. The game is at
+https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -224,14 +226,36 @@ tree is clean. The game is at https://home.gekht.us/e/yacht/.**
 
 ## 3. Next
 
+**The plan for 2026-12-14** (the user's, in this order):
+
+1. **Mutation testing** — the periodic run (D-018), one full run, the survivors worked through in
+   one pass. Newly taken in: `dominance.ts`, `Bot.ts`, `wire.ts`, `WorkerDecider.ts`,
+   `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`, `sim/src/stats.ts`, `choose.ts`,
+   `BotTurnPlayer.ts`, `matchView.ts`, `highScores.ts`, `scoreKeeper.ts`, `results.ts`,
+   `settings.ts`, `rulesText.ts`, `scoring.ts`. The run now takes in the app's ten files with the
+   app's tests (**D-054**); running in the background on 16 cores.
+2. **The roll animation** — the only part of `POLISH` (`BUILD-PLAN.md` §4, P3) for now; its own
+   step, sketched first. Sound, the characters' lines (D-035) and the Russian localization (D-032)
+   are not done for now.
+3. **Publish the version as it is** — both: mark it as a release (a version number, a tag) and make
+   the repository public. Written for it while the mutation run ran: `README.md` and `docs/`
+   (**D-055**) — how to play, the ways to play, the opponents, using the app. Decided (**D-057**):
+   GPL-3.0-or-later, `LICENSE` and the README's notice in place; `claude/`, `CLAUDE.md` and
+   `STATE.md` go public as the example of the process. Still to settle with the user: D-046 names
+   the home server's LAN address and the copy command; the repository's name (`yacht5dice`);
+   screenshots for the README; the commits' author e-mail becomes public with the history.
+   `archive/` is ignored and was never committed.
+4. **The game at https://robustagile.com/yacht/** (**D-056**, the user's) — the README and `docs/`
+   name it already; the move is not made. It takes the new host's headers (D-046's), installing the
+   game again, and leaves a device's saves behind at the old address.
+
+Also open, blocking nothing:
+
 - **The user plays 026–028 by hand** at https://home.gekht.us/e/yacht/; what it finds is a step of
   its own.
+- **`APP-MATCH`** is marked in progress though every screen is built; not drawn: a phone in
+  landscape — close it or design that.
 - **Recalibrating the bots under the free Joker** (`sim tables`) — not asked for; the measured figures
   in `GAME-DESIGN.md` §9–§12 were taken under the old Joker.
-- Mutation testing — the next periodic run takes in `dominance.ts`, `Bot.ts`, `wire.ts`,
-  `WorkerDecider.ts`, `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`,
-  `sim/src/stats.ts`, `choose.ts`, `BotTurnPlayer.ts`, `matchView.ts`, `highScores.ts`,
-  `scoreKeeper.ts`, `results.ts`, `settings.ts`, `rulesText.ts`, `scoring.ts` (D-018).
-- Open questions that block nothing yet: whether the bots are too weak for a person — to judge by
-  playing (the user, 2026-11-20: the roster as is for now); the game's path on our website
-  (`BUILD-PLAN.md` §7).
+- Whether the bots are too weak for a person — to judge by playing (the user, 2026-11-20: the roster
+  as is for now); `GAME-DESIGN.md` §13's rules and bot questions; store releases (`BUILD-PLAN.md` §7).
