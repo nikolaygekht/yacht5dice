@@ -1142,6 +1142,29 @@ work, not for readers.
 **Rejected.** *The LGPL*: the user's — the full GPL. *GPL-3.0-only*: the user chose "or later".
 *Keeping `claude/` private*: it is the example the user wants to show.
 
+### D-058 · Deploying by a local script, kept out of git
+*2026-12-14*
+
+**Context.** The game is to move to its public address (D-056). D-046's copy was a command typed by
+hand; the new host also takes a key over ssh.
+
+**Decision.** The user's: a script builds the game, copies `app/dist/` to the server and checks the
+headers a PWA needs (D-046) — `node scripts/deploy.mjs`. Deploy scripts are **local only**:
+`scripts/deploy*` is gitignored, since they name our servers and the repository is public. ESLint
+still lints them on the machine that has them (`scripts/**` with Node's globals).
+
+**The first deploy** (2026-12-14) found two things. The site's nginx served the manifest and
+`sw.js` as D-046's had; the user added the same two exact locations there (`expires -1`, which keeps
+the server's own headers, where an `add_header` would drop them). And robustagile.com's
+Content-Security-Policy allows fonts from `'self'` only, while Vite inlined the smallest font
+subsets as `data:` URLs: the build now emits fonts as files always (`app/vite.config.ts`), so the
+game runs under a strict CSP without the site loosening it.
+
+**Rejected.** *An `npm run deploy` in the repository*: it would point at a file a clone does not
+have. *The host in an environment variable, the script committed*: the user's — no deploy scripts in
+git.
+
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

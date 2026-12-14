@@ -7,3 +7,6 @@ test-results/
 playwright-report/
 .stryker-tmp/
 reports/
+
+# Deploy scripts: local only, they name our servers (D-058)
+scripts/deploy*

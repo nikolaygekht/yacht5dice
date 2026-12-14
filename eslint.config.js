@@ -23,6 +23,10 @@ export default defineConfig(
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ['scripts/**'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['engine/src/**/*.ts'],
     rules: {
       'no-restricted-globals': [

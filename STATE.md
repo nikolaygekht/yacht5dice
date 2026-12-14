@@ -1,9 +1,9 @@
 # Project state
 
-**Updated:** 2026-12-14 · **Steps `001-skeleton` to `029-mutation`, the README, `docs/`, the GPL
-and the mutation run's set-up (D-054–D-057) are committed; `029-mutation` not pushed. Uncommitted:
-the deploy script's records and the fonts as files (D-058), step `030-roll-animation`'s design. The
-game is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-14 · **Steps `001-skeleton` to `029-mutation`, the README, `docs/`, the GPL,
+the mutation run's set-up and the deploy script's records (D-054–D-058) are committed; the last two
+commits not pushed. Uncommitted: step `030-roll-animation`'s design. The game is at
+https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -243,8 +243,11 @@ game is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
    screenshots for the README; the commits' author e-mail becomes public with the history.
    `archive/` is ignored and was never committed.
 4. **The game at https://robustagile.com/yacht/** (**D-056**, the user's) — the README and `docs/`
-   name it already; the move is not made. It takes the new host's headers (D-046's), installing the
-   game again, and leaves a device's saves behind at the old address.
+   name it. **Live there since 2026-12-14**, put by the local deploy script (**D-058**): the site's
+   nginx fixed by the user (the manifest's type, `sw.js` `no-cache`); fonts emitted as files for
+   the site's CSP. Checked in Chromium: a Battle plays and the bot moves, the service worker active,
+   no console errors (where the bot decided, worker or page, not checked). Installing the game again; a device's saves stay at the old address.
+   The README's link now works; D-046's home address still serves the older build.
 
 Also open, blocking nothing:
 

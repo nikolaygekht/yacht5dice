@@ -13,6 +13,9 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 
 export default defineConfig({
   base: './',
+  // Fonts as files, never inlined as data: URLs — a site's CSP may allow fonts from 'self' only, as
+  // robustagile.com's does (D-056); every other asset by Vite's default limit.
+  build: { assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
     'import.meta.env.VITE_BUILD_DAY': JSON.stringify(new Date().toISOString().slice(0, 10)),
