@@ -339,6 +339,15 @@
       "w": 1440,
       "x": 22800,
       "y": 1640
+    },
+    "Roll.dc.html": {
+      "h": 460,
+      "is_interactive": true,
+      "radius": 28,
+      "title": "Component: the roll (step 030)",
+      "w": 390,
+      "x": 3080,
+      "y": 3140
     }
   },
   "createdOnFiles": {
@@ -428,7 +437,8 @@
     "DeskSettings.dc.html",
     "RulesScreen.dc.html",
     "RulesColor.dc.html",
-    "DeskRules.dc.html"
+    "DeskRules.dc.html",
+    "Roll.dc.html"
   ],
   "pages": [],
   "title": "Yacht Dice Game — interface sketches"

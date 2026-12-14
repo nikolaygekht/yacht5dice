@@ -1165,6 +1165,24 @@ have. *The host in an environment variable, the script committed*: the user's �
 git.
 
 
+### D-059 · The roll: the dice tumble in place, and the result waits for them
+*2026-12-14*
+
+**Context.** `POLISH` (`BUILD-PLAN.md` §4): the roll animation first, the rest of `POLISH` not now
+(the user's, 2026-12-14). A roll changed the dice at once.
+
+**Decision.** The user's, from the sketch (`UI.md` §2.5, §4): the rolled dice **tumble in place** —
+a hop, a wobble, two smaller bounces, a squash on landing, their faces flicking — and land one after
+another, ≈ 0.7 s for five; held dice stay still. **A bot's rolls the same way**, within its beat. The
+length was reviewed on the sketch and kept. Mine, told the user: **the result waits for the dice** —
+until the last lands no die can be held, nothing rolls or scores, the card shows no "+N" (otherwise
+the card tells the roll first); and **under reduced motion nothing waits**: no hop, wobble or flicker,
+the result at once, the new faces fading in.
+
+**Rejected.** *A throw across the tray*: more motion, a tray too small on a phone (the user chose the
+tumble). *Instant bot rolls*: the user's — the same tumble. *A tap on the tray lands the dice at
+once*: the user's — not obvious, and easy to tap by accident.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

@@ -38,6 +38,7 @@ capability (an audit, a spike) still takes the next number.
 | [021-pwa](021-pwa/) | `APP-SHELL` | done | Installable and offline: manifest and icons from the logo, the service worker precaching the whole app, Install in the main menu or the iPhone's steps, a new version offered on the menu only (D-045) |
 | [022-save](022-save/) | `SAVE` (part) | done | A match kept on the device after every action and played again from its seed; Continue game; leaving asks nothing, a new game asks first (D-047) |
 | [023-high-scores](023-high-scores/) | `SAVE` | done | The high scores: six rows, a best Grand total each, the new best marked at the end, cleared after a question (D-048) |
+| [030-roll-animation](030-roll-animation/) | `POLISH` | designed | The dice tumble in place and land one after another, a bot's too; the result waits for them; reduced motion waits for nothing (D-059) |
 | [029-mutation](029-mutation/) | — (an audit) | done | The periodic mutation run (D-018), the app taken in (D-054); 409 open mutants in scope, each killed by a test or recorded equivalent or cosmetic; tests only |
 | [028-free-joker](028-free-joker/) | `RULES`, `BOT-CORE` | done | The Joker free: a second Yacht in any empty box, at full value; the bots play it, not recalibrated (D-053) |
 | [027-rules](027-rules/) | `APP-SHELL` | done | The Rules screen: Classic \| Color, every box with an example on dice scored by the engine, the bonuses, the free Joker, the ways to play (D-052) |

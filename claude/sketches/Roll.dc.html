@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The roll — dice tumbling in place (step 030)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Unbounded:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+/* A rerolled die tumbles in place: a hop and a wobble, two smaller bounces, a little squash as it
+   lands. Transform only — it stays on the compositor. Two names so each roll starts afresh. */
+@keyframes tumbleA {
+  0%   { translate: 0 0;     rotate: 0deg;   scale: 1; }
+  18%  { translate: 0 -22px; rotate: -18deg; scale: 1; }
+  38%  { translate: 0 0;     rotate: 12deg;  scale: 1; }
+  52%  { translate: 0 -9px;  rotate: -7deg;  scale: 1; }
+  68%  { translate: 0 0;     rotate: 3deg;   scale: 1; }
+  78%  { translate: 0 -3px;  rotate: 0deg;   scale: 1; }
+  90%  { translate: 0 0;     rotate: 0deg;   scale: 1.07 0.94; }
+  100% { translate: 0 0;     rotate: 0deg;   scale: 1; }
+}
+@keyframes tumbleB {
+  0%   { translate: 0 0;     rotate: 0deg;   scale: 1; }
+  18%  { translate: 0 -22px; rotate: 18deg;  scale: 1; }
+  38%  { translate: 0 0;     rotate: -12deg; scale: 1; }
+  52%  { translate: 0 -9px;  rotate: 7deg;   scale: 1; }
+  68%  { translate: 0 0;     rotate: -3deg;  scale: 1; }
+  78%  { translate: 0 -3px;  rotate: 0deg;   scale: 1; }
+  90%  { translate: 0 0;     rotate: 0deg;   scale: 1.07 0.94; }
+  100% { translate: 0 0;     rotate: 0deg;   scale: 1; }
+}
+/* Reduced motion: no hop, no wobble, no flicker — the new face fades in */
+@keyframes settle { from { opacity: 0.35; } to { opacity: 1; } }
+</style>
+</helmet>
+<div style="width: 390px; height: 460px; box-sizing: border-box; background: #F4EFE6; font-family: Inter, system-ui, sans-serif; color: #1F2A44; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+
+  <div style="{{trayStyle}}">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="font-weight: 700; font-size: 14px">{{trayTitle}}</span>
+      <span style="display: flex; gap: 5px"><sc-for list="{{rollDots}}" as="d" hint-placeholder-count="3"><span style="{{d.style}}"></span></sc-for></span>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; min-height: 110px; padding-top: 28px">
+      <sc-for list="{{dice}}" as="d" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+          <button onClick="{{d.tap}}" aria-label="{{d.label}}" style="{{d.style}}">
+            <sc-for list="{{d.pips}}" as="p" hint-placeholder-count="9"><span style="{{p.style}}"></span></sc-for>
+          </button>
+          <span style="{{d.symStyle}}">{{d.sym}}</span>
+          <span style="{{d.tagStyle}}">{{d.tag}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <span style="font-size: 13px; color: #C9D2E3; text-align: center; min-height: 18px">{{hint}}</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px">
+    <button onClick="{{botRoll}}" style="min-height: 56px; border: 2px solid #1F2A44; border-radius: 16px; background: #FFFDF8; color: #1F2A44; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer">Bot’s roll (demo)</button>
+    <button onClick="{{roll}}" style="{{rollStyle}}">{{rollLabel}}</button>
+  </div>
+
+  <div style="font-size: 12px; color: #5A6175; line-height: 1.45">
+    Tap a die to hold it, then Roll. Rerolled dice tumble about 0.6 s and land one after another;
+    held dice stay. Until the last lands: Roll waits, no die can be held, the card shows no “+N”.
+    Tweaks: Classic | Color, reduced motion.
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"color":{"editor":"boolean","default":false},"reducedMotion":{"editor":"boolean","default":false},"$preview":{"width":390,"height":460}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dice: null, held: [false, false, false, false, false], rolls: 0, rolling: [], flick: null, n: 0, bot: false };
+    this.timers = [];
+  }
+  later(ms, f) { this.timers.push(setTimeout(f, ms)); }
+  face() { return 1 + Math.floor(Math.random() * 6); }
+  colour() { return ['r', 'g', 'b'][Math.floor(Math.random() * 3)]; }
+  // One roll: the result is known at once (the engine's); what moves is only its showing.
+  start(keep, bot) {
+    const s = this.state;
+    const reduced = !!(this.props.reducedMotion ?? false);
+    const result = [0, 1, 2, 3, 4].map(i => (s.dice && keep[i]) ? s.dice[i] : { v: this.face(), c: this.colour() });
+    const moving = [0, 1, 2, 3, 4].filter(i => !(s.dice && keep[i]));
+    this.timers.forEach(clearTimeout);
+    this.timers = [];
+    // they land one after another: 0.45 s for the first, 60 ms apart
+    const LAND = reduced ? 180 : 450, GAP = reduced ? 0 : 60;
+    const lands = {};
+    moving.forEach((i, k) => { lands[i] = LAND + k * GAP; });
+    const last = Math.max(0, ...Object.values(lands));
+    this.setState({ dice: result, held: keep, rolls: Math.min(3, s.rolls + 1), rolling: moving, flick: reduced ? null : {}, n: s.n + 1, bot });
+    if (!reduced) {
+      // the faces flick about nine times a second while a die is in the air — not a flash
+      const tick = (t) => {
+        const flick = {};
+        moving.forEach(i => { if (t < lands[i] - 60) flick[i] = { v: this.face(), c: this.colour() }; });
+        this.setState({ flick });
+        if (t + 110 < last) this.later(110, () => tick(t + 110));
+      };
+      tick(0);
+    }
+    moving.forEach(i => this.later(lands[i], () => this.setState({ rolling: this.state.rolling.filter(j => j !== i) })));
+    this.later(last + 20, () => this.setState({ rolling: [], flick: null }));
+  }
+  renderVals() {
+    const s = this.state;
+    const color = !!(this.props.color ?? false);
+    const reduced = !!(this.props.reducedMotion ?? false);
+    const COL = { r: { bg: '#C8392F', sym: '●', name: 'red' }, g: { bg: '#2E7D4F', sym: '▲', name: 'green' }, b: { bg: '#2C5BB8', sym: '■', name: 'blue' } };
+    const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    const busy = s.rolling.length > 0;
+    const left = 3 - s.rolls;
+    const dice = (s.dice || [null, null, null, null, null]).map((d0, i) => {
+      if (!d0) return { tap: () => {}, label: 'No die yet', style: 'width:54px;height:54px;box-sizing:border-box;border-radius:12px;border:2px dashed #5A6A8A;background:transparent;', pips: [], sym: '', symStyle: 'font-size:12px;', tag: 'hold', tagStyle: 'font-size:11px;visibility:hidden;' };
+      const inAir = s.rolling.indexOf(i) >= 0;
+      const d = (inAir && s.flick && s.flick[i]) ? s.flick[i] : d0;
+      const held = !!s.held[i] && !inAir;
+      const bg = color ? COL[d.c].bg : '#FFFDF8';
+      const pip = color ? '#FFFDF8' : '#1F2A44';
+      const motion = inAir
+        ? (reduced ? 'animation:settle 180ms ease-out both;' : 'animation:' + (s.n % 2 ? 'tumbleA' : 'tumbleB') + ' ' + (450 + 60 * s.rolling.length) + 'ms cubic-bezier(.3,.7,.4,1) both;')
+        : '';
+      return {
+        tap: () => { if (busy || s.bot || s.rolls === 0 || s.rolls === 3) return; const h = s.held.slice(); h[i] = !h[i]; this.setState({ held: h }); },
+        label: inAir ? 'Die rolling' : 'Die ' + d.v + (color ? ', ' + COL[d.c].name : '') + (held ? ', held' : ''),
+        pips: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => ({ style: PIPS[d.v].indexOf(k) >= 0 ? 'width:8px;height:8px;border-radius:50%;background:' + pip + ';justify-self:center;align-self:center;' : 'width:8px;height:8px;' })),
+        style: 'appearance:none;margin:0;padding:8px;width:54px;height:54px;box-sizing:border-box;border-radius:12px;border:2.5px solid #0F1626;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);cursor:pointer;translate:0 0;rotate:0deg;scale:1;background:' + bg + ';' +
+          (held ? 'transform:translateY(-14px);box-shadow:0 0 0 3px #22314F,0 0 0 6px #F2A65A;transition:transform .15s;' : 'transform:none;box-shadow:3px 3px 0 #0F1626;transition:transform .15s;') + motion,
+        sym: color ? COL[d.c].sym : '',
+        symStyle: 'font-size:12px;color:#C9D2E3;min-height:14px;',
+        tag: s.bot ? 'keeps' : 'hold',
+        tagStyle: 'padding:2px 7px;border-radius:999px;background:#F2A65A;color:#1F2A44;font-size:11px;font-weight:700;visibility:' + (held ? 'visible' : 'hidden') + ';'
+      };
+    });
+    const canRoll = !busy && s.rolls < 3 && !(s.held.every(Boolean) && s.dice);
+    return {
+      trayStyle: 'display:flex;flex-direction:column;gap:10px;padding:14px 12px 12px;background:#22314F;border-radius:22px;color:#F4EFE6;' + (s.bot ? 'box-shadow:0 0 0 3px #F2A65A;' : ''),
+      trayTitle: (s.bot ? 'Margo · ' : '') + 'Roll ' + s.rolls + ' of 3',
+      rollDots: [0, 1, 2].map(i => ({ style: 'width:10px;height:10px;border-radius:50%;border:1.5px solid #F4EFE6;background:' + (i < s.rolls ? '#F4EFE6' : 'transparent') + ';' })),
+      dice,
+      hint: busy ? '' : s.dice === null ? 'Roll the dice to start the turn' : left === 0 ? 'Out of rolls — pick a box to score' : 'Tap a die to hold it · roll again or score',
+      roll: () => {
+        if (!canRoll) { if (s.rolls === 3 && !busy) this.setState({ dice: null, held: [false, false, false, false, false], rolls: 0, bot: false }); return; }
+        this.start(s.dice ? s.held : [false, false, false, false, false], false);
+      },
+      rollLabel: busy ? 'Rolling…' : s.rolls === 0 ? 'Roll' : s.rolls === 3 ? 'New turn (demo)' : 'Roll · ' + left + ' left',
+      rollStyle: 'min-height:56px;border-radius:16px;border:2px solid #1F2A44;font-family:Unbounded,Inter,sans-serif;font-weight:700;font-size:16px;cursor:pointer;' +
+        (busy ? 'background:#5A6175;color:#E8E2D6;box-shadow:none;' : 'background:#1F2A44;color:#FFFDF8;box-shadow:4px 4px 0 #E0662B;'),
+      botRoll: () => {
+        if (busy) return;
+        // the bot keeps the two highest and rolls the rest — the same tumble, in its beat (D-028)
+        const keep = s.dice && s.rolls < 3 ? s.dice.map((d, i) => d.v >= 5) : [false, false, false, false, false];
+        if (s.rolls >= 3 || !s.dice) this.setState({ dice: null, rolls: 0 });
+        this.later(0, () => this.start(keep, true));
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

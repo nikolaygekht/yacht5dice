@@ -99,6 +99,12 @@ is used, in a centred column up to 560 px wide (D-039).
 |------|----------|
 | `AppIcon.dc.html` | step 021, D-045: the logo's red, green and blue dice, five pips each (a Yacht), the ink outline and its offset shadow, on the paper. Any (512, 192, rounded on its own); maskable (512, full bleed, the dice in the middle 80%), also the iPhone's 180, opaque; the tab's favicon at 32 and 16; the short name under it, "Yacht Dice" |
 
+### 2.5 The roll
+
+| File | Contents |
+|------|----------|
+| `Roll.dc.html` | step 030, D-059: the dice tumbling in place, playable — a phone's tray, hold, Roll, a bot's roll (demo). Tweaks → Classic \| Color, reduced motion. The motion is §4's |
+
 ## 3. Characters
 
 Names — D-003. Lines are first drafts, written in English (D-001); the game shows none for now (D-035).
@@ -134,6 +140,14 @@ The portraits are our own flat vector art; nothing in common with the reference 
 - Fonts: **Unbounded** for headings and the logo, **Inter** for everything else.
 - Color dice: red #C8392F ●, green #2E7D4F ▲, blue #2C5BB8 ■ — the symbol doubles the
   color (P-2).
+- **The roll** (step 030, D-059): every die that is rolled tumbles in place — a hop of about
+  a third of its size and a wobble of up to 18°, two smaller bounces, a slight squash as it lands —
+  its face flicking through random faces (and, in Color, colours) about nine times a second; they
+  land one after another, the first at 0.45 s, 60 ms apart (≈ 0.7 s for five). Held dice stay
+  still. Until the last die lands: Roll waits ("Rolling…"), no die can be held, the card shows no
+  "+N" and "You can score" nothing — the result is not shown before the dice. A bot's rolls tumble
+  the same way within its beat. Reduced motion: no hop, no wobble, no flicker, and nothing withheld —
+  the result shows at once, the new faces fading in over 0.18 s.
 - A held die is raised, with an orange ring and a "hold" label. The die the keyboard has selected
   has a dashed light frame while the keyboard is in the dice (D-026).
 - Scorecard cells: scored — bold; empty with possible points — dashed with "+N" in orange;
@@ -149,7 +163,7 @@ The portraits are our own flat vector art; nothing in common with the reference 
 ## 5. Not in the sketches
 
 - Duplicate mode in play.
-- Roll animation, sound, situational bot lines (one static line is shown).
+- Sound, situational bot lines (one static line is shown). The roll animation is §2.5's sketch.
 - Phone in landscape. Widths between phone and full screen are set by D-039, not drawn.
 - The sketches' rendering has not been checked automatically — review by eye on the canvas.
 

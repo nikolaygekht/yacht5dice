@@ -1,9 +1,9 @@
 # Project state
 
-**Updated:** 2026-12-14 · **Steps `001-skeleton` to `029-mutation`, the README, `docs/`, the GPL,
-the mutation run's set-up and the deploy script's records (D-054–D-058) are committed; the last two
-commits not pushed. Uncommitted: step `030-roll-animation`'s design. The game is at
-https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-14 · **Steps `001-skeleton` to `029-mutation`, the deploy script's records
+(D-058) and step `030-roll-animation`'s design (D-059, the sketch published) are committed; the last
+three commits not pushed; the tree is clean. The game is at https://robustagile.com/yacht/ and
+https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -231,9 +231,12 @@ https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 1. ~~**Mutation testing**~~ — **done, step `029-mutation`**: the full run (90.99%), 409 open mutants
    in scope each killed by a test or recorded equivalent or cosmetic; tests only; a finding (F1)
    raised and withdrawn. `npm run verify` green (unit 783, integration 321, e2e 128).
-2. **The roll animation** — the only part of `POLISH` (`BUILD-PLAN.md` §4, P3) for now; its own
-   step, sketched first. Sound, the characters' lines (D-035) and the Russian localization (D-032)
-   are not done for now.
+2. **The roll animation** — **step `030-roll-animation`, designed**: the sketch reviewed (Component:
+   the roll), D-059 (tumble in place, the bot's too, ≈ 0.7 s; the result waits for the dice; reduced
+   motion waits for nothing; no tap on the tray). `DESIGN.md`, `PLAN.md` written; no source yet.
+   Open: the bot's beat after a roll — the landing or the pace, whichever is longer, or the pace
+   from the landing — shown both ways on the review build. Sound, the characters' lines (D-035) and
+   the Russian localization (D-032) are not done for now.
 3. **Publish the version as it is** — both: mark it as a release (a version number, a tag) and make
    the repository public. Written for it while the mutation run ran: `README.md` and `docs/`
    (**D-055**) — how to play, the ways to play, the opponents, using the app. Decided (**D-057**):
