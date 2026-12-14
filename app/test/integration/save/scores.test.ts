@@ -133,13 +133,15 @@ describe('keepScores — a session’s match counted once, at its end', () => {
     expect(book.scores).toEqual({ 'solo.classic': 1000 });
   });
 
-  it('face to face counts in no row', () => {
+  it('face to face counts in no row, and tells no best', () => {
     const book = new ScoreBook(NO_SCORES, new MemoryScores());
     const s = session({ rules: 'classic', mode: scriptedMode(thirteen) });
-    keepScores(s, { ...solo, players: 'faceToFace' }, book);
+    const heard: (NewBest | null)[] = [];
+    keepScores(s, { ...solo, players: 'faceToFace' }, book, (b) => heard.push(b));
     playOut(s);
     expect(s.view.isOver).toBe(true);
     expect(book.scores).toEqual(NO_SCORES);
+    expect(heard).toEqual([]);
   });
 
   it('a Battle counts the person’s total, won or lost — and the outcome against that bot, once (D-050)', { timeout: 60_000 }, async () => {
@@ -168,5 +170,29 @@ describe('keepScores — a session’s match counted once, at its end', () => {
     keepScores(s, solo, new ScoreBook(NO_SCORES, new MemoryScores()), undefined, results);
     playOut(s);
     expect(results.results).toEqual(NO_RESULTS);
+  });
+});
+
+// step 029: the outcome against a bot from the end's standings, whoever sits where (D-050) — over a
+// session that is only its view: the person's seat, the outcome, the totals
+describe('keepScores — the outcome against the bot', () => {
+  type View = MatchSession['view'];
+  const ended = (personSeat: 0 | 1, outcome: View['outcome']): MatchSession => {
+    const seats = [0, 1].map((i) => ({ who: { kind: i === personSeat ? 'person' : 'bot' }, totals: { grand: i === personSeat ? 150 : 200 } }));
+    const view = { isOver: true, seats, outcome } as unknown as View;
+    return { seed: 1, view, subscribe: () => () => {} } as unknown as MatchSession;
+  };
+  const battle: Setup = { ...DEFAULT_SETUP, mode: 'battle', opponent: 'margo' };
+
+  it.each<[string, 0 | 1, View['outcome'], 'won' | 'lost' | 'drawn']>([
+    ['the bot in seat 0 wins: lost', 1, { kind: 'win', seat: 0, margin: 50 }, 'lost'],
+    ['the person in seat 1 wins: won', 1, { kind: 'win', seat: 1, margin: 50 }, 'won'],
+    ['level: drawn', 0, { kind: 'draw' }, 'drawn'],
+  ])('%s — counted as soon as the keeper starts, the match already over', (_what, personSeat, outcome, counted) => {
+    const results = new ResultBook(NO_RESULTS, { load: () => Promise.resolve(null), save: () => Promise.resolve(), clear: () => Promise.resolve() });
+    const book = new ScoreBook(NO_SCORES, new MemoryScores());
+    keepScores(ended(personSeat, outcome), battle, book, undefined, results);
+    expect(results.results).toEqual({ margo: { 'battle.classic': { won: 0, lost: 0, drawn: 0, [counted]: 1, best: 150 } } });
+    expect(book.scores).toEqual({ 'battle.classic': 150 }); // the person's total, not the bot's
   });
 });

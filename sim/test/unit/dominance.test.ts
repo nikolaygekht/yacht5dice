@@ -18,6 +18,13 @@ describe('rerolled — the outcome distribution of a hold, by brute force over t
   it('keeping all five is certain', () => {
     expect(rerolled(d('55331'), 0b11111, six, fives)).toEqual(certain(10));
   });
+
+  it('keeping 6 6 6 6 and rolling one, for Chance: 25 to 30, a sixth each — every die read (step 029)', () => {
+    const chance = (dice: readonly DieValue[]) => dice.reduce((s, x) => s + x.face, 0);
+    const dist = rerolled(d('66661'), 0b01111, six, chance);
+    expect(dist.values).toEqual([25, 26, 27, 28, 29, 30]);
+    expect(dist.probs).toEqual(dist.values.map(() => expect.closeTo(1 / 6, 12)));
+  });
 });
 
 describe('dominates — first-order stochastic dominance, strict somewhere', () => {
@@ -53,5 +60,14 @@ describe('judge — the chosen option against every other', () => {
     // means: keep 55 → 10 + 2.5, keep 553 → 10 + 5/3
     expect(verdict.lost).toBeCloseTo(2.5 - 5 / 3, 9);
     expect(judge(options, 'keep 55')).toEqual({ dominated: false, lost: 0 });
+  });
+
+  it('judges the option named, wherever it stands; an unknown one is an error (step 029)', () => {
+    const options = [
+      { key: 'keep 55', dist: rerolled(d('55331'), 0b00011, six, fives) },
+      { key: 'keep 553', dist: rerolled(d('55331'), 0b00111, six, fives) },
+    ];
+    expect(judge(options, 'keep 553').dominated).toBe(true);
+    expect(() => judge(options, 'keep 5')).toThrow(/keep 5/);
   });
 });

@@ -20,7 +20,8 @@ import { LocalDecider } from '../../../src/bot/LocalDecider';
 import { modeRules, profileOf, type LineUp } from '../../../src/match/lineUp';
 import { MatchSession } from '../../../src/match/MatchSession';
 import type { Pace } from '../../../src/match/Pace';
-import type { Act } from '../../../src/save/record';
+import { parseRecord, type Act } from '../../../src/save/record';
+import { DEFAULT_SETUP } from '../../../src/menu/setup';
 import { ManualPace, instantPace, settle } from '../../support/paces';
 
 const lineUp = (mode: 'battle' | 'duplicate'): LineUp => ({ mode, seats: [{ kind: 'person' }, { kind: 'bot', id: 'margo' }] });
@@ -95,6 +96,36 @@ describe('a session from a kept match (D-047)', { timeout: 60_000 }, () => {
     }
     const cards = direct(mode, seed);
     expect(scores(kept)).toEqual(classicRules.boxes.map((b) => [b, [cards[0]?.score(b), cards[1]?.score(b)]]));
+  });
+
+  // step 029: what the session records is what storage takes back, the bot's rolls included; and
+  // Play again in the bot's turn leaves nothing of it
+  it('the bot’s rolls are recorded as rolls: the record reads back whole from storage', async () => {
+    const s = start('battle', 20261213, instantPace);
+    personPlays(s);
+    await s.idle();
+    const bots = s.acts.slice(2); // after the person's roll and write
+    expect(bots.filter((a) => a.kind === 'roll').length).toBeGreaterThan(0);
+    const setup = { ...DEFAULT_SETUP, mode: 'battle', opponent: 'margo' } as const;
+    expect(parseRecord(JSON.parse(JSON.stringify({ format: 1, setup, seed: 20261213, acts: s.acts })))?.acts).toEqual(s.acts);
+  });
+
+  it('Play again in the bot’s turn: its turn stops, the new match starts clean', async () => {
+    const pace = new ManualPace();
+    const s = start('battle', 20261213, pace);
+    personPlays(s);
+    await settle();
+    pace.beat(); // the bot's first roll
+    await settle();
+    expect(s.view.bot).not.toBeNull();
+    s.run({ kind: 'again' });
+    for (let beat = 0; beat < 6; beat += 1) {
+      pace.beat();
+      await settle();
+    }
+    expect(s.view.bot).toBeNull();
+    expect(s.acts).toEqual([]);
+    expect(s.view.seats.every((seat) => seat.totals.grand === 0)).toBe(true);
   });
 
   it('actions the match refuses: the session is not made', () => {

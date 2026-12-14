@@ -221,3 +221,26 @@ describe('navigation — the rules (D-052)', () => {
     }
   });
 });
+
+// step 029: each question's answer acts on its own screen only
+describe('a question answered acts only on its own screen', () => {
+  const scoresAsking: Screen = { kind: 'scores', asking: true };
+  const newGameAsking = { ...newGame(MENU), asking: true } as Screen;
+
+  it('Settings’ answer leaves the high scores’ question; theirs leaves the new game’s; the new game’s Cancel leaves the high scores’', () => {
+    expect(answerSettings(scoresAsking)).toBe(scoresAsking);
+    expect(answerClear(newGameAsking)).toBe(newGameAsking);
+    expect(cancelStart(scoresAsking)).toBe(scoresAsking);
+  });
+
+  it('Next moves on from mode and rules only — not from the opponent already shown, nor elsewhere', () => {
+    const atOpponent = next(chooseMode(newGame(MENU), 'battle'));
+    expect(atOpponent).toMatchObject({ kind: 'newGame', step: 'opponent' });
+    expect(next(atOpponent)).toBe(atOpponent);
+  });
+
+  it('Settings with no question open: its answer changes nothing', () => {
+    const quiet = settings(MENU);
+    expect(answerSettings(quiet)).toBe(quiet);
+  });
+});

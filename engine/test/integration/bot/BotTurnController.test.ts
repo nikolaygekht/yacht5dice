@@ -123,6 +123,7 @@ describe('BotTurnController — the turn as question and answer (011, D-029)', (
   it('refuses an answer out of turn: a decision before the first roll, the first roll twice, a person’s turn', () => {
     const { bots } = start(7);
     expect(violation(() => bots.apply(decision({ kind: 'score', box: 'chance' })))).toBe('notRolled');
+    expect(violation(() => bots.apply(decision({ kind: 'hold', mask: 0b00001 })))).toBe('notRolled'); // no dice to hold (step 029)
     bots.apply(null);
     expect(violation(() => bots.apply(null))).toBe('decisionDue');
     const battleMatch = new Match({ rules: classicRules, mode: battle, lineUp: ['human', 'bot'], seed: 1 });

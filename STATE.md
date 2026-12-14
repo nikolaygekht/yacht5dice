@@ -1,9 +1,9 @@
 # Project state
 
-**Updated:** 2026-12-14 · **Steps `001-skeleton` to `028-free-joker` are committed and pushed; the
-README, `docs/` and the GPL (D-055–D-057) and the mutation run taking in the app (D-054) are
-committed and pushed; the tree is clean. The mutation run is in progress. The game is at
-https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-14 · **Steps `001-skeleton` to `029-mutation`, the README, `docs/`, the GPL
+and the mutation run's set-up (D-054–D-057) are committed; `029-mutation` not pushed. Uncommitted:
+the deploy script's records and the fonts as files (D-058), step `030-roll-animation`'s design. The
+game is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -228,12 +228,9 @@ https://home.gekht.us/e/yacht/.**
 
 **The plan for 2026-12-14** (the user's, in this order):
 
-1. **Mutation testing** — the periodic run (D-018), one full run, the survivors worked through in
-   one pass. Newly taken in: `dominance.ts`, `Bot.ts`, `wire.ts`, `WorkerDecider.ts`,
-   `MatchSession.ts`, `navigation.ts`, `sim/src/replaceFile.ts`, `sim/src/stats.ts`, `choose.ts`,
-   `BotTurnPlayer.ts`, `matchView.ts`, `highScores.ts`, `scoreKeeper.ts`, `results.ts`,
-   `settings.ts`, `rulesText.ts`, `scoring.ts`. The run now takes in the app's ten files with the
-   app's tests (**D-054**); running in the background on 16 cores.
+1. ~~**Mutation testing**~~ — **done, step `029-mutation`**: the full run (90.99%), 409 open mutants
+   in scope each killed by a test or recorded equivalent or cosmetic; tests only; a finding (F1)
+   raised and withdrawn. `npm run verify` green (unit 783, integration 321, e2e 128).
 2. **The roll animation** — the only part of `POLISH` (`BUILD-PLAN.md` §4, P3) for now; its own
    step, sketched first. Sound, the characters' lines (D-035) and the Russian localization (D-032)
    are not done for now.

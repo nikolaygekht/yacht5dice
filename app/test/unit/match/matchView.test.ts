@@ -68,6 +68,27 @@ describe('matchView — a roll on the table (P-3)', () => {
     ]);
   });
 
+  it('never a zero, though fewer than three then remain (step 029)', () => {
+    // nine boxes written first; open: Threes, Three of a Kind, Chance, Yacht — 33355 scores 9, 19, 19, 0
+    const open: BoxId[] = ['threes', 'threeOfAKind', 'chance', 'yacht'];
+    const { match, turns } = start(classicRules, classicScript);
+    for (const b of classicRules.boxes.filter((x) => !open.includes(x))) {
+      turns.begin().roll();
+      turns.finish(b);
+    }
+    turns.begin().roll();
+    expect(matchView(match, turns.turn, solo('classic')).best).toEqual([
+      { box: 'threeOfAKind', score: 19 },
+      { box: 'chance', score: 19 },
+      { box: 'threes', score: 9 },
+    ]);
+    turns.finish('threeOfAKind');
+    turns.begin().roll();
+    turns.finish('chance');
+    turns.begin().roll();
+    expect(matchView(match, turns.turn, solo('classic')).best).toEqual([{ box: 'threes', score: 9 }]); // Yacht's 0 left out
+  });
+
   it('shows the grand total each box would leave, the upper bonus included (§6.1)', () => {
     // Twos 6, Threes 9, Fours 12, Fives 15, Sixes 18 make 60; Aces 3 from 11123 reaches 63 → +35.
     const { match, turns } = start(classicRules, [[dice('11123')]]);

@@ -27,6 +27,8 @@ describe('parseSettings — read back from storage, checked whole', () => {
     ['no values', { format: 1 }],
     ['a pace that is none of the three', stored({ ...good, pace: 'instant' })],
     ['a switch as text', stored({ ...good, keys: 'yes' })],
+    ['the box hints as text', stored({ ...good, boxHints: 'yes' })],
+    ['the best-box hints as a number', stored({ ...good, bestHints: 1 })],
     ['a switch missing', stored({ pace: 'fast', boxHints: false, bestHints: true })],
   ])('%s is refused', (_, data) => {
     expect(parseSettings(data)).toBeNull();

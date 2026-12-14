@@ -26,6 +26,10 @@ describe('the command line', () => {
     expect(a).toMatchObject({ workers: 3, options: { runSeed: 7, batch: 500, cap: 4000 } });
   });
 
+  it('effect flags: --batch, --cap (step 029)', () => {
+    expect(parseArgs(['effect', 'classic', '--batch', '300', '--cap', '900'])).toMatchObject({ batch: 300, cap: 900 });
+  });
+
   it('report flags: --batch, --cap, --workers', () => {
     expect(parseArgs(['report', 'color', '--batch', '500', '--cap', '900', '--workers', '2'])).toMatchObject({ batch: 500, cap: 900, workers: 2 });
   });

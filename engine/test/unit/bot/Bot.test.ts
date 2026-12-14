@@ -335,6 +335,17 @@ describe('T4, T5 — the bot reads the standings (§8.7, D-016)', () => {
     const toPlay = card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'yacht').map((b) => [b, 7])));
     expect(cautious.decide(withOpponents('6 6 6 6 1', 2, yachtLast, [toPlay], 1)).action).toEqual({ kind: 'hold', mask: 0b01111 });
   });
+
+  it('a bot that does not read the standings does not play for a miracle (step 029)', () => {
+    // the same lost last turn, tableAwareness 0: λ stays its own −0.5 — the standings change nothing
+    const yachtLast = card(classicRules, Object.fromEntries(classicRules.boxes.filter((b) => b !== 'yacht').map((b) => [b, 10])));
+    const far = card(classicRules, Object.fromEntries(classicRules.boxes.map((b) => [b, 12])));
+    const d = bot({ tableAwareness: 0, risk: -0.5, riskMax: 0.3 }).decide(withOpponents('6 6 6 6 1', 2, yachtLast, [far], 1));
+    expect(d.action).toEqual({ kind: 'hold', mask: 0b01111 });
+    expect(d.reason.tableEffect).toBe(0);
+    expect(d.reason.bonusEffect).toBe(0); // a hold writes no box: no bonus effect (§8.9)
+    expect(d.value).toBeCloseTo(50 / 6 - 0.5 * ((50 * Math.sqrt(5)) / 6), 12);
+  });
 });
 
 describe('dominated options are never chosen (D-036, D-037, D-038)', () => {
@@ -504,6 +515,11 @@ describe('R5, R6 — a quirk at every horizon, and what each decision lists', ()
     // Four of a Kind written: the quirk's Fours (16), not the best box to score (Three of a Kind 18)
     const fours = bot({ horizon: 1, quirks: [{ id: 'zina.yachtFrivolous', p: 1 }] }).decide(view('4 4 4 4 2', 2, card(classicRules, { fourOfAKind: 0 })), streams(0));
     expect(fours.action).toEqual({ kind: 'score', box: 'fours' });
+    // step 029: with a temperature, Fours 16 is within layer 1's window — and dominated by holding the
+    // four 4s (never below 16 in Fours, more elsewhere). The quirk's choice is kept all the same:
+    // a quirk's decision is its own, not judged (D-038)
+    const warm = bot({ horizon: 1, temperature: 4, quirks: [{ id: 'zina.yachtFrivolous', p: 1 }] });
+    expect(warm.decide(view('4 4 4 4 2', 2, card(classicRules, { fourOfAKind: 0 })), streams(0)).action).toEqual({ kind: 'score', box: 'fours' });
   });
 
   it('a forced hold that is not the best: its regret, the best U minus its own', () => {
