@@ -1,0 +1,4 @@
+# Rendered, never committed: npm run film makes it again
+out/
+*.mp4
+node_modules/

@@ -1,0 +1,38 @@
+{
+  "_doc": "The one timing source of the promo film: the picture (film/film.js) and the sound (scripts/score.mjs, scripts/mix.mjs) read it. Seconds. vo.at is where a clip starts; speech is its measured spoken span within the clip (scripts/measure.mjs). caption: what the screen says while it speaks, | breaks a line; none for the end card, which says it itself.",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 23.4,
+  "beats": {
+    "hook": 0,
+    "reroll": 2.0,
+    "yacht": 3.3,
+    "classic": 5.5,
+    "color": 7.8,
+    "fill": 9.15,
+    "flush": 9.65,
+    "opponents": 10.8,
+    "magister": 16.4,
+    "end": 18.75
+  },
+  "vo": [
+    { "file": "audio/vo/1-five-dice.mp3", "at": 0.3, "speech": [0.19, 2.22], "caption": "Five dice. Three rolls." },
+    { "file": "audio/vo/2-chase.mp3", "at": 3.45, "speech": [0.08, 1.14], "caption": "Chase the Yacht!" },
+    { "file": "audio/vo/3-classic.mp3", "at": 5.6, "speech": [0.03, 1.12], "caption": "Play it Classic…" },
+    { "file": "audio/vo/4-color.mp3", "at": 7.55, "speech": [0.22, 2.03], "caption": "…or play it in Color." },
+    { "file": "audio/vo/5-opponents.mp3", "at": 10.7, "speech": [0.08, 3.21], "caption": "Seven opponents.|Each plays their own way." },
+    { "file": "audio/vo/6-magister.mp3", "at": 16.55, "speech": [0.1, 1.51], "caption": "Can you beat the Magister?" },
+    { "file": "audio/vo/7-end.mp3", "at": 19.0, "speech": [0.17, 3.51], "caption": null }
+  ],
+  "opponents": [
+    { "id": "tema", "name": "Timmy", "tag": "The rookie", "bg": "#FFC94A" },
+    { "id": "zina", "name": "Mrs. Pemberton", "tag": "Bonus first", "bg": "#B8D8C8" },
+    { "id": "lekha", "name": "Lenny All-In", "tag": "Goes all-in", "bg": "#E8704A" },
+    { "id": "iris", "name": "Iris", "tag": "Color beats numbers", "bg": "#CDB9EA" },
+    { "id": "fedor", "name": "Old Frank", "tag": "Old school", "bg": "#B7C2CF" },
+    { "id": "margo", "name": "Margo", "tag": "Reads the score", "bg": "#F2B5A7" },
+    { "id": "magistr", "name": "The Magister", "tag": "Counts everything", "bg": "#9FB3C8" }
+  ],
+  "end": { "title": "Yacht Dice Game", "line": "Free · plays offline", "url": "robustagile.com/yacht" }
+}

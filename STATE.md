@@ -1,8 +1,9 @@
 # Project state
 
-**Updated:** 2026-12-14 · **Steps `001-skeleton` to `030-roll-animation` and the deploy script's
-records (D-058) are committed and pushed; the tree is clean. The game, the
-roll animation with it, is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-15 · **Steps `001-skeleton` to `030-roll-animation` and the deploy script's
+records (D-058) are committed and pushed; `video/`, the promo film, is committed. Uncommitted: step
+`031-menu-credits` (D-061). The game, the roll animation with it, is at
+https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/; 031 is on neither yet.**
 
 ## 1. What is ready
 
@@ -13,7 +14,7 @@ roll animation with it, is at https://robustagile.com/yacht/ and https://home.ge
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-060** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-061** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -37,7 +38,7 @@ roll animation with it, is at https://robustagile.com/yacht/ and https://home.ge
   mutation runs take in the app (D-054); a README and `docs/` for players (D-055); the game at
   https://robustagile.com/yacht/ (D-056); GPL-3.0-or-later, `claude/` public as the process's record
   (D-057); deploying by a local script out of git (D-058); the roll animation (D-059), no fade under
-  reduced motion (D-060).
+  reduced motion (D-060); the main menu's links to the source and to Robust Agile (D-061).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -123,7 +124,7 @@ roll animation with it, is at https://robustagile.com/yacht/ and https://home.ge
   their own (D-044), the wire checks every alternative; the line-up in three shapes, the end from the
   standings.
 
-## 2. Last session (2026-12-11 to 14)
+## 2. Last session (2026-12-11 to 15)
 
 - **Step `014-fluid-layout`**, found by the user in a window of about 978×655: the full screen
   squashed its dice into strips. Decided (**D-039**): the full screen scales from 1440 down to
@@ -237,6 +238,14 @@ roll animation with it, is at https://robustagile.com/yacht/ and https://home.ge
   tumble and land one after another, a bot's too; the result waits for them. `npm run verify` green
   (unit 792, integration 327, e2e 144). The user played it: "looks fine". On both sites.
 - All of it pushed at the user's word.
+- **2026-12-15, the promo film** — a vertical 23-second line-art promo with a woman's voice-over
+  (ElevenLabs), rendered from code; everything about it, its design and plan included, lives in
+  [`video/`](video/README.md) at the user's word, the MP4 never committed. The user put it on
+  YouTube and Facebook.
+- **Step `031-menu-credits`** (D-061): under the main menu's items, two cards, *Open source* on
+  GitHub and Supported by *Robust Agile*, each a link to a new tab (a quiet line at the foot first:
+  the user could hardly find it); the README says it too. Sketches, `UI.md` and the canvas
+  updated. `npm run verify` green (unit 792, integration 328, e2e 148).
 
 ## 3. Next
 
@@ -267,6 +276,10 @@ roll animation with it, is at https://robustagile.com/yacht/ and https://home.ge
    the site's CSP; the roll animation put there with 030. Checked in Chromium: a Battle plays and the bot moves, the service worker active,
    no console errors (where the bot decided, worker or page, not checked). Installing the game again; a device's saves stay at the old address.
    The README's link now works; D-046's home address still serves the older build.
+
+**Now:** 031 looked at locally by the user ("better like this"); commit and put it on both sites,
+at the user's word. `video/` is committed with it or on its own, as the user
+says; `.mcp.json` stays out.
 
 Also open, blocking nothing:
 

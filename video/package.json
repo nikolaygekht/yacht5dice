@@ -1,0 +1,22 @@
+{
+  "name": "yacht-promo-video",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "description": "The Yacht Dice Game promo film: sources and the render; the MP4 is rendered, never committed",
+  "scripts": {
+    "events": "node scripts/render.mjs --events",
+    "score": "node scripts/score.mjs",
+    "mix": "node scripts/mix.mjs",
+    "frames": "node scripts/render.mjs",
+    "film": "npm run events && npm run score && npm run mix && npm run frames",
+    "stills": "node scripts/render.mjs --stills",
+    "sheet": "node scripts/sheet.mjs",
+    "measure": "node scripts/measure.mjs",
+    "check": "node scripts/check.mjs",
+    "thumbnail": "node scripts/thumbnail.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.2.0"
+  }
+}
