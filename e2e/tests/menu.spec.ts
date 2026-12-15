@@ -97,6 +97,22 @@ test('on full screen Esc goes straight to the menu, the match kept (D-047)', asy
   expect(await page.getByRole('button', { name: /^Die/ }).allTextContents()).toEqual(dice);
 });
 
+test('the menu says it is open source and who supports it, each a link to a new tab, nothing pushed sideways (D-061)', async ({ page }) => {
+  await page.goto('./');
+  for (const [name, href] of [
+    ['Open source on GitHub', 'https://github.com/nikolaygekht/yacht5dice'],
+    ['Supported by Robust Agile', 'https://robustagile.com/'],
+  ]) {
+    const link = page.getByRole('link', { name });
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', href);
+    await expect(link).toHaveAttribute('target', '_blank');
+  }
+  const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(sideways).toBeLessThanOrEqual(0);
+});
+
 for (const width of [960, 959]) {
   test(`at ${width}×655 the menu and the new game fit and the game can be started (D-039)`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name.endsWith('-phone'), 'the viewport is set here: once per browser engine');

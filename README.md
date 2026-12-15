@@ -7,6 +7,8 @@ seven computer opponents, each with a character of their own.
 **Play:** https://robustagile.com/yacht/ — in the browser, on a phone or a computer. Install it
 from the menu and it opens like an app and plays offline.
 
+Open source under the GPL ([License](#license)), supported by [Robust Agile](https://robustagile.com/).
+
 ## What is in it
 
 - **Two rule sets.** *Classic* — the familiar 13-box card. *Color* — every die also has a color, and

@@ -1198,6 +1198,22 @@ show at once, as before step 030; still nothing withheld. D-059 stands otherwise
 alone, and the fade is motion a person who asked for less does not need. *Longer timeouts*: they
 would hide the slowness, not remove it.
 
+### D-061 · The main menu says the game is open source and who supports it
+*2026-12-15*
+
+**Context.** The game is published under the GPL with its whole record (D-057) at robustagile.com
+(D-056); neither the game nor the README said where its source is or who stands behind it.
+
+**Decision.** The user's: under the main menu's items, two cards in their style, a size down —
+*Open source* on GitHub and Supported by *Robust Agile* — each a link, to
+https://github.com/nikolaygekht/yacht5dice and https://robustagile.com/, opening in a new tab, so
+the game is never navigated away from. The same place on a phone and on full screen. The README says
+it is supported by Robust Agile, with the link. Step 031.
+
+**Rejected.** *A quiet line at the foot of the menu*: built first; the user could hardly find it.
+*In Settings → About only*: the user asked for the main menu. *Beside the logo*: it would compete
+with the title and New game. *Buttons*: they leave the game, and a link says so.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

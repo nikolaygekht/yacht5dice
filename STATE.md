@@ -1,9 +1,9 @@
 # Project state
 
-**Updated:** 2026-12-15 · **Steps `001-skeleton` to `030-roll-animation` and the deploy script's
-records (D-058) are committed and pushed; `video/`, the promo film, is committed. Uncommitted: step
-`031-menu-credits` (D-061). The game, the roll animation with it, is at
-https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/; 031 is on neither yet.**
+**Updated:** 2026-12-15 · **Steps `001-skeleton` to `031-menu-credits`, the deploy script's records
+(D-058) and `video/`, the promo film, are committed and pushed; the tree is clean but for an
+untracked `.mcp.json`. The game, the main menu's credits with it (031), is at
+https://robustagile.com/yacht/; https://home.gekht.us/e/yacht/ still serves 030.**
 
 ## 1. What is ready
 
@@ -277,9 +277,8 @@ https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/; 031 is on nei
    no console errors (where the bot decided, worker or page, not checked). Installing the game again; a device's saves stay at the old address.
    The README's link now works; D-046's home address still serves the older build.
 
-**Now:** 031 looked at locally by the user ("better like this"); commit and put it on both sites,
-at the user's word. `video/` is committed with it or on its own, as the user
-says; `.mcp.json` stays out.
+**Now:** 031 committed and pushed (two commits with `video/`, at the user's word) and put on
+https://robustagile.com/yacht/; the home server not updated. `.mcp.json` stays out of git.
 
 Also open, blocking nothing:
 

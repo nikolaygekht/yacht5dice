@@ -6,7 +6,8 @@
   // opponents and the modes on the right. Step 021 (D-045): Install under the items, where it can do
   // something — the browser's own prompt, or the iPhone's steps; a new version above them all. High
   // scores open their screen (D-048); Opponents, and full screen's "Your record against each", theirs
-  // (D-050); Settings, theirs (D-051); Rules, theirs (D-052) — nothing is "soon" any more.
+  // (D-050); Settings, theirs (D-051); Rules, theirs (D-052) — nothing is "soon" any more. Step 031
+  // (D-061): at the foot, open source and who supports it, each a link to a new tab.
   import type { OpponentId } from '../match/lineUp';
   import Portrait from '../portraits/Portrait.svelte';
   import { modeName, opponentName, t, tierName } from '../strings';
@@ -40,6 +41,10 @@
     if (install === 'steps') stepsOpen = true;
     else oninstall();
   }
+
+  /** Where the credits lead (D-057, D-061). */
+  const REPOSITORY = 'https://github.com/nikolaygekht/yacht5dice';
+  const SUPPORTER = 'https://robustagile.com/';
 
   const classic = opponentCards('classic');
   const color = opponentCards('color');
@@ -96,6 +101,17 @@
         </span>
       </button>
     {/if}
+
+    <div class="credits">
+      <a class="credit" href={REPOSITORY} target="_blank" rel="noopener" aria-label={t('menu.openSource')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" /></svg>
+        <span class="credit-text"><b>{t('menu.openSourceMain')}</b><span>{t('menu.openSourceSub')}</span></span>
+      </a>
+      <a class="credit" href={SUPPORTER} target="_blank" rel="noopener" aria-label={t('menu.supportedBy')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" /></svg>
+        <span class="credit-text"><span>{t('menu.supportedBySub')}</span><b>{t('menu.supportedByMain')}</b></span>
+      </a>
+    </div>
   </div>
 
   <div class="right">
@@ -186,8 +202,60 @@
   }
 
   .opponents {
-    order: 6;
+    order: 7;
     margin-top: auto;
+  }
+
+  .credits {
+    order: 6;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .credit {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 6px 12px;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .credit:hover {
+    box-shadow: 3px 3px 0 var(--accent);
+  }
+
+  .credit svg {
+    flex: none;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .credit-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.25;
+    color: var(--muted);
+  }
+
+  .credit-text b {
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .credit:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
   }
 
   h1 {
@@ -425,8 +493,23 @@
     .new,
     .items,
     .install,
-    .opponents {
+    .opponents,
+    .credits {
       order: 0;
+    }
+
+    .credits {
+      gap: 14px;
+    }
+
+    .credit {
+      min-height: 56px;
+      padding: 6px 16px;
+      border-radius: 16px;
+    }
+
+    .credit-text b {
+      font-size: 16px;
     }
 
     .brand {

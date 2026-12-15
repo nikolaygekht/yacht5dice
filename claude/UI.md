@@ -34,7 +34,7 @@ P-4 (the new-game screens) is adopted, with the menus' other rules, in D-041 (st
 
 | # | Screen | File | Contents |
 |---|--------|------|----------|
-| 1 | Main menu | `Main.dc.html` | *Yacht Dice Game* logo; Continue game, disabled "soon"; New game; High scores (enabled since step 023, D-048) / Opponents (step 025, D-050) / Settings (step 026, D-051) / Rules (step 027, D-052) — none "soon" any more (D-041); a strip of portraits — one opens the new game as a Battle against them |
+| 1 | Main menu | `Main.dc.html` | *Yacht Dice Game* logo; Continue game, disabled "soon"; New game; High scores (enabled since step 023, D-048) / Opponents (step 025, D-050) / Settings (step 026, D-051) / Rules (step 027, D-052) — none "soon" any more (D-041); under the items two cards, *Open source* on GitHub and Supported by *Robust Agile*, each a link opening in a new tab (step 031, D-061); a strip of portraits — one opens the new game as a Battle against them |
 | 1b | Main menu: install, a new version | `MainInstall.dc.html` | step 021, D-045. "Install the game — plays offline, opens like an app" under the other items: only where it can do something (the browser's own prompt, or the iPhone's steps), gone once installed. "A new version is ready" with Restart at the top — on the main menu only, never in a match |
 | 1c | Install on iPhone or iPad | `InstallSteps.dc.html` | step 021, D-045. A modal over the menu: tap Share in Safari's toolbar, choose Add to Home Screen, tap Add — with a picture of the toolbar, Share ringed; Got it has the focus, Esc closes |
 | 1d | Main menu: a match kept | `MainContinue.dc.html` | step 022, D-047. Continue game enabled — a plain item — when a match is kept; with none, disabled without "soon". A kept match that no longer plays (a new build changed the game) is dropped, and the menu says so once under Continue |
@@ -67,7 +67,7 @@ is used, in a centred column up to 560 px wide (D-039).
 
 | # | Screen | File | Contents |
 |---|--------|------|----------|
-| 1 | Main menu | `DeskMenu.dc.html` | logo, New game, High scores (step 023) and the disabled items ("soon") on the left; on the right — Continue game ("soon"), the opponents with their tiers, a line each — Classic, then Color (D-049), each opening a Battle against them, the three modes. No Quit (D-041) |
+| 1 | Main menu | `DeskMenu.dc.html` | logo, New game, High scores (step 023) and the disabled items ("soon") on the left; on the right — Continue game ("soon"), the opponents with their tiers, a line each — Classic, then Color (D-049), each opening a Battle against them, the three modes. No Quit (D-041). Under the items, two cards, *Open source* on GitHub and Supported by *Robust Agile*, each a link opening in a new tab (step 031, D-061) |
 | 1b | Main menu: install, a new version | `DeskMenuInstall.dc.html` | step 021, D-045. "Install the game — plays offline, in its own window" under the left column's items (Chrome, Edge: the browser's own prompt); "A new version is ready" with Restart above the logo |
 | 1c | Main menu: a match kept | `DeskMenuContinue.dc.html` | step 022, D-047. Continue game enabled on the right, as on the phone |
 | 1d | High scores | `DeskHighScores.dc.html` | step 023, D-048. As the menu: on the left Menu, the title, what counts and Clear high scores; on the right the six rows, as on the phone. Tweaks → variant: scores / empty / ask |

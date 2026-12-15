@@ -70,6 +70,17 @@ describe('the main menu (D-041)', () => {
     expect(radio('Battle').checked).toBe(true);
     expect(radio(/Margo/).checked).toBe(true);
   });
+
+  it('says it is open source and who supports it, each a link to a new tab — the game never navigated away (D-061)', () => {
+    open();
+    const link = (name: string) => screen.getByRole('link', { name }) as HTMLAnchorElement;
+    expect(link('Open source on GitHub').href).toBe('https://github.com/nikolaygekht/yacht5dice');
+    expect(link('Supported by Robust Agile').href).toBe('https://robustagile.com/');
+    for (const name of ['Open source on GitHub', 'Supported by Robust Agile']) {
+      expect(link(name).target).toBe('_blank');
+      expect(link(name).rel).toBe('noopener');
+    }
+  });
 });
 
 describe('the new game (P-4)', () => {
