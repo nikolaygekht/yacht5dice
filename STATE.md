@@ -1,7 +1,7 @@
 # Project state
 
 **Updated:** 2026-12-14 · **Steps `001-skeleton` to `030-roll-animation` and the deploy script's
-records (D-058) are committed; the last four commits not pushed; the tree is clean. The game, the
+records (D-058) are committed and pushed; the tree is clean. The game, the
 roll animation with it, is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
@@ -13,7 +13,7 @@ roll animation with it, is at https://robustagile.com/yacht/ and https://home.ge
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-053** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-060** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -33,11 +33,15 @@ roll animation with it, is at https://robustagile.com/yacht/ and https://home.ge
   scores in six rows, the best score each, clearable (D-048); one button for Roll and Score on full
   screen, a bot's first roll held, a low window, the tiers a line each (D-049); the Opponents
   screen with your record against each (D-050); Settings — the bot's pace, the hints, the key line,
-  your data, About (D-051); the Rules screen, Classic | Color, its numbers from the rules (D-052); the Joker free (D-053).
+  your data, About (D-051); the Rules screen, Classic | Color, its numbers from the rules (D-052); the Joker free (D-053);
+  mutation runs take in the app (D-054); a README and `docs/` for players (D-055); the game at
+  https://robustagile.com/yacht/ (D-056); GPL-3.0-or-later, `claude/` public as the process's record
+  (D-057); deploying by a local script out of git (D-058); the roll animation (D-059), no fade under
+  reduced motion (D-060).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
-  engine; `SAVE` done; `APP-SHELL` and `APP-MATCH` in progress), risks (R2 closed).
+  engine; `SAVE` and `APP-SHELL` done; `APP-MATCH` and `POLISH` in progress), risks (R2 closed).
 - **The process** — [`claude/DEV_APPROACH.md`](claude/DEV_APPROACH.md) and
   [`claude/dev/`](claude/dev/) with the step template, adopted from Codebase.Net (D-007).
 - **The skeleton** ([`claude/dev/001-skeleton/`](claude/dev/001-skeleton/SUMMARY.md)) — workspaces
@@ -119,7 +123,7 @@ roll animation with it, is at https://robustagile.com/yacht/ and https://home.ge
   their own (D-044), the wire checks every alternative; the line-up in three shapes, the end from the
   standings.
 
-## 2. Last session (2026-12-11 to 13)
+## 2. Last session (2026-12-11 to 14)
 
 - **Step `014-fluid-layout`**, found by the user in a window of about 978×655: the full screen
   squashed its dice into strips. Decided (**D-039**): the full screen scales from 1440 down to
@@ -222,6 +226,17 @@ roll animation with it, is at https://robustagile.com/yacht/ and https://home.ge
   `sim dominance` 0 in both (61 630 and 77 305 holds).
 - 027 and 028: `npm run verify` green (unit 757, integration 306, e2e 128); on the live site;
   committed at the user's word, 028 first.
+- **2026-12-14, `publish-prep`** (`caa7938`): `README.md` and `docs/` for players (D-055), the
+  public address (D-056), GPL-3.0-or-later with `LICENSE` (D-057), the mutation run taking in the
+  app (D-054). The repository's description, homepage and topics set on GitHub.
+- **Step `029-mutation`** (`76f6628`): the full run 90.99%; every open mutant in scope killed by a
+  test or judged equivalent or cosmetic; tests only.
+- **`deploy`** (`23ceb85`, D-058): `scripts/deploy.mjs`, gitignored; the game live at
+  https://robustagile.com/yacht/ (the user fixed the site's nginx; fonts as files for its CSP).
+- **Step `030-roll-animation`** (`a822d4b` the design, `161ac32` the code; D-059, D-060): the dice
+  tumble and land one after another, a bot's too; the result waits for them. `npm run verify` green
+  (unit 792, integration 327, e2e 144). The user played it: "looks fine". On both sites.
+- All of it pushed at the user's word.
 
 ## 3. Next
 
