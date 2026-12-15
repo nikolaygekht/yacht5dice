@@ -2,11 +2,14 @@
   // Boundary: the match's layout. Full screen — the players, the tray, the card side by side; a
   // phone — the tray or the card, as the selection's focus says (P-1, D-023), and the tray while a
   // bot's turn is shown (step 012); at the end, the result with the whole card (D-025). Menu in the
-  // header, and beside Play again at the end (D-041). The breakpoint is CSS (app.css). Renders the
-  // view, forwards input.
+  // header, and beside Play again at the end (D-041). While the dice are in the air the result is
+  // withheld (D-059): the tray, the card and the hints show `withheld(view)`. The breakpoint is CSS
+  // (app.css). Renders the view, forwards input.
   import { boxName, modeName, opponentName, t, whoName } from '../strings';
   import BotTurn from './BotTurn.svelte';
+  import { withheld } from './landing';
   import type { MatchView } from './matchView';
+  import type { RollMotion } from './rollMotion';
   import type { Input, Selection } from './selection';
   import ConfirmScore from './ConfirmScore.svelte';
   import DiceTray from './DiceTray.svelte';
@@ -26,8 +29,13 @@
     best?: NewBest | null;
     /** The hints and the key line, as set (D-051). */
     settings?: Settings;
+    /** The person's last roll as it moves (D-059). */
+    roll?: RollMotion | null;
+    /** Its dice still in the air: the result withheld. */
+    landing?: boolean;
   }
-  let { view, selection, act, onmenu, best = null, settings = DEFAULT_SETTINGS }: Props = $props();
+  let { view, selection, act, onmenu, best = null, settings = DEFAULT_SETTINGS, roll = null, landing = false }: Props = $props();
+  const shown = $derived(landing ? withheld(view) : view);
 
   const modeLine = $derived(
     t('match.modeLine', { mode: modeName(view.mode), rules: t(`rules.${view.rules}`) }) + (view.faceToFace ? ` · ${t('match.faceToFace')}` : ''),
@@ -86,13 +94,13 @@
       {:else if view.bot}
         <BotTurn bot={view.bot} colored={view.rules === 'color'} debug={view.debug} {act} />
       {:else}
-        <DiceTray {view} {selection} {act} />
-        {#if settings.bestHints}<ScoreHints {view} {act} />{/if}
+        <DiceTray view={shown} {selection} {act} {roll} {landing} />
+        {#if settings.bestHints && !landing}<ScoreHints view={shown} {act} />{/if}
       {/if}
     </section>
 
     <section class="card-pane">
-      <ScoreCard {view} {selection} {act} hints={settings.boxHints} />
+      <ScoreCard view={shown} {selection} {act} hints={settings.boxHints} />
     </section>
 
     <div class="below">
@@ -108,7 +116,7 @@
         </div>
       {:else}
         <!-- on full screen the tray's one button confirms (D-049) -->
-        <div class="phone-only"><ConfirmScore {view} {selection} {act} /></div>
+        <div class="phone-only"><ConfirmScore view={shown} {selection} {act} /></div>
       {/if}
     </div>
   </div>

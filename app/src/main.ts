@@ -31,6 +31,7 @@ import { ResultBook, ScoreBook } from './save/scoreKeeper';
 import { SettingsBook } from './settings/SettingsBook';
 import { DEFAULT_SETTINGS, beatMs, parseSettings } from './settings/settings';
 import { timerPace } from './match/Pace';
+import { reducedMotion } from './match/motionPreference';
 import { cryptoSeed } from './seed';
 
 const target = document.getElementById('app');
@@ -51,7 +52,7 @@ const worker = startWorker();
 const decider = new WorkerDecider(worker, new LocalDecider(), () => worker?.terminate());
 /** Set once the settings are read; until then, D-028's beat. */
 let settingsBook: SettingsBook | null = null;
-const pace = timerPace(() => beatMs(settingsBook?.settings.pace ?? DEFAULT_SETTINGS.pace));
+const pace = timerPace(() => beatMs(settingsBook?.settings.pace ?? DEFAULT_SETTINGS.pace), () => !reducedMotion(window));
 /** The address's seed plays its own match only, the first one; every other match draws its seed. */
 let seed = launch.start === 'match' ? launch.seed : null;
 

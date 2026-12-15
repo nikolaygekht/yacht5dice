@@ -146,8 +146,8 @@ The portraits are our own flat vector art; nothing in common with the reference 
   land one after another, the first at 0.45 s, 60 ms apart (≈ 0.7 s for five). Held dice stay
   still. Until the last die lands: Roll waits ("Rolling…"), no die can be held, the card shows no
   "+N" and "You can score" nothing — the result is not shown before the dice. A bot's rolls tumble
-  the same way within its beat. Reduced motion: no hop, no wobble, no flicker, and nothing withheld —
-  the result shows at once, the new faces fading in over 0.18 s.
+  the same way within its beat. Reduced motion: nothing moves and nothing is withheld — the new
+  faces show at once (D-060).
 - A held die is raised, with an orange ring and a "hold" label. The die the keyboard has selected
   has a dashed light frame while the keyboard is in the dice (D-026).
 - Scorecard cells: scored — bold; empty with possible points — dashed with "+N" in orange;

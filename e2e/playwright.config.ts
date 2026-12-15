@@ -21,12 +21,22 @@ const engines = {
 export default defineConfig({
   testDir: './tests',
   reporter: 'list',
-  use: { baseURL: `http://localhost:${port}${path}` },
+  // Reduced motion everywhere: the dice do not wait to land (D-059), so whole matches play as fast as
+  // before; roll.spec.ts turns the motion on for itself.
+  use: { baseURL: `http://localhost:${port}${path}`, reducedMotion: 'reduce' },
+  // The roll's motion (roll.spec.ts) runs after everything else, in projects of its own: real
+  // animations in WebKit, drawn in software on Windows, slowed the specs beside them past their
+  // timeouts (step 030).
   projects: Object.entries(engines).flatMap(([engine, device]) =>
-    Object.entries(sizes).map(([size, viewport]) => ({
-      name: `${engine}-${size}`,
-      use: { ...device, viewport },
-    })),
+    Object.entries(sizes).flatMap(([size, viewport]) => [
+      { name: `${engine}-${size}`, use: { ...device, viewport }, testIgnore: /roll\.spec\.ts/ },
+      {
+        name: `${engine}-${size}-motion`,
+        use: { ...device, viewport },
+        testMatch: /roll\.spec\.ts/,
+        dependencies: Object.keys(engines).flatMap((e) => Object.keys(sizes).map((s) => `${e}-${s}`)),
+      },
+    ]),
   ),
   webServer: {
     command: `npx vite preview --base ${path} --port ${port} --strictPort`,

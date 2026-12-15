@@ -27,4 +27,18 @@ describe('timerPace', () => {
     await vi.advanceTimersByTimeAsync(350);
     expect(passed).toBe(true);
   });
+
+  it('after a roll, not before the dice land — when the dice move at all (D-059)', async () => {
+    vi.useFakeTimers();
+    const passedAfter = async (pace: ReturnType<typeof timerPace>, atLeast: number) => {
+      let at = -1;
+      const start = Date.now();
+      void pace.wait(atLeast).then(() => (at = Date.now() - start));
+      await vi.advanceTimersByTimeAsync(2000);
+      return at;
+    };
+    expect(await passedAfter(timerPace(350, () => true), 690)).toBe(690); // Fast: the landing is longer
+    expect(await passedAfter(timerPace(1100, () => true), 690)).toBe(1100); // Slow: the beat is
+    expect(await passedAfter(timerPace(350, () => false), 690)).toBe(350); // reduced motion: nothing to wait for
+  });
 });

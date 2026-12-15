@@ -11,12 +11,14 @@
   // match: the menus and the dialogs keep the browser's own keys. Enter and Space
   // on a control the keyboard focused are that control's (D-044). The main menu offers to install the
   // game and a new version; only there, so never mid-turn (D-045).
-  import { untrack } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import { version } from '@yacht/engine';
   import { t } from './strings';
   import type { MatchSession } from './match/MatchSession';
   import MatchScreen from './match/MatchScreen.svelte';
   import { START, next, type Input, type Key } from './match/selection';
+  import { reducedMotion } from './match/motionPreference';
+  import { keptBits, rollMotion, type RollMotion } from './match/rollMotion';
   import MainMenu from './menu/MainMenu.svelte';
   import NewGame from './menu/NewGame.svelte';
   import HighScores from './menu/HighScores.svelte';
@@ -99,6 +101,42 @@
   let screen = $state.raw<nav.Screen>(nav.MENU);
   let session = $state.raw<MatchSession | null>(null);
   let selection = $state.raw(START);
+
+  /**
+   * The person's last roll as it moves, and whether its dice are still in the air (D-059): from the
+   * roll's command until the last die lands every input but Escape is dropped, and the screen
+   * withholds the result. Under reduced motion nothing waits. Ended by its timer, or at once when the
+   * match is left or entered.
+   */
+  let roll = $state.raw<RollMotion | null>(null);
+  let landing = $state(false);
+  let rolls = 0;
+  let timers: ReturnType<typeof setTimeout>[] = [];
+  function settle(): void {
+    timers.forEach(clearTimeout);
+    timers = [];
+    roll = null;
+    landing = false;
+  }
+  onDestroy(settle);
+
+  function rolled(kept: number): void {
+    settle();
+    const motion = rollMotion(++rolls, kept);
+    roll = motion;
+    const still = reducedMotion();
+    landing = !still && motion.landed > 0;
+    timers.push(
+      setTimeout(
+        () => {
+          landing = false;
+          roll = null;
+        },
+        still ? 0 : motion.landed,
+      ),
+    );
+  }
+
   untrack(() => go(start));
 
   /**
@@ -106,6 +144,7 @@
    * match left has its session closed. A kept match that does not play is dropped: the menu instead.
    */
   function go(to: nav.Screen): void {
+    if (screen.kind === 'match' || to.kind === 'match') settle();
     if (screen.kind === 'match' && to.kind !== 'match') {
       stopKeeping();
       stopScores();
@@ -154,9 +193,14 @@
 
   function act(input: Input): void {
     if (!session || !view) return;
+    if (landing && !(input.kind === 'key' && input.key === 'Escape')) return;
     const step = next(selection, view, input);
     selection = step.selection;
-    if (step.command) session.run(step.command);
+    if (step.command?.kind === 'roll') {
+      const kept = keptBits(view.dice?.map((d) => d.held) ?? []); // what the roll keeps, before it
+      session.run(step.command);
+      rolled(kept);
+    } else if (step.command) session.run(step.command);
     if (step.menu) toMenu();
   }
 
@@ -271,6 +315,6 @@
       oncancel={() => go(nav.cancelStart(screen))}
     />
   {:else if view}
-    <MatchScreen {view} {selection} {act} onmenu={toMenu} {best} {settings} />
+    <MatchScreen {view} {selection} {act} onmenu={toMenu} {best} {settings} {roll} {landing} />
   {/if}
 </div>

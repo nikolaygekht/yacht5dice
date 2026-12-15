@@ -1,14 +1,29 @@
 <script lang="ts">
   // Boundary: a bot's turn in the tray (D-028) — its rolls, its dice and the ones it keeps; beneath,
   // its move and what it aims at, and with ?debug the quirk and the options it weighed with their raw
-  // values (D-033, D-035); the button that skips to the end of its turn. Renders the view, forwards
-  // the skip.
+  // values (D-033, D-035); the button that skips to the end of its turn. Its rolls tumble as the
+  // person's do (D-059): a roll is the count of rolls growing, from what it was when the tray was
+  // shown — a turn shown again mid-way does not tumble. Renders the view, forwards the skip.
+  import { untrack } from 'svelte';
   import { boxName, opponentName, t } from '../strings';
   import type { BotTurnView, Move } from './botTurnView';
   import Die from './Die.svelte';
+  import { keptBits, rollMotion, type RollMotion } from './rollMotion';
   import type { Input } from './selection';
 
   let { bot, colored, debug, act }: { bot: BotTurnView; colored: boolean; debug: boolean; act: (input: Input) => void } = $props();
+
+  let roll = $state<RollMotion | null>(null);
+  let seen = untrack(() => bot.rollsUsed);
+  let rolls = 0;
+  // before the DOM shows the new dice, so they never show still for a frame
+  $effect.pre(() => {
+    const used = bot.rollsUsed;
+    if (used === seen) return;
+    const grew = used > seen;
+    seen = used;
+    roll = grew && bot.dice ? rollMotion(++rolls, keptBits(bot.dice.map((d) => d.kept))) : null;
+  });
 
   const name = $derived(opponentName(bot.opponent, 'short'));
   const COLOR_CLASS = ['red', 'green', 'blue'] as const;
@@ -33,7 +48,7 @@
     <div class="dice">
       {#if bot.dice}
         {#each bot.dice as d, i (i)}
-          <Die die={{ face: d.face, color: d.color, held: d.kept, canHold: false }} {colored} selected={false} ontap={() => {}} tag={t('die.kept')} />
+          <Die die={{ face: d.face, color: d.color, held: d.kept, canHold: false }} {colored} selected={false} ontap={() => {}} tag={t('die.kept')} motion={roll?.dice[i] ?? null} />
         {/each}
       {/if}
     </div>

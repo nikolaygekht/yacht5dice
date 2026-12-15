@@ -1183,6 +1183,21 @@ the result at once, the new faces fading in.
 tumble). *Instant bot rolls*: the user's — the same tumble. *A tap on the tray lands the dice at
 once*: the user's — not obvious, and easy to tap by accident.
 
+### D-060 · Under reduced motion the new faces show at once, without a fade
+*2026-12-14*
+
+**Context.** D-059 had the new faces fade in over 0.18 s under reduced motion. Built (030), the end-
+to-end suite runs under reduced motion; with the fade, WebKit — drawing in software on Windows —
+slowed under the full parallel run until a long match played by pointer passed its timeout, in one
+spec or another in each of three runs; without it, three runs of 144 of 144.
+
+**Decision.** Mine, for the user's review: under reduced motion nothing animates — the new faces
+show at once, as before step 030; still nothing withheld. D-059 stands otherwise.
+
+**Rejected.** *Keeping the fade and turning it off for the tests*: a switch that exists for the tests
+alone, and the fade is motion a person who asked for less does not need. *Longer timeouts*: they
+would hide the slowness, not remove it.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

@@ -2,21 +2,31 @@
   // Boundary: the dice tray — the rolls used, the five dice, a hint, and the buttons: Roll, and on a
   // phone "Score…" to the card (P-1). Face to face it names whose turn it is (D-042). On full screen
   // Roll is the one button (D-049): "Score N in X" while a box is chosen, "Pick a box to score" when
-  // no roll is left; a phone's confirm is under its card.
+  // no roll is left; a phone's confirm is under its card. While the dice are in the air (D-059) they
+  // tumble, the hint is empty and the button says "Rolling…".
   import { DIE_INDEXES } from '@yacht/engine';
   import { boxName, t, whoName } from '../strings';
   import Die from './Die.svelte';
   import type { MatchView } from './matchView';
+  import type { RollMotion } from './rollMotion';
   import { chosenBox, type Input, type Selection } from './selection';
 
-  let { view, selection, act }: { view: MatchView; selection: Selection; act: (input: Input) => void } = $props();
+  let {
+    view,
+    selection,
+    act,
+    roll = null,
+    landing = false,
+  }: { view: MatchView; selection: Selection; act: (input: Input) => void; roll?: RollMotion | null; landing?: boolean } = $props();
 
   const ROLLS = 3;
   const left = $derived(ROLLS - view.rollsUsed);
   const allHeld = $derived(view.dice?.every((d) => d.held) ?? false);
   const name = $derived(view.faceToFace && view.seats[view.me] ? whoName(view.seats[view.me].who) : null);
   const hint = $derived(
-    view.dice === null
+    landing
+      ? ''
+      : view.dice === null
       ? name
         ? t('tray.hintStartNamed', { name })
         : t('tray.hintStart')
@@ -27,14 +37,14 @@
           : t('tray.hintHold'),
   );
   const rollLabel = $derived(
-    view.rollsUsed === 0 ? t('tray.roll') : view.canRoll ? t('tray.rollLeft', { left }) : t('tray.noRolls'),
+    landing ? t('tray.rolling') : view.rollsUsed === 0 ? t('tray.roll') : view.canRoll ? t('tray.rollLeft', { left }) : t('tray.noRolls'),
   );
   /** Only ever chosen on full screen while the dice show: a phone's card is its own pane. */
   const chosen = $derived(chosenBox(view, selection));
-  const outOfRolls = $derived(view.dice !== null && left === 0);
+  const outOfRolls = $derived(view.dice !== null && left === 0 && !landing);
 </script>
 
-<div class="tray">
+<div class="tray" data-landing={landing || null}>
   <div class="top">
     <span class="rolls">
       {name ? t('tray.rollsNamed', { name, used: view.rollsUsed }) : t('tray.rolls', { used: view.rollsUsed })}
@@ -52,6 +62,7 @@
           colored={view.rules === 'color'}
           selected={selection.focus === 'dice' && selection.die === i}
           ontap={() => act({ kind: 'tapDie', die: DIE_INDEXES[i] ?? 0 })}
+          motion={roll?.dice[i] ?? null}
         />
       {/each}
     {:else}

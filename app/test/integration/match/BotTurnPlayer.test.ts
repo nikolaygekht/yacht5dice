@@ -82,6 +82,10 @@ describe('BotTurnPlayer', () => {
     await settle();
     expect(screen.shown.at(-1)).toMatchObject({ rollsUsed: 2, kept: 0b00011 }); // and the roll it made
     expect(screen.kept).toEqual([0, 0b00011]);
+    await settle();
+    // the beat after each roll asks for its dice's landing (D-059): the first roll's five, 690 ms;
+    // keeping two, the three rolled, 570 ms — the others ask for none
+    expect(pace.asked).toEqual([0, 690, 0, 0, 570]);
     player.cancel();
     expect(await playing).toBeNull();
   });

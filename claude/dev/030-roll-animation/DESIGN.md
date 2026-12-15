@@ -33,7 +33,8 @@ preference is the switch); a tap on the tray to land the dice (rejected, D-059).
   mounted again, does not.
 - **A bot's roll** tumbles the same way; the beat after it waits for its dice to land (`Pace.wait`
   takes the landing time; see the open question). Skip lands them at once.
-- **Reduced motion**: no hop, wobble or flicker, nothing withheld; the new faces fade in over 0.18 s.
+- **Reduced motion**: no hop, wobble or flicker, nothing withheld; the new faces at once (D-060 —
+  the 0.18 s fade of D-059 dropped).
 - Timers are the truth, not `animationend` (it never fires without an animation); each is cleared on
   a new roll, at the end of a bot's turn and when the screen goes (Menu mid-tumble).
 

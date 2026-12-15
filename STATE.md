@@ -1,9 +1,8 @@
 # Project state
 
-**Updated:** 2026-12-14 · **Steps `001-skeleton` to `029-mutation`, the deploy script's records
-(D-058) and step `030-roll-animation`'s design (D-059, the sketch published) are committed; the last
-three commits not pushed; the tree is clean. The game is at https://robustagile.com/yacht/ and
-https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-14 · **Steps `001-skeleton` to `030-roll-animation` and the deploy script's
+records (D-058) are committed; the last four commits not pushed; the tree is clean. The game, the
+roll animation with it, is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -231,12 +230,14 @@ https://home.gekht.us/e/yacht/.**
 1. ~~**Mutation testing**~~ — **done, step `029-mutation`**: the full run (90.99%), 409 open mutants
    in scope each killed by a test or recorded equivalent or cosmetic; tests only; a finding (F1)
    raised and withdrawn. `npm run verify` green (unit 783, integration 321, e2e 128).
-2. **The roll animation** — **step `030-roll-animation`, designed**: the sketch reviewed (Component:
+2. ~~**The roll animation**~~ — **done, step `030-roll-animation`**: the sketch reviewed (Component:
    the roll), D-059 (tumble in place, the bot's too, ≈ 0.7 s; the result waits for the dice; reduced
-   motion waits for nothing; no tap on the tray). `DESIGN.md`, `PLAN.md` written; no source yet.
-   Open: the bot's beat after a roll — the landing or the pace, whichever is longer, or the pace
-   from the landing — shown both ways on the review build. Sound, the characters' lines (D-035) and
-   the Russian localization (D-032) are not done for now.
+   motion waits for nothing; no tap on the tray). Built: `npm run verify` green
+   (unit 792, integration 327, e2e 144); under reduced motion no fade (D-060); the review build on
+   https://home.gekht.us/e/yacht/; the user played it ("looks fine"), the bot's beat after a roll
+   kept as built (the landing or the pace, whichever is longer). Committed and put on
+   https://robustagile.com/yacht/ at the user's word. Sound, the characters' lines (D-035) and the
+   Russian localization (D-032) are not done for now.
 3. **Publish the version as it is** — both: mark it as a release (a version number, a tag) and make
    the repository public. Written for it while the mutation run ran: `README.md` and `docs/`
    (**D-055**) — how to play, the ways to play, the opponents, using the app. Decided (**D-057**):
@@ -248,7 +249,7 @@ https://home.gekht.us/e/yacht/.**
 4. **The game at https://robustagile.com/yacht/** (**D-056**, the user's) — the README and `docs/`
    name it. **Live there since 2026-12-14**, put by the local deploy script (**D-058**): the site's
    nginx fixed by the user (the manifest's type, `sw.js` `no-cache`); fonts emitted as files for
-   the site's CSP. Checked in Chromium: a Battle plays and the bot moves, the service worker active,
+   the site's CSP; the roll animation put there with 030. Checked in Chromium: a Battle plays and the bot moves, the service worker active,
    no console errors (where the bot decided, worker or page, not checked). Installing the game again; a device's saves stay at the old address.
    The README's link now works; D-046's home address still serves the older build.
 

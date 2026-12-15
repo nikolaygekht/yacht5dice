@@ -7,8 +7,11 @@ export const instantPace: Pace = { wait: () => Promise.resolve() };
 /** Beats pass only when the test says. */
 export class ManualPace implements Pace {
   readonly #waiting: (() => void)[] = [];
+  /** Each beat's `atLeast`, in the order the beats began: the landings asked for (D-059). */
+  readonly asked: number[] = [];
 
-  wait(): Promise<void> {
+  wait(atLeast = 0): Promise<void> {
+    this.asked.push(atLeast);
     return new Promise((resolve) => this.#waiting.push(resolve));
   }
 

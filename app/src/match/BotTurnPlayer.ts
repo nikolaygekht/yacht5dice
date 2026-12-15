@@ -1,13 +1,14 @@
 // Controller: one bot's turn on screen (step 012, D-028), a beat a step — the first roll; then each
 // decision asked of the Decider while a beat of the pace passes, shown, and applied; the write shown
-// for a last beat. Skip ends the beats for the rest of the turn; cancel — the match left or replaced
+// for a last beat; a beat after a roll lasts until its dice land (D-059). Skip ends the beats for the rest of the turn; cancel — the match left or replaced
 // (D-041) — stops it at its next step for good, a decision already asked for answered and dropped. A
 // decision refused — a bug — writes the dice in the box that scores most (D-034). It owns its waits,
 // so their cancellation is its own; what is shown and what was written go to the screen it is given.
-import { BotTurnController, ScoringController, encodeRequest, moodSeed, type BotStep, type DiceSet, type Match, type Roll, type Seat, type TurnController, type TurnPosition, type TurnResult } from '@yacht/engine';
+import { BotTurnController, DIE_INDEXES, ScoringController, encodeRequest, moodSeed, type BotStep, type DiceSet, type Match, type Roll, type Seat, type TurnController, type TurnPosition, type TurnResult } from '@yacht/engine';
 import type { Decider } from '../bot/Decider';
 import type { BotShown } from './botTurnView';
 import type { Pace } from './Pace';
+import { landingMs, rollMotion } from './rollMotion';
 
 /** Where the turn is shown: each step; each roll with the dice it kept, and the write — before the step that shows them. */
 export interface BotTurnScreen {
@@ -50,6 +51,8 @@ export class BotTurnPlayer {
 
     screen.show(empty);
     let shown = empty;
+    /** The landing of the dice just rolled: the next beat lasts at least that long (D-059). */
+    let landing = 0;
     for (;;) {
       const question = bots.question();
       if (question === null) {
@@ -59,12 +62,12 @@ export class BotTurnPlayer {
         screen.rolled(0);
         screen.show(shown);
         // held a beat more than the later rolls, which follow a beat showing what is kept (D-049)
-        await this.#beat();
+        await this.#beat(landingMs(DIE_INDEXES.length));
         if (this.#cancelled) return null;
         continue;
       }
       const request = encodeRequest(question, profile, moodSeed(match.seed, seat));
-      const [decision] = await Promise.all([this.#decider.decide(request).catch(() => null), this.#beat()]);
+      const [decision] = await Promise.all([this.#decider.decide(request).catch(() => null), this.#beat(landing)]);
       if (this.#cancelled) return null;
       const dice = (turns.turn?.dice as DiceSet).values; // a question is asked only after a roll
       const options = new ScoringController(match.rules).options(dice, (match.seats[seat] as Seat).card);
@@ -81,6 +84,7 @@ export class BotTurnPlayer {
         shown = { ...shown, rollsUsed: (shown.rollsUsed + 1) as 2 | 3, dice: rolled(bots.apply(decision)) };
         screen.rolled(decision.action.mask);
         screen.show(shown);
+        landing = rollMotion(0, decision.action.mask).landed;
         continue;
       } else {
         const step = bots.apply(decision);
@@ -95,10 +99,10 @@ export class BotTurnPlayer {
     }
   }
 
-  /** One beat of the pace — none once skip was asked for this turn. */
-  #beat(): Promise<void> {
+  /** One beat of the pace, no shorter than `atLeast` — none once skip was asked for this turn. */
+  #beat(atLeast = 0): Promise<void> {
     if (this.#skipping) return Promise.resolve();
-    return Promise.race([this.#pace.wait(), new Promise<void>((resolve) => (this.#skipped = resolve))]);
+    return Promise.race([this.#pace.wait(atLeast), new Promise<void>((resolve) => (this.#skipped = resolve))]);
   }
 }
 
