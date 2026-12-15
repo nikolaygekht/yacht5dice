@@ -3,7 +3,7 @@
 **Updated:** 2026-12-15 · **Steps `001-skeleton` to `031-menu-credits`, the deploy script's records
 (D-058) and `video/`, the promo film, are committed and pushed; the tree is clean but for an
 untracked `.mcp.json`. The game, the main menu's credits with it (031), is at
-https://robustagile.com/yacht/; https://home.gekht.us/e/yacht/ still serves 030.**
+https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -278,7 +278,7 @@ https://robustagile.com/yacht/; https://home.gekht.us/e/yacht/ still serves 030.
    The README's link now works; D-046's home address still serves the older build.
 
 **Now:** 031 committed and pushed (two commits with `video/`, at the user's word) and put on
-https://robustagile.com/yacht/; the home server not updated. `.mcp.json` stays out of git.
+https://robustagile.com/yacht/ and the home server (D-046's copy). `.mcp.json` stays out of git.
 
 Also open, blocking nothing:
 
