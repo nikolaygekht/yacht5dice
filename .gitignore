@@ -10,3 +10,7 @@ reports/
 
 # Deploy scripts: local only, they name our servers (D-058)
 scripts/deploy*
+
+# SonarQube: the server's address and tokens, local only; the scanner's work folder
+.sonar.env
+.scannerwork/

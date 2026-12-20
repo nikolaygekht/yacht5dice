@@ -47,9 +47,15 @@ export function scoreNow(
       b = bestOf(legalBoxes(r, card, rules), r);
     } else {
       let v = byFaces.get(space.faces(k));
-      if (v === undefined) byFaces.set(space.faces(k), (v = bestOf(valueBoxes, space.roll(k))));
+      if (v === undefined) {
+        v = bestOf(valueBoxes, space.roll(k));
+        byFaces.set(space.faces(k), v);
+      }
       let c = byColours.get(space.colours(k));
-      if (c === undefined) byColours.set(space.colours(k), (c = bestOf(colourBoxes, space.roll(k))));
+      if (c === undefined) {
+        c = bestOf(colourBoxes, space.roll(k));
+        byColours.set(space.colours(k), c);
+      }
       b = c.value > v.value ? c : v;
     }
     e0[k] = b.value;

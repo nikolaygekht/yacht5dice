@@ -140,7 +140,7 @@ describe('Match — refusals change nothing', () => {
       writeBox(m);
       m.advance();
     }
-    expect(m.current).toBe(null);
+    expect(m.current).toBeNull();
     expect(violation(() => m.advance())).toBe('matchOver');
     expect(violation(() => m.dice)).toBe('matchOver');
     expect(violation(() => m.onTurn)).toBe('matchOver');

@@ -51,7 +51,7 @@ export function triggered(id: QuirkId, view: BotView, value: (box: BoxId) => num
       const face = FACES.find((f) => faceCount(dice, f) >= 4) as Face;
       const boxes = [upperBoxFor(face), 'fourOfAKind' as const].filter((b) => legal.includes(b));
       if (boxes.length === 0) return null;
-      const best = boxes.reduce((a, b) => (value(b) > value(a) ? b : a));
+      const best = boxes.reduce((a, b) => (value(b) > value(a) ? b : a), boxes[0] as BoxId);
       return { kind: 'score', box: best };
     }
     case 'lekha.bigOrNothing': {

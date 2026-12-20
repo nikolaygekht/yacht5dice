@@ -78,7 +78,10 @@ class Space implements DiceSpace {
     const colourIds = new Map<number, number>();
     const idOf = (ids: Map<number, number>, code: number) => {
       let id = ids.get(code);
-      if (id === undefined) ids.set(code, (id = ids.size));
+      if (id === undefined) {
+        id = ids.size;
+        ids.set(code, id);
+      }
       return id;
     };
     this.#codes.forEach((code, k) => {

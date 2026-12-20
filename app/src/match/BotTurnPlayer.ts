@@ -4,7 +4,7 @@
 // (D-041) — stops it at its next step for good, a decision already asked for answered and dropped. A
 // decision refused — a bug — writes the dice in the box that scores most (D-034). It owns its waits,
 // so their cancellation is its own; what is shown and what was written go to the screen it is given.
-import { BotTurnController, DIE_INDEXES, ScoringController, encodeRequest, moodSeed, type BotStep, type DiceSet, type Match, type Roll, type Seat, type TurnController, type TurnPosition, type TurnResult } from '@yacht/engine';
+import { BotTurnController, DIE_INDEXES, ScoringController, encodeRequest, moodSeed, type BotStep, type DiceSet, type Match, type Roll, type ScoreOption, type Seat, type TurnController, type TurnPosition, type TurnResult } from '@yacht/engine';
 import type { Decider } from '../bot/Decider';
 import type { BotShown } from './botTurnView';
 import type { Pace } from './Pace';
@@ -74,7 +74,7 @@ export class BotTurnPlayer {
       let result: TurnResult;
       if (decision === null) {
         // D-034: the dumbest legal move — the box that scores most, ties in card order
-        result = turns.finish(options.reduce((a, b) => (b.score > a.score ? b : a)).box);
+        result = turns.finish(options.reduce((a, b) => (b.score > a.score ? b : a), options[0] as ScoreOption).box);
         screen.wrote(result);
       } else if (decision.action.kind === 'hold') {
         shown = { ...shown, kept: decision.action.mask, decision, options };

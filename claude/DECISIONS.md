@@ -1236,6 +1236,24 @@ ellipsis alone*: "Ma…" is not a name. *Wider columns in the card*: every row's
 names lose room at 960. *The portrait above the name in the head*: the full screen's head is 36 px
 high and cut it. *Letting the head overflow its column*: fits by pixels in one engine, not a rule.
 
+### D-063 · SonarQube by hand, on our own server; its secrets out of git
+*2026-12-20*
+
+**Context.** The user asked for the code to go through SonarQube, on our own server in Docker on the
+LAN (not SonarQube Cloud, not only `eslint-plugin-sonarjs`).
+
+**Decision.** An analysis is run by hand, when asked — not part of `verify`, not in CI. The
+scanner is `npx @sonar/scan` on this machine (the TypeScript analysis needs Node beside it), with
+`sonar-project.properties` committed and free of secrets; the server's address and its two tokens
+(analysis, read) live in `.sonar.env`, gitignored. `.svelte` files and the bots' generated tables
+are left out (no Svelte analyzer). S7767 is excluded for `engine/src/random/`: its fix would break
+the 32-bit arithmetic the seeds rely on. Findings are triaged as the mutants were (029): fix, or
+keep with the reason. Step 033.
+
+**Rejected.** *A gate in `verify` or CI*: `verify` already holds types, lint, tests and coverage,
+and the server is on the LAN. *The scanner's Docker image*: no Node for the TypeScript analysis.
+*Tokens in the properties or in a command's text*: the repository is public (D-057).
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

@@ -48,7 +48,7 @@ interface Style {
   readonly what: string;
   readonly of: (s: ProfileStats) => number;
   readonly show: (x: number) => string;
-  readonly except: readonly (Tier | string)[];
+  readonly except: readonly string[]; // tiers or profile ids
 }
 
 const STYLES: readonly Style[] = [
@@ -134,7 +134,7 @@ export async function runCheck(runner: MatchRunner, o: CheckOptions, progress?: 
   }
 
   // decision time
-  const slowest = reports.reduce((a, b) => (b.stats.decisionP95 > a.stats.decisionP95 ? b : a));
+  const slowest = reports.reduce((a, b) => (b.stats.decisionP95 > a.stats.decisionP95 ? b : a), reports[0] as (typeof reports)[number]);
   verdicts.push({
     criterion: `decision p95 ≤ ${o.budgetMs} ms`,
     measured: `slowest ${slowest.id} ${slowest.stats.decisionP95.toFixed(1)} ms`,

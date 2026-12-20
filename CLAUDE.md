@@ -87,7 +87,7 @@ npm workspaces (`engine`, `app`, `e2e`, `sim`), Node LTS (≥ 22), **tsx** to ru
 in Node and its worker threads (D-015). Tests:
 **Vitest** (with v8 coverage; projects `unit` in Node and `integration` in **jsdom**),
 **@testing-library/svelte**, **fake-indexeddb**, **Playwright** (Chromium and WebKit — D-008),
-**StrykerJS** for mutation testing. Checks: **svelte-check**, **ESLint** with **typescript-eslint**
+**StrykerJS** for mutation testing; **SonarQube** by hand on our own server (D-063). Checks: **svelte-check**, **ESLint** with **typescript-eslint**
 and **eslint-plugin-svelte**.
 
 `engine` has no runtime dependencies.
@@ -108,6 +108,7 @@ Tests live in each workspace's `test/unit/` and `test/integration/`, mirroring `
 | `npm run mutation` | StrykerJS on the files named in `stryker.config.json`, with every workspace's tests minus `*.matches.test.ts` (`vitest.mutation.config.ts`, D-013, D-054) — periodically, not every step (D-018); not part of `verify` |
 | `cd app && npx vite build --config vite.bench.config.ts`, then `npx vite preview --config vite.bench.config.ts --host` | R2's bench — the bot's decision time in its worker, `/bench.html`, built into `app/dist-bench/`, never into the app; over https with `BENCH_CERT` / `BENCH_KEY` set to a certificate and its key (a self-signed one: `openssl req -x509 …`) |
 | `node scripts/deploy.mjs` | local only, gitignored (D-058): builds the game, puts it on the public site, checks the headers a PWA needs |
+| `npx vitest run --coverage --coverage.reporter=lcov`, then `set -a; . ./.sonar.env; set +a; npx @sonar/scan` | SonarQube by hand (D-063): coverage for it, then the analysis of project `Yacht`; `.sonar.env` (gitignored) holds the server's address and the tokens — never commit them |
 | `npm run sim -- tables <classic\|color>` | the simulator recomputes a mode's tables into `engine/src/bot/data/` (§10.1); `report <mode>` and `combos` print §10.2's reports and §12's chances; `check <mode>` judges §10.3 (the tiers, D-020); `dominance <mode>` counts the dominated holds chosen (D-037, D-038) — run long jobs with `--workers` at half the cores |
 
 From Git Bash, pass URL paths to tools with `MSYS_NO_PATHCONV=1`, or Bash rewrites `/games/…` into a

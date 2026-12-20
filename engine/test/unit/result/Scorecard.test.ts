@@ -16,7 +16,7 @@ describe('Scorecard', () => {
     const c = card(classicRules, { fullHouse: 25, aces: 0 });
     expect(c.score('fullHouse')).toBe(25);
     expect(c.score('aces')).toBe(0);
-    expect(c.score('twos')).toBe(null);
+    expect(c.score('twos')).toBeNull();
   });
 
   it('a box is written once (§2.2)', () => {
@@ -112,7 +112,7 @@ describe('Scorecard — a copy (§8.7: the cards as they stood at the start of a
     c.write('chance', 22);
     c.addYachtBonus();
     expect(before.score('sixes')).toBe(24);
-    expect(before.score('chance')).toBe(null);
+    expect(before.score('chance')).toBeNull();
     expect(before.filled).toBe(2);
     expect(before.yachtBonuses).toBe(1);
     expect(before.colorYachtBonuses).toBe(1);
@@ -120,6 +120,6 @@ describe('Scorecard — a copy (§8.7: the cards as they stood at the start of a
     expect(before.rules).toBe(colorRules);
     // and writing the copy leaves the card alone
     before.write('aces', 3);
-    expect(c.score('aces')).toBe(null);
+    expect(c.score('aces')).toBeNull();
   });
 });

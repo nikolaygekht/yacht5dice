@@ -39,7 +39,7 @@ describe('ScoringController — what the roll would score', () => {
     const scoring = new ScoringController(classicRules);
     const c = card(classicRules, { chance: 20 });
     scoring.options(roll('1 2 3 4 5'), c);
-    expect(c.score('largeStraight')).toBe(null);
+    expect(c.score('largeStraight')).toBeNull();
     expect(c.totals.grand).toBe(20);
   });
 });

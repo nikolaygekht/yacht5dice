@@ -51,7 +51,7 @@ async function positions(count: number, progress: (text: string) => void): Promi
     while (!match.isOver) {
       const seat = (match.current as TurnPosition).seat;
       const q = controller.question();
-      if (seat === 0 && q && q.view.rollsUsed === 1) found.push(encodeRequest(q, magistr.id, moodSeed(seed, 0)));
+      if (seat === 0 && q?.view.rollsUsed === 1) found.push(encodeRequest(q, magistr.id, moodSeed(seed, 0)));
       controller.step(bots[seat] as Bot);
     }
   }
@@ -77,7 +77,7 @@ async function warm(requests: readonly BotRequest[], progress: (text: string) =>
     const t0 = performance.now();
     await decider.decide(request);
     times.push(performance.now() - t0);
-    progress(`${name}: ${times.length} of ${requests.length - 1}, the last ${ms(times[times.length - 1] as number)}`);
+    progress(`${name}: ${times.length} of ${requests.length - 1}, the last ${ms(times.at(-1) as number)}`);
     if (inPage) await paint();
   }
   worker?.terminate();
@@ -87,7 +87,7 @@ async function warm(requests: readonly BotRequest[], progress: (text: string) =>
 async function cold(requests: readonly BotRequest[], progress: (text: string) => void): Promise<number[]> {
   const times: number[] = [];
   for (const request of requests) {
-    progress(`Cold: ${times.length} of ${requests.length}${times.length ? `, the last ${ms(times[times.length - 1] as number)}` : ''} — starting a worker…`);
+    progress(`Cold: ${times.length} of ${requests.length}${times.length ? `, the last ${ms(times.at(-1) as number)}` : ''} — starting a worker…`);
     const t0 = performance.now();
     const worker = newWorker();
     await new WorkerDecider(worker, failing).decide(request);
@@ -108,7 +108,7 @@ function summary(times: readonly number[]): Summary {
   const sorted = [...times].sort((a, b) => a - b);
   const mid = sorted.length >> 1;
   const median = sorted.length % 2 ? (sorted[mid] as number) : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2;
-  return { n: sorted.length, median, slowest: sorted[sorted.length - 1] as number, over: sorted.filter((t) => t > BUDGET_MS).length };
+  return { n: sorted.length, median, slowest: sorted.at(-1) as number, over: sorted.filter((t) => t > BUDGET_MS).length };
 }
 
 const ms = (t: number) => `${t.toFixed(1)} ms`;

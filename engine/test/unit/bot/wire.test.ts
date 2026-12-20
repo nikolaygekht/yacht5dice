@@ -65,7 +65,7 @@ describe('the wire — a question crosses as plain data and comes back whole (01
     expect(view.card.score('sixes')).toBe(24);
     expect(view.card.score('yacht')).toBe(50);
     expect(view.card.score('redFlush')).toBe(0);
-    expect(view.card.score('aces')).toBe(null);
+    expect(view.card.score('aces')).toBeNull();
     expect(view.card.filled).toBe(3);
     expect(view.card.yachtBonuses).toBe(1);
     expect(view.card.colorYachtBonuses).toBe(0);

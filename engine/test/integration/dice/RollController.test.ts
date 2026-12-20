@@ -10,7 +10,7 @@ import { violation } from '../../support/violation';
 describe('a turn of rolls (§2.1, §2.3)', () => {
   it('before the first roll there are no dice', () => {
     const turn = new RollController(scriptedSource('1 2 3 4 5'));
-    expect(turn.dice).toBe(null);
+    expect(turn.dice).toBeNull();
     expect(turn.rollsUsed).toBe(0);
     expect(turn.canRoll).toBe(true);
   });

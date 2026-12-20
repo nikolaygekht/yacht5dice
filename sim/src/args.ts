@@ -77,7 +77,7 @@ export interface DominanceCommand {
 
 export type Command = TablesCommand | ReportCommand | EffectCommand | CheckCommand | DominanceCommand | CombosCommand;
 
-const MODES: readonly RulesMode[] = ['classic', 'color'];
+const MODES: ReadonlySet<string> = new Set<RulesMode>(['classic', 'color']);
 const FLAGS = ['--seed', '--batch', '--cap', '--workers', '--turns'] as const;
 type Flag = (typeof FLAGS)[number];
 /** The least each flag takes: a seed may be 0; a run plays at least one match a batch on at least one
@@ -95,7 +95,7 @@ export function parseArgs(argv: readonly string[]): Command {
     throw new Error(`a command is needed: tables <mode>, report <mode>, effect <mode>, check <mode>, dominance <mode> or combos — not "${command ?? ''}"`);
   }
   const [mode, ...more] = rest;
-  if (!MODES.includes(mode as RulesMode)) throw new Error(`a mode is needed: classic or color — not "${mode ?? ''}"`);
+  if (mode === undefined || !MODES.has(mode)) throw new Error(`a mode is needed: classic or color — not "${mode ?? ''}"`);
   const m = mode as RulesMode;
   const flags = flagsOf(more);
   const workers = flags.get('--workers') ?? null;

@@ -20,7 +20,7 @@ describe('BotTurnController — one action per step', () => {
     const bot = botFor(magistr, classicRules);
     const first = bots.step(bot);
     expect(first.kind).toBe('rolled');
-    expect(first.decision).toBe(null);
+    expect(first.decision).toBeNull();
     expect(turns.turn?.rollsUsed).toBe(1);
     const steps: BotStep[] = [];
     let s: BotStep;
@@ -32,7 +32,7 @@ describe('BotTurnController — one action per step', () => {
       expect(r.kind).toBe('rolled');
       expect(r.decision?.action.kind).toBe('hold');
     }
-    expect(turns.turn).toBe(null);
+    expect(turns.turn).toBeNull();
     expect(match.current).toEqual({ round: 2, seat: 0 });
     expect(match.seats[0]?.card.filled).toBe(1);
   });
@@ -76,10 +76,10 @@ describe('BotTurnController — the turn as question and answer (011, D-029)', (
 
   it('no question before the first roll; the answer null rolls first', () => {
     const { turns, bots } = start(7);
-    expect(bots.question()).toBe(null);
+    expect(bots.question()).toBeNull();
     const first = bots.apply(null);
     expect(first.kind).toBe('rolled');
-    expect(first.decision).toBe(null);
+    expect(first.decision).toBeNull();
     expect(turns.turn?.rollsUsed).toBe(1);
   });
 
@@ -113,10 +113,10 @@ describe('BotTurnController — the turn as question and answer (011, D-029)', (
     bots.apply(null);
     const step = bots.apply(decision({ kind: 'score', box: 'chance' }));
     expect(step).toMatchObject({ kind: 'scored', box: 'chance' });
-    expect(match.seats[0]?.card.score('chance')).not.toBe(null);
+    expect(match.seats[0]?.card.score('chance')).not.toBeNull();
     // the turn's result, the engine's (step 019)
     expect(step.kind === 'scored' && step.result).toEqual({ round: 1, seat: 0, box: 'chance', score: match.seats[0]?.card.score('chance') });
-    expect(turns.turn).toBe(null);
+    expect(turns.turn).toBeNull();
     expect(match.current).toEqual({ round: 2, seat: 0 });
   });
 

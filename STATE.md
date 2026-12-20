@@ -2,8 +2,8 @@
 
 **Updated:** 2026-12-20 · **Steps `001-skeleton` to `032-name-fit`, the README's screenshots with
 032 (D-062), the promo's cover linked from the README, and the dev dependencies' security update are
-committed and pushed; the tree is clean
-but for an untracked `.mcp.json`. The game
+and step `033-sonar` (D-063), the SonarQube audit, are committed and pushed; the tree is clean but
+for an untracked `.mcp.json` (`.sonar.env`, the Sonar secrets, is gitignored). The game
 as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
@@ -15,7 +15,7 @@ as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-062** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-063** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -40,7 +40,8 @@ as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht
   https://robustagile.com/yacht/ (D-056); GPL-3.0-or-later, `claude/` public as the process's record
   (D-057); deploying by a local script out of git (D-058); the roll animation (D-059), no fade under
   reduced motion (D-060); the main menu's links to the source and to Robust Agile (D-061); a phone's panel in two lines and
-  the card's head naming a bot without its portrait, so every name is whole (D-062).
+  the card's head naming a bot without its portrait, so every name is whole (D-062); SonarQube by
+  hand on our own server, its secrets out of git (D-063).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -152,6 +153,13 @@ as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht
 - **The promo in the README**: GitHub strips an embedded player, so its cover (`docs/images/promo.jpg`,
   480 px wide from `video/out/thumbnail.png`) under the screenshots, linked to the YouTube Short
   https://www.youtube.com/shorts/Q_4lm21qbN8; the MP4 still out of git.
+- **Step `033-sonar`** (**D-063**), the user's request: our SonarQube in Docker on the LAN, project
+  `Yacht`; the address and both tokens in `.sonar.env` (gitignored with `.scannerwork/`), the
+  settings in `sonar-project.properties` (no secrets). First analysis 109 findings; 29 fixed
+  without a change of behaviour (`reduce` from the first element at the user's word), S7767
+  excluded for `engine/src/random/` (its fix would break the seeds), 69 kept with reasons
+  (`FINDINGS.md`). Second analysis: bugs 0, ratings A, gate passed. `npm run verify` green.
+  Committed and pushed at the user's word.
 
 ## Before it (2026-12-11 to 15)
 

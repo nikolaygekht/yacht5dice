@@ -145,7 +145,7 @@ export class Judge {
     const full = this.#space.full;
     const sorted = Float64Array.from(full, (k) => this.#reached[k] as number).sort();
     const values: number[] = [];
-    for (const v of sorted) if (values.length === 0 || v - (values[values.length - 1] as number) > EPS) values.push(v);
+    for (const v of sorted) if (values.length === 0 || v - (values.at(-1) as number) > EPS) values.push(v);
     const groupValues = Float64Array.from(values);
     const of = new Int32Array(this.#space.count);
     for (const k of full) of[k] = groupOf(groupValues, this.#reached[k] as number);

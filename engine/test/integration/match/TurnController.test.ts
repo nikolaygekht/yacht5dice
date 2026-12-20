@@ -251,7 +251,7 @@ describe('M8 — out-of-order actions are refused and change nothing', () => {
 
   it('between turns: a turn can be begun, not finished', () => {
     const { turns } = setup();
-    expect(turns.turn).toBe(null);
+    expect(turns.turn).toBeNull();
     expect(turns.canBegin).toBe(true);
     expect(turns.canFinish).toBe(false);
     expect(violation(() => turns.finish('chance'))).toBe('noTurn');
@@ -293,7 +293,7 @@ describe('M8 — out-of-order actions are refused and change nothing', () => {
     turns.finish('smallStraight');
     expect(match.seats[0]?.card.score('smallStraight')).toBe(30);
     expect(match.current).toEqual({ round: 2, seat: 1 });
-    expect(turns.turn).toBe(null);
+    expect(turns.turn).toBeNull();
   });
 
   it('after the last turn: nothing begins', () => {
@@ -307,7 +307,7 @@ describe('M8 — out-of-order actions are refused and change nothing', () => {
     }
     expect(turns.canBegin).toBe(false);
     expect(violation(() => turns.begin())).toBe('matchOver');
-    expect(turns.turn).toBe(null);
+    expect(turns.turn).toBeNull();
   });
 });
 
