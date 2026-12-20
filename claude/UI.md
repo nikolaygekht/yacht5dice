@@ -59,6 +59,12 @@ P-4 (the new-game screens) is adopted, with the menus' other rules, in D-041 (st
 On the phone, dice and scorecard are separate screens (D-023); switching is via the card icon
 in the header and the "Score…" link under the dice.
 
+A player's panel on the phone has two lines (D-062): the portrait (a bot's) and the name, the whole
+width of the panel; then the status — "your turn", "up next", "playing" — and the total. Beside a
+three-digit total there is no room for a name on one line. The scorecard's head, on the phone and on
+full screen, names each column by name alone, a bot by its short name; the portrait is on the
+panel.
+
 ### 2.2 Full screen (tablet in landscape and PC, 1440×900)
 
 The sketches are drawn at 1440×900. The screen scales down to 960 px wide: the side column and the

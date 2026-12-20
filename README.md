@@ -9,6 +9,12 @@ from the menu and it opens like an app and plays offline.
 
 Open source under the GPL ([License](#license)), supported by [Robust Agile](https://robustagile.com/).
 
+<p align="center">
+  <img src="docs/images/match-desktop.png" width="70%" alt="A Battle in the Color rules against the Magister on a computer screen: five colored dice, the players' scores, the scorecard with the boxes you can score highlighted">
+  <img src="docs/images/match-phone.png" width="20%" alt="The same match on a phone held upright: the dice, the scores and the boxes you can score">
+</p>
+<p align="center"><em>Turn 8 of 17 in Color: four green dice, a Green Flush in the making — and the Magister already far ahead.</em></p>
+
 ## What is in it
 
 - **Two rule sets.** *Classic* — the familiar 13-box card. *Color* — every die also has a color, and

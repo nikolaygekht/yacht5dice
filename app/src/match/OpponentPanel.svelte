@@ -21,11 +21,11 @@
   <div class="panel" class:on={seat.onTurn && !over}>
     <div class="row">
       <span class="who">
-        <span class="desk-only"><Portrait who={id} size={52} /></span>
-        <span class="phone-only"><Portrait who={id} size={28} /></span>
+        <span class="pic desk-only"><Portrait who={id} size={52} /></span>
+        <span class="pic phone-only"><Portrait who={id} size={28} /></span>
         <span class="names">
           <span class="name desk-only">{opponentName(id)}</span>
-          <span class="name phone-only">{opponentName(id, 'short')}</span>
+          <span class="name phone-only" title={opponentName(id)}>{opponentName(id, 'short')}</span>
           {#if !over}<span class="turn">{seat.onTurn ? t('seat.playing') : t('seat.upNext')}</span>{/if}
         </span>
       </span>
@@ -109,6 +109,46 @@
   .progress {
     font-size: 12px;
     color: var(--muted);
+  }
+
+  /* A phone (D-039): two lines, so the name has the panel's whole width — the portrait and the name,
+     then the status and the total; a name still too long is cut, whole in its title (D-062). */
+  @media (max-width: 959.98px) {
+    .row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-rows: 28px auto; /* the portrait's height, as the person's panel beside it */
+      grid-template-areas:
+        'pic name name'
+        'turn turn total';
+      column-gap: 8px;
+      row-gap: 2px;
+    }
+
+    .who,
+    .names {
+      display: contents;
+    }
+
+    .pic {
+      grid-area: pic;
+    }
+
+    .name {
+      grid-area: name;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .turn {
+      grid-area: turn;
+    }
+
+    .total {
+      grid-area: total;
+    }
   }
 
   @media (min-width: 960px) {

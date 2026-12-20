@@ -31,25 +31,22 @@ a{color:#1F2A44;text-decoration:none}a:hover{color:#A8441A}
 
   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
     <div style="{{me.style}}">
-      <div style="display: flex; justify-content: space-between; align-items: baseline">
-        <span style="display: flex; flex-direction: column">
-          <span style="font-weight: 700; font-size: 14px">You</span>
-          <span style="{{me.tagStyle}}">{{me.tag}}</span>
-        </span>
+      <!-- two lines on a phone (D-062): the name, then the status and the total -->
+      <span style="font-weight: 700; font-size: 14px">You</span>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="{{me.tagStyle}}">{{me.tag}}</span>
         <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums">142</span>
       </div>
       <div style="height: 6px; border-radius: 3px; background: #E2DACB; overflow: hidden"><div style="width: 62%; height: 100%; background: #1F2A44"></div></div>
       <span style="font-size: 11px; color: #5A6175">upper 39 / 63</span>
     </div>
     <div style="{{opp.style}}">
-      <div style="display: flex; justify-content: space-between; align-items: center">
-        <span style="display: flex; align-items: center; gap: 6px">
-          <dc-import name="Portrait" who="lekha" size="28" shape="circle" hint-size="28px,28px"></dc-import>
-          <span style="display: flex; flex-direction: column">
-            <span style="font-weight: 700; font-size: 14px">Lenny</span>
-            <span style="{{opp.tagStyle}}">{{opp.tag}}</span>
-          </span>
-        </span>
+      <span style="display: flex; align-items: center; gap: 8px">
+        <dc-import name="Portrait" who="lekha" size="28" shape="circle" hint-size="28px,28px"></dc-import>
+        <span style="font-weight: 700; font-size: 14px">Lenny</span>
+      </span>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span style="{{opp.tagStyle}}">{{opp.tag}}</span>
         <span style="font-family: Unbounded, Inter, sans-serif; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums">{{opp.total}}</span>
       </div>
       <div style="height: 6px; border-radius: 3px; background: #E2DACB; overflow: hidden"><div style="{{opp.barStyle}}"></div></div>

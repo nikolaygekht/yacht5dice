@@ -1,9 +1,9 @@
 # Project state
 
-**Updated:** 2026-12-15 · **Steps `001-skeleton` to `031-menu-credits`, the deploy script's records
-(D-058) and `video/`, the promo film, are committed and pushed; the tree is clean but for an
-untracked `.mcp.json`. The game, the main menu's credits with it (031), is at
-https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
+**Updated:** 2026-12-20 · **Steps `001-skeleton` to `032-name-fit` are committed; 032 (D-062) and the
+README's screenshots are not yet pushed. The tree is clean but for an untracked `.mcp.json`. The
+game as of 032 is at https://robustagile.com/yacht/; https://home.gekht.us/e/yacht/ still serves
+031.**
 
 ## 1. What is ready
 
@@ -14,7 +14,7 @@ https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 - **The interface sketches v1** — [`claude/UI.md`](claude/UI.md), sources in
   [`claude/sketches/`](claude/sketches/), canvas at https://claude.ai/artifact/9yvrQVzMJkgVjyLAz8JCn7:
   phone and full-screen paths from the main menu to scoring and the match's end, seven portraits.
-- **Decisions D-001 to D-061** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
+- **Decisions D-001 to D-062** — [`claude/DECISIONS.md`](claude/DECISIONS.md): English first, two
   layouts, per-language character names, the name *Yacht Dice Game*, the box *Yacht*, documentation
   in English, this working process, end-to-end tests in Chromium and WebKit, tests in `test/`
   beside `src/`, source folders by purpose rather than ECB role, the bots' mechanics before any
@@ -38,7 +38,8 @@ https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
   mutation runs take in the app (D-054); a README and `docs/` for players (D-055); the game at
   https://robustagile.com/yacht/ (D-056); GPL-3.0-or-later, `claude/` public as the process's record
   (D-057); deploying by a local script out of git (D-058); the roll animation (D-059), no fade under
-  reduced motion (D-060); the main menu's links to the source and to Robust Agile (D-061).
+  reduced motion (D-060); the main menu's links to the source and to Robust Agile (D-061); a phone's panel in two lines and
+  the card's head naming a bot without its portrait, so every name is whole (D-062).
 - **The build plan** — [`claude/BUILD-PLAN.md`](claude/BUILD-PLAN.md): an installable offline PWA
   on our own website, TypeScript + Svelte, `engine` / `sim` / `app`, determinism rules, the
   capability inventory (`RULES`, `MATCH`, `BOT-CORE`, `SIM` done; `BOT-CHARACTER` done in the
@@ -124,7 +125,26 @@ https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
   their own (D-044), the wire checks every alternative; the line-up in three shapes, the end from the
   standings.
 
-## 2. Last session (2026-12-11 to 15)
+## 2. Last session (2026-12-20)
+
+- **The README's screenshots**, the user's request ("liven it up, add a picture from the game"):
+  a Battle in Color against the Magister, turn 8 of 17 — full screen and phone side by side under
+  the introduction, with a caption; `docs/images/`, taken by Playwright from the built site
+  (seed 11, seven turns, the best "+N" box each turn; the script was a scratch file, not kept).
+- **They showed two names not fitting** — the opponent's name running under its total on a phone,
+  "Magiste" cut in the card's head. Measured: on a phone five of the seven names overflow beside a
+  three-digit total; the head cut the Magister everywhere, Timmy and Mrs. P. on a phone. The user:
+  fix it and retake. **Step `032-name-fit`** (**D-062**): a phone's panels in two lines (the portrait
+  and the name; the status and the total), the card's head names a bot without its portrait; the
+  sketches, `UI.md` and the canvas updated; `layout.spec.ts` checks all seven with "888" in both
+  engines, and on a phone the two totals in line. `npm run verify` green (unit 792, integration 328, e2e
+  176). The screenshots retaken.
+  D-062's two changes of look (no portrait in the card's head; every phone panel in two lines, solo
+  and face to face too) were my choice; the user looked at the build locally ("not bad") and asked
+  to commit it and put it on https://robustagile.com/yacht/. The previous session's notes kept
+  below under "Before it".
+
+## Before it (2026-12-11 to 15)
 
 - **Step `014-fluid-layout`**, found by the user in a window of about 978×655: the full screen
   squashed its dice into strips. Decided (**D-039**): the full screen scales from 1440 down to
@@ -268,7 +288,8 @@ https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
    GPL-3.0-or-later, `LICENSE` and the README's notice in place; `claude/`, `CLAUDE.md` and
    `STATE.md` go public as the example of the process. Still to settle with the user: D-046 names
    the home server's LAN address and the copy command; the repository's name (`yacht5dice`);
-   screenshots for the README; the commits' author e-mail becomes public with the history.
+   the commits' author e-mail becomes public with the history. The README's screenshots: done
+   (2026-12-20, with step 032).
    `archive/` is ignored and was never committed.
 4. **The game at https://robustagile.com/yacht/** (**D-056**, the user's) — the README and `docs/`
    name it. **Live there since 2026-12-14**, put by the local deploy script (**D-058**): the site's
@@ -277,8 +298,8 @@ https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
    no console errors (where the bot decided, worker or page, not checked). Installing the game again; a device's saves stay at the old address.
    The README's link now works; D-046's home address still serves the older build.
 
-**Now:** 031 committed and pushed (two commits with `video/`, at the user's word) and put on
-https://robustagile.com/yacht/ and the home server (D-046's copy). `.mcp.json` stays out of git.
+**Now:** 032 and the README's screenshots committed and on https://robustagile.com/yacht/; not
+pushed yet, and the home server (D-046) still has 031. `.mcp.json` stays out of git.
 
 Also open, blocking nothing:
 

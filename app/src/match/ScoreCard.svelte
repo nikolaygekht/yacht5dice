@@ -5,7 +5,6 @@
   // 012). The boxes that can be written are in my column — the person to play's, face to face the one
   // of the two whose turn it is (D-042). The confirm is ConfirmScore's.
   import type { Totals } from '@yacht/engine';
-  import Portrait from '../portraits/Portrait.svelte';
   import { boxHint, boxName, t, whoName } from '../strings';
   import { rulesConfig } from '../launch';
   import type { BoxView, MatchView, SectionView } from './matchView';
@@ -64,7 +63,8 @@
     </span>
     {#each view.seats as seat, i (i)}
       {#if seat.who.kind === 'bot'}
-        <span class="col other-col"><Portrait who={seat.who.id} size={20} />{whoName(seat.who, 'short')}</span>
+        <!-- A bot by its short name, as a person: its portrait is on its panel beside the card (D-062). -->
+        <span class="col" title={whoName(seat.who)}>{whoName(seat.who, 'short')}</span>
       {:else}
         <span class="col" class:mine={view.faceToFace && i === view.me && !view.isOver}>{whoName(seat.who)}</span>
       {/if}
@@ -180,13 +180,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     text-align: center;
-  }
-
-  .other-col {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
   }
 
   .other {

@@ -95,6 +95,37 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* A phone (D-039): two lines, as the bot's panel beside it — the name, then the status and the
+     total (D-062). */
+  @media (max-width: 959.98px) {
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: 28px auto; /* the bot's portrait's height: the totals side by side in line */
+      grid-template-areas:
+        'name name'
+        'turn total';
+      column-gap: 8px;
+      row-gap: 2px;
+    }
+
+    .who {
+      display: contents;
+    }
+
+    .name {
+      grid-area: name;
+    }
+
+    .turn {
+      grid-area: turn;
+    }
+
+    .total {
+      grid-area: total;
+    }
+  }
+
   .bar {
     height: 6px;
     border-radius: 3px;

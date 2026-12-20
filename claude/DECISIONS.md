@@ -1214,6 +1214,28 @@ it is supported by Robust Agile, with the link. Step 031.
 *In Settings → About only*: the user asked for the main menu. *Beside the logo*: it would compete
 with the title and New game. *Buttons*: they leave the game, and a link says so.
 
+
+### D-062 · A phone's panel in two lines; the card's head names a bot without its portrait
+*2026-12-20*
+
+**Context.** The README's screenshots (the user's request) showed two names that did not fit. On a
+phone the opponent's panel, about 170 px wide, left ~35 px for the name beside the portrait and a
+three-digit total: the name ran under the total — Timmy, Lenny, Frank, Margo and the Magister all
+did. In the scorecard's head the bot's column (72 px, 64 on a phone) cut "Magiste" mid-letter. The
+sketches were drawn with "Lenny" and a narrow total.
+
+**Decision.** On a phone a player's panel has two lines: the portrait (a bot's) and the name, the
+panel's whole width; then the status and the total. The person's panel the same, so the two side by
+side match. A name too long even so is cut with an ellipsis, whole in its title (D-042). The
+scorecard's head names a bot by its short name alone, as a person; its portrait is on its panel.
+Full screen's panels unchanged. Step 032.
+
+**Rejected.** *The sketch's smaller type*: measured, "Magister" still short at 390 px, most names at
+360. *No portrait on a phone's panel*: the character is the value, and still short at 360. *An
+ellipsis alone*: "Ma…" is not a name. *Wider columns in the card*: every row's grid moves and the box
+names lose room at 960. *The portrait above the name in the head*: the full screen's head is 36 px
+high and cut it. *Letting the head overflow its column*: fits by pixels in one engine, not a rule.
+
 ---
 
 ## Proposed (from the sketches, awaiting confirmation)

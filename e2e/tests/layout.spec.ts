@@ -108,3 +108,44 @@ for (const height of [315, 560]) {
     });
   });
 }
+
+// Step 032's gate: every opponent's name whole beside a three-digit total — in its panel and in the
+// card's head (D-062). The sketches were drawn with "Lenny" and a narrow total; the names that did not
+// fit ran under the total on a phone and were cut in the head. The total is set to "888": the digits
+// are tabular, so it is as wide as any three-digit total, and Color's best is in the hundreds. The
+// name's ink is measured with a Range, not its box: a shrunk box says nothing of the text spilling out.
+const OPPONENTS = ['tema', 'zina', 'lekha', 'iris', 'fedor', 'margo', 'magistr'] as const;
+
+for (const opponent of OPPONENTS) {
+  test(`${opponent}: the name whole in the panel and the card's head, beside a three-digit total`, async ({ page }, testInfo) => {
+    const phone = testInfo.project.name.includes('-phone');
+    await page.goto(`./?rules=color&opponent=${opponent}&seed=1`);
+    await page.getByRole('button', { name: /^Roll/ }).click();
+
+    const panel = await page.getByTestId('opponent-total').evaluate((total) => {
+      total.textContent = '888';
+      const panel = total.closest('.panel') as HTMLElement;
+      const name = [...panel.querySelectorAll<HTMLElement>('.name')].find((n) => n.getClientRects().length > 0) as HTMLElement;
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      const ink = range.getBoundingClientRect();
+      const box = name.getBoundingClientRect();
+      const t = total.getBoundingClientRect();
+      const beside = ink.bottom > t.top && ink.top < t.bottom;
+      return { name: name.textContent, whole: ink.right <= box.right + 0.5, clear: !beside || ink.right <= t.left };
+    });
+    expect(panel.whole, `${panel.name} whole in its box`).toBe(true);
+    expect(panel.clear, `${panel.name} clear of the total`).toBe(true);
+    if (phone) {
+      // Side by side, the two panels' totals in line.
+      const top = (id: string) => page.getByTestId(id).evaluate((t) => t.getBoundingClientRect().top);
+      expect(Math.abs((await top('player-total')) - (await top('opponent-total'))), 'the totals in line').toBeLessThanOrEqual(1);
+    }
+
+    if (phone) await page.getByRole('button', { name: 'Score…' }).click();
+    const head = card(page).locator('.head .col').last();
+    await expect(head).toBeVisible();
+    const cut = await head.evaluate((col) => col.scrollWidth > col.clientWidth);
+    expect(cut, `${await head.innerText()} uncut in the card's head`).toBe(false);
+  });
+}
