@@ -1,9 +1,8 @@
 # Project state
 
-**Updated:** 2026-12-20 · **Steps `001-skeleton` to `032-name-fit` are committed; 032 (D-062) and the
-README's screenshots are not yet pushed. The tree is clean but for an untracked `.mcp.json`. The
-game as of 032 is at https://robustagile.com/yacht/; https://home.gekht.us/e/yacht/ still serves
-031.**
+**Updated:** 2026-12-20 · **Steps `001-skeleton` to `032-name-fit`, the README's screenshots with
+032 (D-062), are committed and pushed; the tree is clean but for an untracked `.mcp.json`. The game
+as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
 
@@ -141,8 +140,8 @@ game as of 032 is at https://robustagile.com/yacht/; https://home.gekht.us/e/yac
   176). The screenshots retaken.
   D-062's two changes of look (no portrait in the card's head; every phone panel in two lines, solo
   and face to face too) were my choice; the user looked at the build locally ("not bad") and asked
-  to commit it and put it on https://robustagile.com/yacht/. The previous session's notes kept
-  below under "Before it".
+  to commit it and put it on https://robustagile.com/yacht/; then to push it and update the home
+  server — done. The previous session's notes kept below under "Before it".
 
 ## Before it (2026-12-11 to 15)
 
@@ -298,8 +297,8 @@ game as of 032 is at https://robustagile.com/yacht/; https://home.gekht.us/e/yac
    no console errors (where the bot decided, worker or page, not checked). Installing the game again; a device's saves stay at the old address.
    The README's link now works; D-046's home address still serves the older build.
 
-**Now:** 032 and the README's screenshots committed and on https://robustagile.com/yacht/; not
-pushed yet, and the home server (D-046) still has 031. `.mcp.json` stays out of git.
+**Now:** 032 and the README's screenshots committed, pushed (`d0529c5`) and on both sites —
+https://robustagile.com/yacht/ and the home server (D-046's copy). `.mcp.json` stays out of git.
 
 Also open, blocking nothing:
 
