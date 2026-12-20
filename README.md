@@ -15,6 +15,11 @@ Open source under the GPL ([License](#license)), supported by [Robust Agile](htt
 </p>
 <p align="center"><em>Turn 8 of 17 in Color: four green dice, a Green Flush in the making — and the Magister already far ahead.</em></p>
 
+<p align="center">
+  <a href="https://www.youtube.com/shorts/Q_4lm21qbN8"><img src="docs/images/promo.jpg" width="240" alt="The promo's cover: Can you beat the Magister? The Magister's portrait with three dice, the six other opponents below"></a><br>
+  <a href="https://www.youtube.com/shorts/Q_4lm21qbN8">▶ Watch the 23-second promo on YouTube</a>
+</p>
+
 ## What is in it
 
 - **Two rule sets.** *Classic* — the familiar 13-box card. *Color* — every die also has a color, and

@@ -1,7 +1,8 @@
 # Project state
 
 **Updated:** 2026-12-20 · **Steps `001-skeleton` to `032-name-fit`, the README's screenshots with
-032 (D-062), and the dev dependencies' security update are committed and pushed; the tree is clean
+032 (D-062), the promo's cover linked from the README, and the dev dependencies' security update are
+committed and pushed; the tree is clean
 but for an untracked `.mcp.json`. The game
 as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 
@@ -148,6 +149,9 @@ as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht
   7.0.6 → 7.1.2 and qs 6.15.1 → 6.17.2, closing five; Stryker 10.1.1 → 10.2.0 (its own Babel 8
   beside the tree's Babel 7), eslint 10.17, typescript-eslint 8.76 with it. `npm run verify` green;
   the build byte-identical to the one on the site. The other three stay open (below).
+- **The promo in the README**: GitHub strips an embedded player, so its cover (`docs/images/promo.jpg`,
+  480 px wide from `video/out/thumbnail.png`) under the screenshots, linked to the YouTube Short
+  https://www.youtube.com/shorts/Q_4lm21qbN8; the MP4 still out of git.
 
 ## Before it (2026-12-11 to 15)
 
