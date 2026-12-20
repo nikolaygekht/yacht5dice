@@ -1,7 +1,8 @@
 # Project state
 
 **Updated:** 2026-12-20 · **Steps `001-skeleton` to `032-name-fit`, the README's screenshots with
-032 (D-062), are committed and pushed; the tree is clean but for an untracked `.mcp.json`. The game
+032 (D-062), and the dev dependencies' security update are committed and pushed; the tree is clean
+but for an untracked `.mcp.json`. The game
 as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht/.**
 
 ## 1. What is ready
@@ -142,6 +143,11 @@ as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht
   and face to face too) were my choice; the user looked at the build locally ("not bad") and asked
   to commit it and put it on https://robustagile.com/yacht/; then to push it and update the home
   server — done. The previous session's notes kept below under "Before it".
+- **Dependabot's eight alerts** (GitHub → Security and quality; code scanning is not set up), all
+  in dev dependencies, none in the built game: `npm audit fix` (no `--force`) took cross-spawn
+  7.0.6 → 7.1.2 and qs 6.15.1 → 6.17.2, closing five; Stryker 10.1.1 → 10.2.0 (its own Babel 8
+  beside the tree's Babel 7), eslint 10.17, typescript-eslint 8.76 with it. `npm run verify` green;
+  the build byte-identical to the one on the site. The other three stay open (below).
 
 ## Before it (2026-12-11 to 15)
 
@@ -301,6 +307,12 @@ as of 032 is at https://robustagile.com/yacht/ and https://home.gekht.us/e/yacht
 https://robustagile.com/yacht/ and the home server (D-046's copy). `.mcp.json` stays out of git.
 
 Also open, blocking nothing:
+
+- **Three Dependabot alerts left open** at the user's word (2026-12-20): glob 11.1.0 (#12), held by
+  `workbox-build` 7.4.1 (`vite-plugin-pwa`), and minimatch 10.2.6 (#6, #8), held by Stryker
+  (`~10.2.4`) and that glob. No fixed version fits their ranges yet; moderate, our own patterns at
+  build and test time only. Retry `npm audit fix` when `workbox-build` or Stryker move on; not
+  forced with `overrides`.
 
 - **The user plays 026–028 by hand** at https://home.gekht.us/e/yacht/; what it finds is a step of
   its own.
